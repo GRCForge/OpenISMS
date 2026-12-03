@@ -44,8 +44,9 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       new_release: ${{ steps.check.outputs.new_release }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Read version from VERSION file
@@ -57,13 +58,17 @@ jobs:
 
       - name: Check whether tag v$version already exists
         id: check
+        # Version ueber env statt ${{ }} im Skript (zizmor template-injection).
+        # ls-remote braucht keine Zugangsdaten: das Repository ist oeffentlich.
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
-          if git ls-remote --tags origin "refs/tags/v${{ steps.v.outputs.version }}" | grep -q .; then
+          if git ls-remote --tags origin "refs/tags/v${VERSION}" | grep -q .; then
             echo "new_release=false" >> "$GITHUB_OUTPUT"
-            echo "Tag v${{ steps.v.outputs.version }} exists → UPDATE existing image only."
+            echo "Tag v${VERSION} exists → UPDATE existing image only."
           else
             echo "new_release=true" >> "$GITHUB_OUTPUT"
-            echo "Tag v${{ steps.v.outputs.version }} missing → NEW release."
+            echo "Tag v${VERSION} missing → NEW release."
           fi
 
   # ── Docker: always build & push the All-in-One image to GHCR ────────────────
@@ -77,13 +82,15 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -99,7 +106,7 @@ jobs:
 
       - name: Extract metadata (tags, labels)
         id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ steps.info.outputs.image }}
           # vX.Y.Z + X.Y.Z + latest on the All-in-One image. On an update merge
@@ -110,7 +117,7 @@ jobs:
             type=raw,value=latest
 
       - name: Build and push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
@@ -136,13 +143,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      # Ohne npm-Cache: Dieser Job baut die Release-Pakete. Ein Cache, den
+      # auch PR-Laeufe schreiben koennen, darf hier nicht einfliessen
+      # (zizmor cache-poisoning).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.13.0'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
 
       - name: Install frontend dependencies
         run: npm ci
@@ -156,8 +167,9 @@ jobs:
         run: command -v zip || sudo apt-get install -y zip
 
       - name: Create release packages (tar.gz + zip)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          VERSION="${{ needs.prepare.outputs.version }}"
           PKG="openisms-v${VERSION}"
           mkdir -p "${PKG}/frontend"
 
@@ -183,9 +195,10 @@ jobs:
         # Stueckliste der ausgelieferten Abhaengigkeiten als Release-Anhang
         # (Security-Review 2026-11). Dasselbe Verfahren wie der SBOM-Job in
         # security.yml: npm-Bordmittel, nur Lockfiles, ohne devDependencies.
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
-          VERSION="${{ needs.prepare.outputs.version }}"
           for part in backend frontend; do
             (cd "$part" && npm sbom --sbom-format cyclonedx --omit dev --package-lock-only) \
               > "openisms-v${VERSION}-sbom-${part}.cdx.json"

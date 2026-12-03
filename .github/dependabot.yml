@@ -1,10 +1,20 @@
 version: 2
+# Auto-Merge (dependabot-auto-merge.yml) bleibt unveraendert: nur Minor/Patch,
+# jeder Eintrag einer Gruppe muss passen, Majors und Updates ohne
+# Versionsangabe (z. B. reine Digest-Updates des Docker-Images) bleiben fuer
+# Max liegen. Der Cooldown verzoegert nur, wann ein PR entsteht.
 updates:
   # ── Backend (npm) ──────────────────────────────────────────────────────────
   - package-ecosystem: "npm"
     directory: "/backend"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    # Neue Versionen erst nach 7 Tagen vorschlagen: kompromittierte Releases
+    # werden meist in diesem Zeitraum entdeckt und zurueckgezogen.
+    # Sicherheitsupdates sind davon nicht betroffen (Dependabot wendet den
+    # Cooldown nur auf Versionsupdates an).
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
@@ -24,7 +34,13 @@ updates:
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    # Neue Versionen erst nach 7 Tagen vorschlagen: kompromittierte Releases
+    # werden meist in diesem Zeitraum entdeckt und zurueckgezogen.
+    # Sicherheitsupdates sind davon nicht betroffen (Dependabot wendet den
+    # Cooldown nur auf Versionsupdates an).
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
@@ -40,7 +56,13 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    # Neue Versionen erst nach 7 Tagen vorschlagen: kompromittierte Releases
+    # werden meist in diesem Zeitraum entdeckt und zurueckgezogen.
+    # Sicherheitsupdates sind davon nicht betroffen (Dependabot wendet den
+    # Cooldown nur auf Versionsupdates an).
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "github-actions"
@@ -51,3 +73,16 @@ updates:
           - "minor"
           - "patch"
           - "major"
+
+  # ── Docker-Basis-Image (Dockerfile im Wurzelverzeichnis) ───────────────────
+  # Das Image ist per Tag und Digest gepinnt (node:X.Y.Z-alpine@sha256:...);
+  # Dependabot aktualisiert beides gemeinsam.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "docker"
