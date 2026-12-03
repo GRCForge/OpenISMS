@@ -36,16 +36,19 @@ name: Dependabot auto-merge
 # update-type at all.
 
 on:
-  pull_request_target:
+  # zizmor meldet pull_request_target grundsaetzlich (dangerous-triggers). Hier
+  # bewusst: der Job checkt nichts aus, fuehrt keinen Code des PR aus, laeuft
+  # nur fuer PRs von dependabot[bot] aus diesem Repository und liest allein
+  # Commit-Nachrichten und PR-Daten ueber die API (siehe unten).
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
     types: [opened, synchronize, reopened]
 
 # pull_request_target runs against the BASE of the pull request, so this file
 # is the version on main, not the one in the branch. That is what allows the
 # write permissions below without letting a pull request edit the workflow
 # that merges it. Nothing here checks out or executes the branch's code.
-permissions:
-  contents: write
-  pull-requests: write
+# Rechte nur auf Job-Ebene; der Workflow selbst bekommt keine.
+permissions: {}
 
 jobs:
   auto-merge:
@@ -61,9 +64,12 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write       # Auto-Merge (Squash) einschalten
+      pull-requests: write  # PR lesen und Auto-Merge setzen
     steps:
       - name: Decide and enable auto-merge
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const pull_number = context.payload.pull_request.number;

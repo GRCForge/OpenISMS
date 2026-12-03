@@ -22,28 +22,71 @@ on:
         default: "true"
         type: boolean
 
-permissions:
-  contents: write
-  pull-requests: write
+# Kein Recht auf Workflow-Ebene; jeder Job bekommt nur, was er braucht.
+# Der Upload der Quelltexte (bei jedem Push auf main) liest nur. Schreiben
+# darf nur der Download-Job, den ausschliesslich ein manueller Lauf startet:
+# Er pusht den Branch crowdin-translations und oeffnet den PR. Die Crowdin-
+# Action pusht mit dem GITHUB_TOKEN aus ihrer eigenen Umgebung (eigene
+# Remote-URL), deshalb braucht kein Checkout gespeicherte Zugangsdaten
+# (persist-credentials: false).
+permissions: {}
 
 jobs:
-  crowdin:
-    name: Synchronize with Crowdin
-    runs-on: ubuntu-latest
+  upload-sources:
+    name: Upload source strings to Crowdin
+    # inputs.* sind bei workflow_dispatch echte Booleans; der fruehere
+    # Vergleich mit dem String 'true' war dort immer falsch.
+    if: github.event_name == 'push' || inputs.upload_sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Crowdin Action
+      - name: Crowdin Action (upload only)
         uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a # v3.6.0
         with:
-          # On push to main: upload sources only; translations are fetched via manual run or schedule
-          upload_sources: ${{ github.event_name == 'push' || inputs.upload_sources == 'true' }}
+          upload_sources: true
+          upload_translations: false
+          download_translations: false
+          push_translations: false
+          create_pull_request: false
+          # Use the crowdin.yml at the repo root
+          config: crowdin.yml
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+  download-translations:
+    name: Download translations and open a PR
+    needs: upload-sources
+    # Laeuft nach dem Upload oder, wenn der Upload abgewaehlt wurde, allein.
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' && inputs.download_translations &&
+      (needs.upload-sources.result == 'success' || needs.upload-sources.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write       # Branch crowdin-translations pushen
+      pull-requests: write  # PR mit den Uebersetzungen oeffnen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Crowdin Action (download + PR)
+        uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a # v3.6.0
+        with:
+          upload_sources: false
           upload_translations: false
 
           # Download approved translations and open a PR so they can be reviewed
-          download_translations: ${{ github.event_name == 'workflow_dispatch' && inputs.download_translations == 'true' }}
+          download_translations: true
 
           # PR settings for downloaded translations
           create_pull_request: true
