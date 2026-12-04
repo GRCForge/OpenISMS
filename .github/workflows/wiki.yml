@@ -9,7 +9,8 @@ name: Wiki
 #
 # One-time setup: enable the wiki (Settings → General → Features → Wikis) and
 # create any first page in the GitHub UI — GitHub creates the wiki repository
-# only then. Publishing uses the workflow token; if your organisation does not
+# only then. Until it exists, the publish job ends with a warning instead of
+# failing. Publishing uses the workflow token; if your organisation does not
 # allow it to push to the wiki, add a fine-grained token with "Contents: write"
 # on this repository as the secret WIKI_TOKEN.
 
@@ -68,7 +69,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: write # push to <repo>.wiki.git with the workflow token
     steps:
       # Rebuilt from the same commit rather than passed as an artifact: the
       # build is deterministic and takes a second.
@@ -86,15 +87,46 @@ jobs:
       - name: Push to the wiki repository
         env:
           WIKI_TOKEN: ${{ secrets.WIKI_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          url="https://x-access-token:${WIKI_TOKEN}@github.com/${REPO}.wiki.git"
-          if ! git clone --quiet --depth 1 "$url" wiki-repo; then
-            echo "::error::Cannot clone ${REPO}.wiki.git. Enable the wiki and create the first page once in the GitHub UI (see the comment at the top of this workflow)."
+          url="https://github.com/${REPO}.wiki.git"
+          # Token as an HTTP header from the environment, never on the command line.
+          auth="$(printf 'x-access-token:%s' "$WIKI_TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth}"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${auth}"
+
+          # GitHub creates <repo>.wiki.git only when the first page is saved in
+          # the web UI. Until then there is nothing to push to: say so and stop
+          # without failing the run.
+          if ! out="$(git ls-remote "$url" HEAD 2>&1)"; then
+            if grep -qi 'not found' <<<"$out"; then
+              has_wiki="$(gh api "repos/${REPO}" --jq .has_wiki 2>/dev/null || echo unknown)"
+              if [ "$has_wiki" = "false" ]; then
+                hint="The wiki is disabled. Enable it (Settings → General → Features → Wikis), then create any first page in the GitHub UI."
+              else
+                hint="Create any first page in the GitHub UI (${REPO}/wiki → Create the first page); the next run replaces it."
+              fi
+              echo "::warning title=Wiki not created yet::${REPO}.wiki.git does not exist, nothing was published. ${hint}"
+              {
+                echo "### Wiki not published"
+                echo
+                echo "\`${REPO}.wiki.git\` does not exist yet (has_wiki: ${has_wiki})."
+                echo "${hint}"
+                echo "The build above validated the pages; publishing resumes on the next run."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "$out" >&2
+            echo "::error::Cannot reach ${REPO}.wiki.git (see the output above)."
             exit 1
           fi
+
+          git clone --quiet --depth 1 "$url" wiki-repo
           # Replace the whole content: pages removed from the sources disappear.
           find wiki-repo -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -R build/wiki/. wiki-repo/

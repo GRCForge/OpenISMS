@@ -154,6 +154,13 @@ node scripts/build-wiki.js --check     # validate
 node scripts/build-wiki.js             # write the wiki to build/wiki for a preview
 ```
 
+Publishing is done by the `Wiki` workflow (`.github/workflows/wiki.yml`) with
+`scripts/build-wiki.js`. GitHub creates the wiki repository only when the wiki
+is enabled (Settings → General → Features → Wikis) and a first page has been
+saved once in the web UI. Until then the publish job skips with a warning
+("Wiki not created yet") instead of failing; the first run afterwards replaces
+that page with the generated wiki.
+
 ---
 
 ## Commit Messages
