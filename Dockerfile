@@ -4,7 +4,7 @@
 #   docker build -t isms:latest .
 
 # --- Stage 1: Frontend bauen ---
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS frontend-build
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS frontend-build
 RUN apk add --no-cache git && npm install -g npm@11 --loglevel=error
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -15,7 +15,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- Stage 2: Backend + statisches Frontend ---
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 # OS-Pakete auf den Stand der Alpine-Repos heben, bevor irgendetwas anderes
 # passiert. Das Base-Image wird nur bei jedem Node-Release neu gebaut; CVEs, die
 # danach in Alpine gepatcht werden, sitzen bis dahin im Image fest. Konkreter
