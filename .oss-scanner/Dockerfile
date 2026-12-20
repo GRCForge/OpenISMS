@@ -3,7 +3,7 @@
 # Network is available during this build and removed afterwards, so every
 # dependency the offline audit might need is fetched here. devDependencies are
 # installed on purpose (test drivers, linters and tooling must be present).
-FROM node:26.13.0-bookworm
+FROM node:26.15.1-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be
 
 ENV DEBIAN_FRONTEND=noninteractive \
     NODE_ENV=development \
