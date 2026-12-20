@@ -86,3 +86,16 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+
+  # ── Docker-Image des OSS-Scanners (.oss-scanner/Dockerfile) ────────────────
+  # Ebenfalls per Tag und Digest gepinnt; eigener Eintrag, weil Dependabot je
+  # Verzeichnis sucht.
+  - package-ecosystem: "docker"
+    directory: "/.oss-scanner"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "docker"
