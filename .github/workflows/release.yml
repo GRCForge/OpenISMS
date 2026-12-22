@@ -11,9 +11,11 @@ name: Release & Publish
 #        - build & push GHCR image  (:vX.Y.Z :X.Y.Z :latest)
 #        - create GitHub Release + git tag + tar.gz/zip package
 #
-#   • tag vX.Y.Z already exists       → UPDATE ONLY
-#        - rebuild & push GHCR image (:vX.Y.Z :X.Y.Z :latest, overwriting)
-#        - NO new Release / tag / package
+#   • tag vX.Y.Z already exists       → NOTHING IS PUBLISHED
+#        - no image, no Release / tag / package
+#        - a published version never changes afterwards: before, every merge
+#          rebuilt :vX.Y.Z and :latest from unreleased code
+#        - the merged changes ship with the next VERSION bump
 #
 # Set the version by editing VERSION in your dev-/vX.Y.Z branch before merging.
 
@@ -65,17 +67,17 @@ jobs:
         run: |
           if git ls-remote --tags origin "refs/tags/v${VERSION}" | grep -q .; then
             echo "new_release=false" >> "$GITHUB_OUTPUT"
-            echo "Tag v${VERSION} exists → UPDATE existing image only."
+            echo "::notice::Tag v${VERSION} exists → nothing is published. Bump VERSION to release."
           else
             echo "new_release=true" >> "$GITHUB_OUTPUT"
             echo "Tag v${VERSION} missing → NEW release."
           fi
 
-  # ── Docker: always build & push the All-in-One image to GHCR ────────────────
-  # Runs for both new releases and updates — every merge refreshes :latest.
+  # ── Docker: build & push the All-in-One image to GHCR, new versions only ─────
   docker:
     name: Build & Push GHCR image
     needs: prepare
+    if: needs.prepare.outputs.new_release == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -109,8 +111,7 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ steps.info.outputs.image }}
-          # vX.Y.Z + X.Y.Z + latest on the All-in-One image. On an update merge
-          # these tags are overwritten (= "update existing package").
+          # vX.Y.Z + X.Y.Z + latest on the All-in-One image.
           tags: |
             type=raw,value=v${{ needs.prepare.outputs.version }}
             type=raw,value=${{ needs.prepare.outputs.version }}
@@ -211,7 +212,7 @@ jobs:
         run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: v${{ needs.prepare.outputs.version }}
           name: OpenISMS v${{ needs.prepare.outputs.version }}
