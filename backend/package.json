@@ -12,7 +12,7 @@
     "dev": "node --watch src/index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
+    "@anthropic-ai/sdk": "^1.21.0",
     "@google/generative-ai": "^0.24.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@simplewebauthn/server": "^14.2.0",
@@ -32,8 +32,8 @@
     "mammoth": "^1.13.1",
     "multer": "^2.4.0",
     "node-cron": "^4.6.0",
-    "nodemailer": "^10.6.6",
-    "openai": "^7.74.0",
+    "nodemailer": "^10.6.7",
+    "openai": "^7.74.1",
     "openid-client": "^6.9.1",
     "otplib": "^13.6.0",
     "passport": "^0.7.0",
@@ -42,7 +42,7 @@
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "qrcode": "^1.5.4",
-    "read-excel-file": "^9.3.26",
+    "read-excel-file": "^9.3.28",
     "rotating-file-stream": "^4.0.0",
     "saxes": "^6.0.0",
     "sequelize": "^6.37.8",
