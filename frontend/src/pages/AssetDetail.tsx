@@ -32,6 +32,7 @@ import { mermaidLabel } from '../lib/mermaid';
 import { InfoTooltip } from '../components/ui/InfoTooltip';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
@@ -53,6 +54,14 @@ const RatingBar: React.FC<{ label: string; value: number }> = ({ label, value })
 );
 
 const MarkdownText: React.FC<{ text: string }> = ({ text }) => {
+  const downloadFile = useFileDownload();
+  // Links to stored documents need the session header; everything else stays a link.
+  const onClick = (e: React.MouseEvent) => {
+    const href = (e.target as HTMLElement).closest('a')?.getAttribute('href') || '';
+    if (!/^\/api(\/[\w-]+)+\/download$/.test(href)) return;
+    e.preventDefault();
+    downloadFile(href.slice('/api'.length));
+  };
   let html = text
     .replace(/[&<>]/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[s] || s))
     // Images — before links
@@ -84,7 +93,7 @@ const MarkdownText: React.FC<{ text: string }> = ({ text }) => {
       '<span class="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-bold px-1 rounded">@$1</span>')
     .replace(/\n/g, '<br />');
 
-  return <div className="markdown-content" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="markdown-content" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
 type Tab = 'basics' | 'classification' | 'dependencies' | 'security' | 'compliance' | 'vvt' | 'incidents' | 'documents' | 'comments';
@@ -121,6 +130,7 @@ export const AssetDetail: React.FC = () => {
   const canViewAnalysis = can('document_analysis', 'view', hasRole(user, ANALYSIS_ROLES));
   const { isEnabled } = useModules();
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const [asset, setAsset] = useState<Asset | any>(null);
   const [documents, setDocuments] = useState<AssetDocument[]>([]);
   const [comments, setComments] = useState<AssetComment[]>([]);
@@ -1369,7 +1379,7 @@ export const AssetDetail: React.FC = () => {
                                        {h.original_filename?.toLowerCase().endsWith('.pdf') && (
                                           <button onClick={() => handleViewPdf(`/policies/${p.id}/versions/${h.id}/download?inline=true`)} className="text-blue-500 hover:underline flex items-center gap-1"><Eye size={10}/> {t('detail.view')}</button>
                                        )}
-                                       <a href={`/api/policies/${p.id}/versions/${h.id}/download`} target="_blank" rel="noreferrer" className="text-gray-500 hover:underline flex items-center gap-1"><Download size={10}/> {t('detail.download')}</a>
+                                       <button onClick={() => downloadFile(`/policies/${p.id}/versions/${h.id}/download`)} className="text-gray-500 hover:underline flex items-center gap-1"><Download size={10}/> {t('detail.download')}</button>
                                     </div>
                                   ))}
                                </div>
@@ -1380,9 +1390,7 @@ export const AssetDetail: React.FC = () => {
                               {p.original_filename?.toLowerCase().endsWith('.pdf') && (
                                  <Button size="sm" variant="secondary" onClick={() => handleViewPdf(`/policies/${p.id}/download?inline=true`)} title={t('detail.view')}><Eye size={14} /></Button>
                               )}
-                              <a href={`/api/policies/${p.id}/download`} target="_blank" rel="noreferrer">
-                                <Button size="sm" variant="secondary" title={t('detail.download')}><Download size={14} /></Button>
-                              </a>
+                              <Button size="sm" variant="secondary" onClick={() => downloadFile(`/policies/${p.id}/download`)} title={t('detail.download')}><Download size={14} /></Button>
                             </div>
                           )}
                         </div>
@@ -1427,7 +1435,7 @@ export const AssetDetail: React.FC = () => {
                             {doc.original_name?.toLowerCase().endsWith('.pdf') && (
                                <Button size="sm" variant="secondary" onClick={() => handleViewPdf(`/assets/${id}/documents/${doc.id}/download?inline=true`)} title={t('detail.view')}><Eye size={14} /></Button>
                             )}
-                            <a href={`/api/assets/${id}/documents/${doc.id}/download`} target="_blank" rel="noreferrer"><Button size="sm" variant="secondary" title={t('detail.download')}><Download size={14} /></Button></a>
+                            <Button size="sm" variant="secondary" onClick={() => downloadFile(`/assets/${id}/documents/${doc.id}/download`)} title={t('detail.download')}><Download size={14} /></Button>
                             {canViewAnalysis && (
                               <Button size="sm" variant="secondary" onClick={() => setAnalysisDoc(doc)} title={t('documentanalysis:start_button')}><Bot size={14} /></Button>
                             )}

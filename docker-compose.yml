@@ -73,6 +73,20 @@ services:
       # Passkeys/WebAuthn: in Produktion auf die Domain setzen
       WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
       WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:-}
+      # Passwort des ersten Administrators; leer = zufaellig (siehe Containerlog).
+      # Wirkt nur, solange die Benutzertabelle leer ist.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Anzahl der Reverse-Proxys vor der App:
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      # Single Sign-On; leer = nicht gesetzt, dann gelten die Einstellungen der App.
+      OIDC_ENABLED: ${OIDC_ENABLED:-}
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-}
+      OIDC_CLAIM_MAPPINGS: ${OIDC_CLAIM_MAPPINGS:-}
+      OIDC_LINK_UNVERIFIED_EMAIL: ${OIDC_LINK_UNVERIFIED_EMAIL:-}
       # MCP-Server (/mcp, /sse): statischer Schluessel und erlaubte Browser-Origins.
       # MCP_CORS_ORIGINS leer = nur APP_URL; "*" = jede Origin (siehe .env.example).
       MCP_SECRET: ${MCP_SECRET:-}

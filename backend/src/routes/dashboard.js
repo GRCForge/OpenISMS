@@ -3,6 +3,7 @@ const { Op, fn, col } = require('sequelize');
 const { Asset, Assessment, Reminder, User, AuditLog } = require('../models');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { serverError } = require('../utils/httpError');
+const { decide } = require('../services/permissionService');
 
 const router = express.Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
@@ -33,6 +34,11 @@ router.get('/', authenticate, requirePermission('dashboard','view','admin','owne
     const in30 = new Date(now);
     in30.setDate(in30.getDate() + 30);
     const in30Str = in30.toISOString().split('T')[0];
+
+    // The names of incidents and data subject requests are restricted; without
+    // access to the audit log itself they stay out of the activity list.
+    const hiddenEntities = ['auth', 'user'];
+    if (!(await decide(req.user, 'auditlog', 'view', ['admin', 'assessor']))) hiddenEntities.push('incident', 'subject_request');
 
     const [
       totalAssets, activeAssets, overdueReminders,
@@ -97,7 +103,10 @@ router.get('/', authenticate, requirePermission('dashboard','view','admin','owne
       AuditLog.findAll({
         // Keine Login/Logout- (auth) und Benutzer-Aktivitaeten im Dashboard,
         // aber alle Aenderungen an Assets, Bewertungen, Erinnerungen etc.
-        where: { entity_type: { [Op.notIn]: ['auth', 'user'] } },
+        // Only what the list shows: before/after values and IP addresses belong
+        // to the audit log (auditlog.view).
+        attributes: ['id', 'action', 'entity_type', 'entity_id', 'entity_name', 'actor_name', 'created_at'],
+        where: { entity_type: { [Op.notIn]: hiddenEntities } },
         order: [['created_at', 'DESC']],
         limit: 10,
       }),

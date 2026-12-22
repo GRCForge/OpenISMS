@@ -133,6 +133,33 @@ ensure_env_secrets() {
   ensure_admin_password "$file"
 }
 
+# Copy the application into INSTALL_DIR. The release archive ships a prebuilt
+# frontend/dist and no sources or scripts; a Git checkout ships the sources.
+copy_app_files() {
+  cp -r backend "$INSTALL_DIR/"
+  cp -r frontend "$INSTALL_DIR/"
+  if [[ -d scripts ]]; then cp -r scripts "$INSTALL_DIR/"; fi
+  cp VERSION "$INSTALL_DIR/"
+}
+
+# Build the frontend, unless the source directory only carries the prebuilt one.
+build_frontend() {
+  local source_dir="$1"
+  if [[ ! -f "$source_dir/frontend/package.json" ]]; then
+    [[ -f "$INSTALL_DIR/frontend/dist/index.html" ]] || error "Neither frontend sources nor a prebuilt frontend/dist found."
+    info "Using the prebuilt frontend"
+    return 0
+  fi
+  (cd "$INSTALL_DIR/frontend" && npm ci && npm run build)
+}
+
+# .env holds the application secrets, uploads the evidence files: neither is for
+# other local users, although INSTALL_DIR itself has to be traversable for nginx.
+restrict_private_files() {
+  if [[ -f "$INSTALL_DIR/.env" ]]; then chmod 600 "$INSTALL_DIR/.env"; fi
+  if [[ -d "$INSTALL_DIR/uploads" ]]; then chmod 750 "$INSTALL_DIR/uploads"; fi
+}
+
 # Write (or refresh) the systemd unit for the bare-metal deployment. Shared by the
 # install and update paths so an update can self-heal a missing/renamed unit file.
 write_systemd_unit() {
@@ -291,12 +318,11 @@ if [[ "$MODE" == "3" ]]; then
     # Check Node.js version (interactive for updates)
     check_node_interactive
     
+    SOURCE_DIR="$(pwd)"
+
     # Sync files to install dir if we are running from a staging area BEFORE building
     if [[ "$(pwd)" != "$INSTALL_DIR" ]]; then
-       cp -r backend "$INSTALL_DIR/"
-       cp -r frontend "$INSTALL_DIR/"
-       cp -r scripts "$INSTALL_DIR/"
-       cp VERSION "$INSTALL_DIR/"
+       copy_app_files
        chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR"
     fi
 
@@ -307,10 +333,7 @@ if [[ "$MODE" == "3" ]]; then
 
     # Build frontend
     info "Updating frontend..."
-    cd "$INSTALL_DIR/frontend"
-    npm ci
-    npm run build
-    cd -
+    build_frontend "$SOURCE_DIR"
 
     chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR"
     # o+rX on dist alone is not enough: nginx (www-data) also needs the execute
@@ -319,6 +342,7 @@ if [[ "$MODE" == "3" ]]; then
     # gets 403 Forbidden despite dist/ itself being world-readable.
     chmod o+x "$INSTALL_DIR" "$INSTALL_DIR/frontend"
     chmod -R o+rX "$INSTALL_DIR/frontend/dist"
+    restrict_private_files
 
     # Restart the service. Recreate the unit if it is missing (self-heal), then
     # enable + restart — this works whether the service was running, stopped or
@@ -336,9 +360,10 @@ if [[ "$MODE" == "3" ]]; then
       systemctl restart openisms
     fi
 
-    # Patch nginx config — two independent fixes, both non-destructive:
+    # Patch nginx config — independent fixes, all non-destructive:
     #  1. Replace old directory-based /assets/ block with extension-regex (v2.1.0)
     #  2. Add /mcp location block if missing (v2.1.0 — MCP server)
+    #  3. Give /api/ precedence over the extension-regex (Swagger UI assets)
     NGINX_CONF="/etc/nginx/sites-available/isms"
     NGINX_PATCHED=false
     if [[ -f "$NGINX_CONF" ]]; then
@@ -365,6 +390,13 @@ if n:
     content = patched
     changed = True
     print(f"  [1] Replaced /assets/ location block with extension-regex.")
+
+# Fix 3: keep the extension regex from claiming /api/ paths (Swagger UI assets)
+patched, n = re.subn(r'location\s+/api/\s*\{', 'location ^~ /api/ {', content)
+if n:
+    content = patched
+    changed = True
+    print("  [3] /api/ takes precedence over the static file block.")
 
 # Fix 2: add /mcp, /sse, and /.well-known proxy blocks before the closing brace if missing
 blocks_to_add = []
@@ -509,6 +541,9 @@ if [[ "$MODE" == "1" ]]; then
   if [[ ! -f .env ]]; then
     if [[ -f .env.example ]]; then
       cp .env.example .env
+      # Only for a new .env: an existing database keeps the password it was
+      # initialised with.
+      sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(gen_secret)|" .env
       warn ".env created from .env.example — edit it before production use!"
     else
       touch .env
@@ -517,6 +552,7 @@ if [[ "$MODE" == "1" ]]; then
 
   # Auto-generate strong secrets so the app doesn't boot with placeholders.
   ensure_env_secrets .env
+  chmod 600 .env
 
   if [[ -z "${DOCKER_SETUP:-}" ]]; then
     echo ""
@@ -542,7 +578,8 @@ if [[ "$MODE" == "1" ]]; then
       echo "DATABASE_URL=${DB_URL}" >> .env
     fi
     info "Starting single-container deployment (local build)..."
-    docker compose -f docker-compose.single.yml up -d --build
+    docker build -t ghcr.io/grcforge/openisms-app:local .
+    ISMS_VERSION=local docker compose -f docker-compose.ghcr.single.yml up -d
   else
     # Pull pre-built image from GHCR — no local build required
     echo ""
@@ -591,11 +628,9 @@ if [[ "$MODE" == "2" ]]; then
   fi
 
   # Create install directory
+  SOURCE_DIR="$(pwd)"
   mkdir -p "$INSTALL_DIR"
-  cp -r backend "$INSTALL_DIR/"
-  cp -r frontend "$INSTALL_DIR/"
-  cp -r scripts "$INSTALL_DIR/"
-  cp VERSION "$INSTALL_DIR/"
+  copy_app_files
   [[ -f .env ]] && cp .env "$INSTALL_DIR/.env"
   [[ -f .env.example ]] && cp .env.example "$INSTALL_DIR/.env.example"
 
@@ -606,10 +641,7 @@ if [[ "$MODE" == "2" ]]; then
 
   # Build frontend
   info "Building frontend..."
-  cd "$INSTALL_DIR/frontend"
-  npm ci
-  npm run build
-  cd -
+  build_frontend "$SOURCE_DIR"
 
   # Upload dir
   UPLOAD_DIR="${INSTALL_DIR}/uploads"
@@ -631,6 +663,8 @@ if [[ "$MODE" == "2" ]]; then
 
   # Auto-generate strong secrets so the service doesn't start with placeholders.
   ensure_env_secrets "$ENV_FILE"
+  chown "$SERVICE_USER:$SERVICE_USER" "$ENV_FILE"
+  restrict_private_files
 
   # Write systemd unit (shared with the update self-heal path)
   write_systemd_unit "$ENV_FILE" "$UPLOAD_DIR"
@@ -665,8 +699,9 @@ server {
         try_files $uri /index.html;
     }
 
-    # API proxy
-    location /api/ {
+    # API proxy. "^~" keeps the extension regex above from claiming API paths
+    # that end in .js or .css (Swagger UI).
+    location ^~ /api/ {
         proxy_pass http://127.0.0.1:3001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;

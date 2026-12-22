@@ -69,6 +69,20 @@ const decide = async (user, module, action, fallbackRoles = []) => {
   return false;
 };
 
+// May `actor` (who has users.edit) change the password or e-mail address of
+// `target`? Either one is enough to log in as the target, so for an account with
+// administrative permissions it hands out those permissions and needs
+// admin.roles — like assigning them through a group does.
+const ADMINISTRATIVE = ['admin', 'backup'];
+const mayChangeCredentials = async (actor, target) => {
+  if (Number(actor?.id) === Number(target.id)) return true;
+  if (await decide(actor, 'admin', 'roles', ['admin'])) return true;
+  const { rolesOf } = require('./accessService');
+  const matrix = await resolvePermissions(target);
+  if (rolesOf(target).includes('admin')) return false;
+  return !ADMINISTRATIVE.some((m) => Object.values(matrix[m] || {}).includes(true));
+};
+
 // The effective matrix of a user, merged across roles (true wins over false;
 // actions no role defines are left out). For display — the UI hides what the
 // user cannot do — and for /api/me/permissions. Access decisions use decide().
@@ -137,4 +151,4 @@ const sanitizeMatrix = (input) => {
   return Object.keys(out).length ? { ...out } : null;
 };
 
-module.exports = { resolvePermissions, can, decide, invalidatePermissionCache, sanitizeMatrix, projectGlobal, matrixOfGrant };
+module.exports = { resolvePermissions, can, decide, mayChangeCredentials, invalidatePermissionCache, sanitizeMatrix, projectGlobal, matrixOfGrant };

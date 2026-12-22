@@ -107,6 +107,10 @@ const upload = multer({
 
 if (!fs.existsSync(POLICIES_DIR)) fs.mkdirSync(POLICIES_DIR, { recursive: true });
 
+// Contracts are hidden from users who are only IT staff or viewers — in the list
+// and on every path to the file itself.
+const mayReadPolicy = (user, policy) => policy.category !== 'contract' || !onlyRoles(user, 'it-staff', 'viewer');
+
 // List all policies
 router.get('/', authenticate, requirePermission('policies','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), async (req, res) => {
   try {
@@ -277,6 +281,8 @@ router.get('/:id/versions/:versionId/download', authenticate, requirePermission(
   try {
     const version = await PolicyVersion.findOne({ where: { id: req.params.versionId, policy_id: req.params.id } });
     if (!version) return res.status(404).json({ error: 'Version nicht gefunden' });
+    const parent = await Policy.findByPk(version.policy_id, { attributes: ['id', 'category'] });
+    if (!parent || !mayReadPolicy(req.user, parent)) return res.status(403).json({ error: 'Verboten' });
     const filePath = safePolicyPath(version.file_url);
     if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht vorhanden' });
     if (!await verifyFileHash(filePath, version.file_hash)) {
@@ -300,6 +306,7 @@ router.get('/:id/download', authenticate, requirePermission('policies','view','a
   try {
     const policy = await Policy.findByPk(req.params.id);
     if (!policy || !policy.file_url) return res.status(404).json({ error: 'Datei nicht gefunden' });
+    if (!mayReadPolicy(req.user, policy)) return res.status(403).json({ error: 'Verboten' });
     const filePath = safePolicyPath(policy.file_url);
     if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht vorhanden' });
     if (!await verifyFileHash(filePath, policy.file_hash)) {
@@ -347,6 +354,7 @@ router.delete('/:id', authenticate, requirePermission('policies','delete','admin
         console.error('[Policies] Datei konnte nicht entfernt werden:', p, err.message);
       }
     }
+    await auditFromReq(req, 'delete', 'document', policy.id, policy.title, { version: policy.version, files: versions.length + (policy.file_url ? 1 : 0) });
     res.json({ ok: true });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Interner Serverfehler' }); }
 });
@@ -390,3 +398,4 @@ module.exports = router;
 // analysis engine) can resolve a Policy's on-disk path without a second,
 // potentially drifting copy of this security-sensitive confinement logic.
 module.exports.safePolicyPath = safePolicyPath;
+module.exports.mayReadPolicy = mayReadPolicy;

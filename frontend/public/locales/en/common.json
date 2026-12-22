@@ -25,7 +25,8 @@
     "hide": "Hide",
     "show": "Show",
     "logout": "Sign out",
-    "download": "Download"
+    "download": "Download",
+    "downloadFailed": "Download failed"
   },
 
   "status": {

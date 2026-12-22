@@ -24,7 +24,8 @@
     "hide": "Verstecken",
     "show": "Zeigen",
     "logout": "Abmelden",
-    "download": "Herunterladen"
+    "download": "Herunterladen",
+    "downloadFailed": "Download fehlgeschlagen"
   },
   "status": {
     "loading": "Wird geladen...",

@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
 const { readSheet } = require('read-excel-file/node');
@@ -376,7 +377,12 @@ router.post('/process', authenticate, requirePermission('import','access','admin
           const access = require('../services/accessService');
           const role = String(data.role || '').trim();
           if (role && !access.isBuiltinRole(role)) throw new Error(`Unbekannte Rolle "${role}"`);
-          const created = await config.model.create({ ...data, role: 'none' });
+          const created = await config.model.create({
+            ...data, role: 'none',
+            // The file carries no password: nobody knows this one, the user sets
+            // their own through "forgot password" (or logs in with SSO).
+            password_hash: await User.hashPassword(crypto.randomBytes(24).toString('hex')),
+          });
           if (role) {
             const group = await access.groupForSystemRole(role);
             await require('../models').GroupMember.findOrCreate({

@@ -15,6 +15,7 @@ import { Table, Thead, Tbody, Th, Td } from '../components/ui/Table';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 
@@ -59,6 +60,7 @@ export const AiAct: React.FC = () => {
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const canWrite = can('ai_act', 'create', hasWriteAccess(user));
   const canDelete = can('ai_act', 'delete', hasRole(user, 'admin') || hasRole(user, 'assessor'));
 
@@ -595,15 +597,14 @@ export const AiAct: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={`${api.defaults.baseURL}/ai-act/${selectedAiForDocs?.id}/documents/${doc.id}/download`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => downloadFile(`/ai-act/${selectedAiForDocs?.id}/documents/${doc.id}/download`)}
                         className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                         title={t('docs.downloadTitle')}
                       >
                         <Download size={16} />
-                      </a>
+                      </button>
                       {canWrite && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}

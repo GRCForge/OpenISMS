@@ -12,6 +12,7 @@ const riskService = require('../services/riskService');
 const categories = require('../services/riskCategoryService');
 const monitoring = require('../services/riskMonitoringService');
 const riskHistory = require('../services/riskHistoryService');
+const { visibleIncidents } = require('../services/incidentVisibility');
 
 const reports = require('../services/reportService');
 const render = require('../services/reportRender');
@@ -234,6 +235,7 @@ router.get('/', authenticate, requirePermission('risks', 'view', 'admin', 'owner
     if (req.query.needs_review === 'true') out = out.filter(r => r.needs_review);
     if (req.query.review_overdue === 'true') out = out.filter(r => r.review_overdue);
     if (req.query.kri_breached === 'true') out = out.filter(r => r.kri_breached > 0);
+    for (const r of out) r.incidents = visibleIncidents(req.user, r.incidents);
     res.json(out);
   } catch (e) { serverError(res, e, 'risks'); }
 });
@@ -246,7 +248,9 @@ router.get('/:id', authenticate, requirePermission('risks', 'view', 'admin', 'ow
     if (!risk) return res.status(404).json({ error: 'Not found' });
     // Authorization: only admin, assessor or the risk owner can view the detail.
     if (!riskService.canViewRisk(req.user, risk)) return res.status(403).json({ error: 'Forbidden' });
-    res.json((await riskService.decorate([risk], { detail: true }))[0]);
+    const out = (await riskService.decorate([risk], { detail: true }))[0];
+    out.incidents = visibleIncidents(req.user, out.incidents);
+    res.json(out);
   } catch (e) { serverError(res, e, 'risks'); }
 });
 

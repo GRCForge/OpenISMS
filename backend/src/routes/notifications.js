@@ -3,6 +3,8 @@ const { Op } = require('sequelize');
 const { sequelize, Asset, Reminder, Notification, User } = require('../models');
 const { authenticate } = require('../middleware/auth');
 const { serverError } = require('../utils/httpError');
+const { decide } = require('../services/permissionService');
+const { BUILTIN_ROLES } = require('../services/accessService');
 
 const router = express.Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
@@ -23,27 +25,31 @@ router.get('/', authenticate, async (req, res) => {
       { where: { status: 'pending', due_date: { [Op.lt]: todayStr } } }
     ).catch(e => console.error(e));
 
+    // Reminders and assessment gaps name assets: same permission as GET
+    // /api/reminders. A user without a role only gets their own notifications.
+    const seesReminders = await decide(req.user, 'reminders', 'view', BUILTIN_ROLES);
+
     const [overdueRows, upcomingRows, unassessedAssets, userNotes] = await Promise.all([
-      Reminder.findAll({
+      seesReminders ? Reminder.findAll({
         where: { status: 'overdue', dismissed: { [Op.not]: true } },
         include: [{ model: Asset, attributes: ['id', 'name', 'type', 'classification'], where: { status: 'active' } }],
         order: [['due_date', 'ASC']],
-      }),
-      Reminder.findAll({
+      }) : [],
+      seesReminders ? Reminder.findAll({
         where: { status: 'pending', due_date: { [Op.between]: [todayStr, in30Str] }, dismissed: { [Op.not]: true } },
         include: [{ model: Asset, attributes: ['id', 'name', 'type', 'classification'], where: { status: 'active' } }],
         order: [['due_date', 'ASC']],
-      }),
+      }) : [],
       // Only the assets with no current assessment — pushed into SQL via an
       // anti-join subquery so we transfer just the gap rows, not every active
       // asset, on this frequently-polled endpoint.
-      Asset.findAll({
+      seesReminders ? Asset.findAll({
         where: {
           status: 'active',
           id: { [Op.notIn]: sequelize.literal('(SELECT asset_id FROM assessments WHERE is_current = true AND asset_id IS NOT NULL)') },
         },
         attributes: ['id', 'name', 'type', 'classification'],
-      }),
+      }) : [],
       Notification.findAll({
         where: { user_id: req.user.id, read: false },
         include: [{ model: User, as: 'actor', attributes: ['name'] }],

@@ -20,6 +20,7 @@
 const { timingSafeEqual } = require('crypto');
 const jwt = require('jsonwebtoken');
 const { hashToken } = require('../services/cryptoService');
+const { predatesPasswordChange } = require('../utils/sessionToken');
 const oauth = require('./oauthResource');
 
 const USER_ROLES = ['admin', 'owner', 'assessor', 'viewer', 'it-staff', 'dpo', 'employee', 'management'];
@@ -259,6 +260,8 @@ async function mcpAuth(req, res, next) {
       const { User } = getModels();
       const user = await User.findByPk(session.id);
       if (!user || !user.active) return invalid('User inactive', 'MCP: User not found or inactive');
+      // Like middleware/auth.js: a password change or reset ends older sessions.
+      if (predatesPasswordChange(user, session)) return invalid('Session expired by password change');
       await setUser(req, user);
       return next();
     } catch (e) {

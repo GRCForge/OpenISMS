@@ -116,7 +116,9 @@ gets `error="invalid_token"`; a token without `MCP_OAUTH_REQUIRED_SCOPE` gets
 - **Automation:** a dedicated OpenISMS user with the smallest role that does the
   job, and an API token for that user. Do not use `MCP_SECRET`: it never expires,
   has no person behind it, and every action is attributed to
-  "MCP Client (MCP_SECRET)".
+  "MCP Client (MCP_SECRET)". Actions that belong to a person — creating or
+  revoking API tokens, acknowledging a policy, a management review sign-off —
+  are refused for it.
 
 ---
 
@@ -357,8 +359,14 @@ require the matching admin permissions. Some field-level rules apply inside a
 tool, exactly as in the REST API — for example, classification fields of an
 asset need `assets.edit_compliance`.
 
+The tools also follow the record visibility of the web UI: a role that only
+sees its own assets gets only those, incidents are limited to the scope of the
+role, and contracts stay hidden from IT staff and viewers. `isms_delete_incident`
+marks the incident as deleted and keeps the record.
+
 The contract is tested in CI (`scripts/test-mcp-gate.js`,
-`scripts/test-mcp-auth.js`, `scripts/test-mcp-cors.js`).
+`scripts/test-mcp-auth.js`, `scripts/test-mcp-cors.js`,
+`scripts/test-security-review-2026-12.js`).
 
 ### Limits
 - **Rate limit:** 5000 requests per 15 minutes per token (or per IP without a

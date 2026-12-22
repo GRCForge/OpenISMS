@@ -14,6 +14,7 @@ import { Modal } from '../components/ui/Modal';
 import { Badge } from '../components/ui/Badge';
 import { FilterBar } from '../components/ui/FilterBar';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
@@ -51,6 +52,7 @@ export const Vendors: React.FC = () => {
   const { can } = usePermissions();
   const canWrite = can('vendors', 'create', hasWriteAccess(user));
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -826,15 +828,14 @@ export const Vendors: React.FC = () => {
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <a
-                        href={`${api.defaults.baseURL}/vendors/${selectedVendorForDocs?.id}/documents/${doc.id}/download`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => downloadFile(`/vendors/${selectedVendorForDocs?.id}/documents/${doc.id}/download`)}
                         className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 hover:text-blue-600 transition-colors"
                         title={t('vendors:docs.download')}
                       >
                         <Download size={18} />
-                      </a>
+                      </button>
                       {canWrite && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}

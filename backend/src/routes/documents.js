@@ -93,7 +93,7 @@ const parentAccess = async (req, { assetId, vendorId, incidentId }) => {
     if (!id) return 400;
     const incident = await Incident.findByPk(id, { attributes: ['id', 'deleted', 'is_security_incident', 'is_gdpr_incident'] });
     if (!incident || incident.deleted) return 404;
-    const { canAccessIncident } = require('./incidents');
+    const { canAccessIncident } = require('../services/incidentVisibility');
     return canAccessIncident(req.user, incident) ? true : 403;
   }
   if (vendorId != null) {
@@ -351,6 +351,8 @@ router.delete('/:docId', authenticate, requirePermission('documents','delete','a
     if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
 
     await doc.destroy();
+    const [entity, entityId] = doc.asset_id ? ['asset', doc.asset_id] : doc.vendor_id ? ['vendor', doc.vendor_id] : ['incident', doc.incident_id];
+    await auditFromReq(req, 'delete', entity, entityId, doc.original_name, { document_id: doc.id, category: doc.category, file_hash: doc.file_hash });
     res.json({ message: 'Dokument gelöscht' });
   } catch (e) { serverError(res, e, 'documents'); }
 });

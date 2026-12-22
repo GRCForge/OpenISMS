@@ -9,18 +9,12 @@ const { authenticate, requirePermission, hasRole } = require('../middleware/auth
 const { serverError, requestError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
 const { validate: validatePassword } = require('../services/passwordPolicy');
+const { mayChangeCredentials } = require('../services/permissionService');
+const { SENSITIVE_FIELDS, stripSensitive } = require('../utils/publicUser');
 
 const router = express.Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
 router.use(apiLimiter);
-
-// Secrets that must never be sent to a client in any user payload.
-const SENSITIVE_FIELDS = ['password_hash', 'totp_secret', 'totp_last_used', 'reset_password_token', 'reset_password_expires'];
-const stripSensitive = (userJson) => {
-  const out = { ...userJson };
-  for (const f of SENSITIVE_FIELDS) delete out[f];
-  return out;
-};
 
 router.get('/', authenticate, requirePermission('users','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), async (req, res) => {
   try {
@@ -158,6 +152,11 @@ router.put('/:id', authenticate, requirePermission('users','edit','admin'), asyn
     // Prevent self-deactivation
     if (parseInt(req.params.id) === req.user.id && active === false) {
       return res.status(400).json({ error: 'Sie können Ihren eigenen Account nicht deaktivieren' });
+    }
+
+    const emailChanged = email !== undefined && String(email ?? '').trim().toLowerCase() !== user.email;
+    if ((password || emailChanged) && !(await mayChangeCredentials(req.user, user))) {
+      return res.status(403).json({ error: 'Changing the password or e-mail address of an administrative account requires the permission admin.roles' });
     }
 
     if (password) {
