@@ -6,6 +6,7 @@ const { authenticate, requirePermission } = require('../middleware/auth');
 const { serverError, requestError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
 const { decide } = require('../services/permissionService');
+const { visibleIncidents, LINKED_INCIDENT_ATTRIBUTES } = require('../services/incidentVisibility');
 
 router.get('/', authenticate, requirePermission('vendors','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), async (req, res) => {
   try {
@@ -31,12 +32,14 @@ router.get('/:id', authenticate, requirePermission('vendors','view_details','adm
       include: [
         { model: VendorContact, as: 'contacts' },
         { model: User, as: 'assessedBy', attributes: ['id', 'name'] },
-        { model: Incident, as: 'incidents', through: { attributes: [] } },
+        { model: Incident, as: 'incidents', attributes: LINKED_INCIDENT_ATTRIBUTES, through: { attributes: [] } },
         { model: VvtEntry, as: 'vvtEntries', through: { attributes: [] } },
       ],
     });
     if (!vendor) return res.status(404).json({ error: 'Not found' });
-    res.json(vendor);
+    const json = vendor.toJSON();
+    json.incidents = visibleIncidents(req.user, json.incidents);
+    res.json(json);
   } catch (e) {
     serverError(res, e, 'vendors');
   }

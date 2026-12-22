@@ -221,7 +221,8 @@ router.post('/login-verify', async (req, res) => {
     if (!jwtSecret) return res.status(500).json({ error: 'Server misconfigured' });
 
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, jwtSecret, { expiresIn: '24h' });
-    await auditFromReq({ ...req, user }, 'login', 'auth', user.id, user.name, { method: 'passkey' });
+    req.user = user;
+    await auditFromReq(req, 'login', 'auth', user.id, user.name, { method: 'passkey' });
 
     // Regenerate session to prevent session fixation after successful authentication
     req.session.regenerate((err) => {

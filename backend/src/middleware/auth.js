@@ -5,6 +5,7 @@ const { hashToken } = require('../services/cryptoService');
 const { tokenAudienceMatches } = require('../utils/oidcAudience');
 const { isExplicitlyUnverified, emailDomainAllowed } = require('../services/oidcIdentity');
 const { getQueryToken } = require('../utils/queryToken');
+const { predatesPasswordChange } = require('../utils/sessionToken');
 const { attachAccess, hasRole, isReadOnly, rolesOf } = require('../services/accessService');
 
 const getTokenFromHeaders = (req) => {
@@ -114,14 +115,9 @@ const authenticate = async (req, res, next) => {
     });
     if (!user || !user.active) return res.status(401).json({ error: 'Unauthorized' });
 
-    // Invalidate sessions issued before the last password change/reset. Tokens
-    // predating password_changed_at are rejected (1s skew for the token minted by
-    // the change itself). Legacy tokens without iat and users who never changed
-    // their password are unaffected.
-    if (user.password_changed_at && decoded.iat) {
-      if (decoded.iat * 1000 < new Date(user.password_changed_at).getTime() - 1000) {
-        return res.status(401).json({ error: 'Session abgelaufen — bitte neu anmelden.' });
-      }
+    // Invalidate sessions issued before the last password change/reset.
+    if (predatesPasswordChange(user, decoded)) {
+      return res.status(401).json({ error: 'Session abgelaufen — bitte neu anmelden.' });
     }
 
     // Update last-seen, throttled to at most once per minute per user (async, don't

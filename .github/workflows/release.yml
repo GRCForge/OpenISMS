@@ -267,9 +267,20 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Prune untagged and stale package versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY: ${{ env.REGISTRY }}
           OWNER: ${{ github.repository_owner }}
           PACKAGE: ${{ env.PACKAGE_NAME }}
         run: |
@@ -286,9 +297,29 @@ jobs:
           count=$(echo "$versions" | jq 'length')
           echo "Found ${count} version(s) for ${PACKAGE} (${OWNER_TYPE})"
 
-          # 1) Delete untagged versions
-          echo "$versions" \
-            | jq -r '.[] | select((.metadata.container.tags // []) | length == 0) | .id' \
+          # A multi-arch tag is an index; its per-platform images and attestations
+          # are package versions of their own WITHOUT a tag. They must survive the
+          # prune below, otherwise the tag can no longer be pulled.
+          IMAGE="${REGISTRY}/${OWNER,,}/${PACKAGE}"
+          referenced='[]'
+          prune_untagged=true
+          for digest in $(echo "$versions" \
+              | jq -r '.[] | select((.metadata.container.tags // []) | length > 0) | .name'); do
+            if children=$(docker buildx imagetools inspect --raw "${IMAGE}@${digest}" \
+                | jq -c '[(.manifests // [])[].digest]'); then
+              referenced=$(jq -cn --argjson a "$referenced" --argjson b "$children" '$a + $b')
+            else
+              echo "::warning::Cannot read ${digest}, untagged versions are kept"
+              prune_untagged=false
+              break
+            fi
+          done
+
+          # 1) Delete untagged versions no tag refers to
+          [ "$prune_untagged" = true ] && echo "$versions" \
+            | jq -r --argjson keep "$referenced" '.[]
+                | select((.metadata.container.tags // []) | length == 0)
+                | select(.name as $n | $keep | index($n) | not) | .id' \
             | while read -r id; do
                 [ -n "$id" ] || continue
                 if gh api -X DELETE "${BASE}/${id}" >/dev/null 2>&1; then

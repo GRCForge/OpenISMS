@@ -8,6 +8,7 @@ const { ApiToken } = require('../models');
 const { hashToken } = require('../services/cryptoService');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { serverError } = require('../utils/httpError');
+const { auditFromReq } = require('../services/auditService');
 
 // Fields safe to expose to the client — never includes the secret or its hash.
 const PUBLIC_ATTRS = ['id', 'user_id', 'name', 'token_prefix', 'expires_at', 'created_at', 'updated_at'];
@@ -49,6 +50,8 @@ router.post('/', authenticate, requirePermission('tokens','create','admin','owne
       expires_at: expires_at ? new Date(expires_at) : null
     });
 
+    await auditFromReq(req, 'create', 'api_token', newToken.id, newToken.name, { expires_at: newToken.expires_at });
+
     // Return the plaintext token exactly once, alongside the public fields.
     res.status(201).json({
       id: newToken.id,
@@ -77,6 +80,7 @@ router.delete('/:id', authenticate, requirePermission('tokens','delete','admin',
     }
 
     await token.destroy();
+    await auditFromReq(req, 'delete', 'api_token', token.id, token.name, {});
     res.json({ success: true });
   } catch (e) {
     serverError(res, e, 'tokens');

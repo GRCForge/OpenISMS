@@ -3,6 +3,7 @@ const { fn, col, Op } = require('sequelize');
 const { Asset, Risk, Control, Incident, Reminder, ReviewSignOff, User } = require('../models');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { serverError } = require('../utils/httpError');
+const { auditFromReq } = require('../services/auditService');
 
 const router = express.Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
@@ -67,6 +68,7 @@ router.post('/sign-off', authenticate, requirePermission('review','sign_off','ad
       approved_at: new Date(),
       notes,
     });
+    await auditFromReq(req, 'create', 'review_signoff', signOff.id, `Management Review ${signOff.report_date}`, { notes });
     const full = await ReviewSignOff.findByPk(signOff.id, {
       include: [{ model: User, as: 'approvedBy', attributes: ['id', 'name', 'email'] }],
     });

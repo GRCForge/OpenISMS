@@ -2,7 +2,7 @@ const express = require('express');
 const { Op, fn, col } = require('sequelize');
 const { Incident, Asset, User, Risk, Vendor, VvtEntry, Task } = require('../models');
 const { authenticate, requirePermission } = require('../middleware/auth');
-const { rolesOf } = require('../services/accessService');
+const { incidentWhere: getAccessWhere, canAccessIncident } = require('../services/incidentVisibility');
 const { serverError, requestError } = require('../utils/httpError');
 const { setFilter } = require('../utils/queryFilters');
 const { auditFromReq } = require('../services/auditService');
@@ -29,37 +29,6 @@ const includeAll = [
   { model: Vendor, as: 'vendors', attributes: ['id', 'name'], through: { attributes: [] } },
   { model: VvtEntry, as: 'vvtEntries', attributes: ['id', 'name'], through: { attributes: [] } },
 ];
-
-// Incident scope per role: admin and assessor see every incident, the DPO data
-// breaches (GDPR), everyone else security incidents. With several roles the
-// scopes add up.
-const incidentScope = (user) => {
-  const scope = { all: false, security: false, gdpr: false };
-  for (const r of rolesOf(user)) {
-    if (r === 'admin' || r === 'assessor') scope.all = true;
-    else if (r === 'dpo') scope.gdpr = true;
-    else scope.security = true;
-  }
-  if (!scope.all && !scope.gdpr) scope.security = true;
-  return scope;
-};
-
-const getAccessWhere = (user) => {
-  const base = { deleted: false };
-  const scope = incidentScope(user);
-  if (scope.all) return base;
-  if (scope.security && scope.gdpr) return { ...base, [Op.or]: [{ is_security_incident: true }, { is_gdpr_incident: true }] };
-  if (scope.gdpr) return { ...base, is_gdpr_incident: true };
-  return { ...base, is_security_incident: true };
-};
-
-// Single source of truth for per-record access — used by read AND write paths so
-// a scoped role cannot reach an out-of-scope incident via update.
-const canAccessIncident = (user, incident) => {
-  const scope = incidentScope(user);
-  if (scope.all) return true;
-  return (scope.security && !!incident.is_security_incident) || (scope.gdpr && !!incident.is_gdpr_incident);
-};
 
 router.get('/stats', authenticate, requirePermission('incidents','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), async (req, res) => {
   try {
@@ -201,6 +170,3 @@ router.delete('/:id', authenticate, requirePermission('incidents','delete','admi
 });
 
 module.exports = router;
-// Fuer routes/documents.js: Belege eines Vorfalls folgen derselben Sichtbarkeit
-// wie der Vorfall selbst.
-module.exports.canAccessIncident = canAccessIncident;

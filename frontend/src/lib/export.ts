@@ -34,6 +34,11 @@ export const downloadReport = async (path: string, format: ReportFormat, fallbac
   downloadBlob(r.data as Blob, filenameFrom(r.headers?.['content-disposition'], `${fallbackName}.${format}`));
 };
 
+export const downloadFile = async (path: string) => {
+  const r = await api.get(path, { responseType: 'blob' });
+  downloadBlob(r.data as Blob, filenameFrom(r.headers?.['content-disposition'], 'document'));
+};
+
 export const exportToCSV = (data: Row[], filename: string) => {
   if (!data.length) return;
   const headers = Object.keys(data[0]);

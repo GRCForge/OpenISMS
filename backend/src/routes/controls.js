@@ -6,6 +6,7 @@ const { serverError, requestError } = require('../utils/httpError');
 const { setFilter } = require('../utils/queryFilters');
 const { auditFromReq } = require('../services/auditService');
 const { escapeLike } = require('../utils/sqlUtils');
+const { onlyRoles } = require('../services/accessService');
 
 // Maps controls.status → iso27001_controls.implementation_status
 const SOA_TO_ISO = {
@@ -21,6 +22,10 @@ router.use(apiLimiter);
 const includeAll = [
   { model: Policy, as: 'policies', through: { attributes: [] } },
 ];
+// Contracts are hidden from users who are only IT staff or viewers (as in GET /api/policies).
+const includeFor = (user) => (onlyRoles(user, 'it-staff', 'viewer')
+  ? [{ ...includeAll[0], where: { category: { [Op.ne]: 'contract' } }, required: false }]
+  : includeAll);
 
 // SoA-Zusammenfassung (Abdeckung nach Status/Framework)
 router.get('/stats', authenticate, requirePermission('controls','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), async (req, res) => {
@@ -39,7 +44,7 @@ router.get('/', authenticate, requirePermission('controls','view','admin','owner
     setFilter(where, 'status', status);
     setFilter(where, 'type', type);
     if (search) where[Op.or] = [{ code: { [Op.iLike]: `%${escapeLike(search)}%` } }, { title: { [Op.iLike]: `%${escapeLike(search)}%` } }];
-    const controls = await Control.findAll({ where, include: includeAll, order: [['framework', 'ASC'], ['code', 'ASC']] });
+    const controls = await Control.findAll({ where, include: includeFor(req.user), order: [['framework', 'ASC'], ['code', 'ASC']] });
     res.json(controls);
   } catch (e) { serverError(res, e, 'controls'); }
 });
@@ -71,7 +76,7 @@ router.put('/:id', authenticate, requirePermission('controls','edit','admin','as
       ).catch(() => {});
     }
     await auditFromReq(req, 'update', 'control', control.id, `${control.code} ${control.title}`, { before, after: { status: control.status } });
-    const full = await Control.findByPk(control.id, { include: includeAll });
+    const full = await Control.findByPk(control.id, { include: includeFor(req.user) });
     res.json(full);
   } catch (e) { requestError(res, e, 'controls'); }
 });
@@ -84,7 +89,7 @@ router.post('/', authenticate, requirePermission('controls','create','admin'), a
     const control = await Control.create({ framework: 'custom', code: code || null, title, description, type: type || 'organizational', status: status || 'planned' });
     if (policy_ids) await applyLinks(control, req.body);
     await auditFromReq(req, 'create', 'control', control.id, control.title, {});
-    const full = await Control.findByPk(control.id, { include: includeAll });
+    const full = await Control.findByPk(control.id, { include: includeFor(req.user) });
     res.status(201).json(full);
   } catch (e) { requestError(res, e, 'controls'); }
 });

@@ -9,6 +9,7 @@ const { Op } = require('sequelize');
 const express = require('express');
 const { createMcpCors } = require('./cors');
 const { hashToken } = require('../services/cryptoService');
+const { stripSensitive } = require('../utils/publicUser');
 const {
   BSI_LAYERS, LAYER_ALIASES: BSI_LAYER_ALIASES, normalizeBsiLayer,
   BSI_STATUSES, STATUS_ALIASES: BSI_STATUS_ALIASES, normalizeBsiStatus,
@@ -28,22 +29,13 @@ function getModels() {
 
 // ─── Audit & User logging helpers ────────────────────────────────────────────
 
+// Same writer as the REST routes, so MCP entries carry the integrity signature.
 async function logAudit(action, entityType, entityId, entityName, details = {}, mcpUser = null) {
-  try {
-    const { AuditLog } = getModels();
-    await AuditLog.create({
-      action,
-      entity_type: entityType,
-      entity_id: entityId,
-      entity_name: entityName,
-      actor_id: mcpUser?.id || null,
-      actor_name: mcpUser?.name || 'MCP Client',
-      details,
-      ip_address: '127.0.0.1',
-    });
-  } catch (e) {
-    console.error('[MCP Audit] Failed to write log:', e.message);
-  }
+  const { auditFromReq } = require('../services/auditService');
+  await auditFromReq(
+    { user: { id: mcpUser?.id || null, name: mcpUser?.name || 'MCP Client' }, ip: '127.0.0.1' },
+    action, entityType, entityId, entityName, details,
+  );
 }
 
 async function getValidUserId(mcpUser) {
@@ -402,6 +394,22 @@ async function gateTool(mcpUser, moduleKey = null, requiredRoles = null, needsWr
   return null;
 }
 
+// ─── Record visibility ───────────────────────────────────────────────────────
+// The tool gate decides whether a role may use a tool, these decide on which
+// records — the same rules as the REST routes (middleware/auth.js,
+// services/incidentVisibility.js, routes/policies.js, routes/documents.js).
+
+const { onlyRoles } = require('../services/accessService');
+const incidentVisibility = require('../services/incidentVisibility');
+const mayViewAllAssets = (mcpUser) => require('../middleware/auth').canViewAllAssets({ user: mcpUser });
+const mayViewAsset = (mcpUser, asset) => require('../middleware/auth').canViewAsset({ user: mcpUser }, asset);
+const seesNoContracts = (mcpUser) => onlyRoles(mcpUser, 'it-staff', 'viewer');
+const forbidden = () => ({ content: [{ type: 'text', text: 'Zugriff verweigert: Dieser Datensatz ist für Ihre Rollen nicht sichtbar.' }], isError: true });
+// The MCP_SECRET user is not a person: it owns no API tokens and cannot sign or
+// acknowledge anything.
+const isTechnical = (mcpUser) => !mcpUser?.id;
+const needsPerson = () => ({ content: [{ type: 'text', text: 'Nicht möglich mit MCP_SECRET: Diese Aktion gehört zu einem persönlichen Konto. Bitte einen API-Token verwenden.' }], isError: true });
+
 // ─── MCP Server ──────────────────────────────────────────────────────────────
 
 // Tools that only touch the caller's own account (cf. /api/me, /api/auth/tokens).
@@ -466,7 +474,7 @@ server.tool(
     classification: z.string().optional().describe('Filter by classification (public, internal, confidential, secret)'),
     limit:          z.number().int().min(1).max(500).default(50).describe('Max results'),
   },
-  async ({ search, type, status, classification, limit }) => {
+  async ({ search, type, status, classification, limit }, { mcpUser }) => {
     const { Asset } = getModels();
     const where = {};
     if (type) where.type = type;
@@ -476,6 +484,7 @@ server.tool(
       where.status = { [Op.ne]: 'decommissioned' };
     }
     if (classification) where.classification = classification;
+    if (!mayViewAllAssets(mcpUser)) where[Op.or] = [{ owner_id: mcpUser.id }, { assessor_id: mcpUser.id }];
     if (search) where.name = { [Op.iLike]: `%${search}%` };
 
     const assets = await Asset.findAll({
@@ -491,7 +500,7 @@ server.tool(
   'isms_get_asset',
   'Get full details of a single asset including its latest CIA assessment, linked risks, incidents, and compliance frameworks.',
   { id: z.number().int().describe('Asset ID') },
-  async ({ id }) => {
+  async ({ id }, { mcpUser }) => {
     const { Asset, Assessment, Risk, Incident, User } = getModels();
     const asset = await Asset.findByPk(id, {
       include: [
@@ -501,6 +510,7 @@ server.tool(
       ],
     });
     if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+    if (!mayViewAsset(mcpUser, asset)) return forbidden();
     return { content: [{ type: 'text', text: JSON.stringify(asset, null, 2) }] };
   }
 );
@@ -661,12 +671,15 @@ server.tool(
     id:      z.number().int().describe('Asset ID'),
     refresh: z.boolean().optional().default(false).describe('Trigger a real-time refresh from NVD/Shodan APIs'),
   },
-  async ({ id, refresh }) => {
+  async ({ id, refresh }, { mcpUser }) => {
     const { Asset } = getModels();
     const asset = await Asset.findByPk(id);
     if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+    if (!mayViewAsset(mcpUser, asset)) return forbidden();
 
     if (refresh) {
+      const { decide } = require('../services/permissionService');
+      if (!(await decide(mcpUser, 'assets', 'cve', ['admin', 'assessor', 'it-staff']))) return forbidden();
       const { fetchCVEsForAsset } = require('../services/cveService');
       const result = await fetchCVEsForAsset(asset);
       if (result) {
@@ -803,6 +816,7 @@ server.tool(
     const { Asset } = getModels();
     const asset = await Asset.findByPk(id);
     if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+    if (!mayViewAsset(mcpUser, asset)) return forbidden();
 
     // Eine frisch gesetzte Verknuepfung gilt ab jetzt als bestaetigt. Ohne
     // diesen Zeitstempel behandelt der naechste Sync-Lauf das Asset als
@@ -1028,21 +1042,26 @@ server.tool(
   'Create a CIA (Confidentiality, Integrity, Availability) protection needs and risk assessment for an asset.',
   {
     asset_id:                z.number().int().describe('Asset ID to assess'),
-    confidentiality:         z.enum(['low', 'medium', 'high', 'critical']).describe('Schutzbedarf Vertraulichkeit (C)'),
-    integrity:               z.enum(['low', 'medium', 'high', 'critical']).describe('Schutzbedarf Integrität (I)'),
-    availability:            z.enum(['low', 'medium', 'high', 'critical']).describe('Schutzbedarf Verfügbarkeit (A)'),
+    confidentiality:         z.number().int().min(1).max(5).describe('Schutzbedarf Vertraulichkeit (C): 1 (sehr gering) bis 5 (sehr hoch)'),
+    integrity:               z.number().int().min(1).max(5).describe('Schutzbedarf Integrität (I): 1 (sehr gering) bis 5 (sehr hoch)'),
+    availability:            z.number().int().min(1).max(5).describe('Schutzbedarf Verfügbarkeit (A): 1 (sehr gering) bis 5 (sehr hoch)'),
     notes:                   z.string().optional().describe('Assessment notes / justification'),
     mitigation:              z.string().optional().describe('Planned mitigation measures'),
     risk_treatment:          z.enum(['mitigate', 'accept', 'transfer', 'avoid']).optional().default('mitigate'),
     treatment_justification: z.string().optional(),
     accepted_by:             z.string().optional().describe('Name of manager accepting residual risk (if risk_treatment is accept)'),
     accepted_until:          z.string().optional().describe('ISO Date (YYYY-MM-DD) until acceptance is valid'),
+    acceptance_document_id:  z.number().int().optional().describe('Signed acceptance document (mandatory if risk_treatment is accept)'),
   },
   async (args, { mcpUser }) => {
     const { Assessment, Asset, Reminder, Task } = getModels();
     const { checkAndManageAssetTasks } = require('../services/taskAutomationService');
     const asset = await Asset.findByPk(args.asset_id);
     if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+
+    if (args.risk_treatment === 'accept' && !args.acceptance_document_id) {
+      return { content: [{ type: 'text', text: 'Risikoakzeptanz erfordert ein verknüpftes Akzeptanz-Dokument (acceptance_document_id).' }], isError: true };
+    }
 
     const { score, level } = Assessment.calculateRisk(args.confidentiality, args.integrity, args.availability);
     const assessed_at = new Date();
@@ -1071,6 +1090,7 @@ server.tool(
       treatment_justification: args.treatment_justification || null,
       accepted_by: args.risk_treatment === 'accept' ? (args.accepted_by || null) : null,
       accepted_until: acceptedUntilDate ? args.accepted_until : null,
+      acceptance_document_id: args.risk_treatment === 'accept' ? args.acceptance_document_id : null,
       assessed_at,
       next_review_at,
       is_current: true,
@@ -1248,6 +1268,7 @@ server.tool(
     // Wie GET /api/risks/:id: Detail nur fuer admin, assessor und den Risiko-Owner.
     if (!riskService.canViewRisk(mcpUser, risk)) return { content: [{ type: 'text', text: 'Zugriff verweigert: Nur admin, assessor oder der Risiko-Owner sehen das Risiko im Detail.' }], isError: true };
     const out = (await riskService.decorate([risk], { detail: true }))[0];
+    out.incidents = incidentVisibility.visibleIncidents(mcpUser, out.incidents);
     return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] };
   }
 );
@@ -1896,9 +1917,9 @@ server.tool(
     search:   z.string().optional(),
     limit:    z.number().int().min(1).max(200).default(50),
   },
-  async ({ status, severity, search, limit }) => {
+  async ({ status, severity, search, limit }, { mcpUser }) => {
     const { Incident, User } = getModels();
-    const where = {};
+    const where = incidentVisibility.incidentWhere(mcpUser);
     if (status) where.status = status;
     if (severity) where.severity = severity;
     if (search) where.title = { [Op.iLike]: `%${search}%` };
@@ -1934,6 +1955,7 @@ server.tool(
       reporter_id: mcpUser?.id ?? null,
     });
     if (Array.isArray(asset_ids)) await incident.setAssets(asset_ids);
+    await logAudit('create', 'incident', incident.id, incident.title, args, mcpUser);
     // Same reassessment trigger as POST /api/incidents (3.9.0).
     await require('../services/riskMonitoringService').onIncident(incident, { created: true }, mcpReq(mcpUser));
     return { content: [{ type: 'text', text: JSON.stringify(incident, null, 2) }] };
@@ -1949,15 +1971,18 @@ server.tool(
     resolution:     z.string().optional().describe('Resolution notes'),
     lessons_learned: z.string().optional(),
   },
-  async ({ id, status, resolution, lessons_learned }) => {
+  async ({ id, status, resolution, lessons_learned }, { mcpUser }) => {
     const { Incident } = getModels();
     const incident = await Incident.findByPk(id);
-    if (!incident) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
+    if (!incident || incident.deleted) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
+    if (!incidentVisibility.canAccessIncident(mcpUser, incident)) return forbidden();
     const updates = { status };
     if (resolution) updates.corrective_actions = resolution;
     if (lessons_learned) updates.lessons_learned = lessons_learned;
     if (status === 'resolved' || status === 'closed') updates.resolved_at = new Date();
+    const before = { status: incident.status };
     await incident.update(updates);
+    await logAudit('update', 'incident', incident.id, incident.title, { before, after: updates }, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(incident, null, 2) }] };
   }
 );
@@ -1985,18 +2010,21 @@ server.tool(
     const { Incident } = getModels();
     const monitoring = require('../services/riskMonitoringService');
     const incident = await Incident.findByPk(id);
-    if (!incident) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
+    if (!incident || incident.deleted) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
+    if (!incidentVisibility.canAccessIncident(mcpUser, incident)) return forbidden();
 
     if (updates.status === 'resolved' || updates.status === 'closed') {
       updates.resolved_at = new Date();
     }
     const prevSeverity = incident.severity;
+    const before = Object.fromEntries(Object.keys(updates).map(k => [k, incident[k]]));
     const links = await monitoring.incidentLinkIds(incident);
 
     await incident.update(updates);
 
     if (asset_ids !== undefined) await incident.setAssets(asset_ids);
     if (risk_ids !== undefined) await incident.setRisks(risk_ids);
+    await logAudit('update', 'incident', incident.id, incident.title, { before, after: updates }, mcpUser);
     // Same reassessment trigger as PUT /api/incidents/:id (3.9.0).
     await monitoring.onIncident(incident, { previousSeverity: prevSeverity, ...(await monitoring.addedIncidentLinks(incident, links)) }, mcpReq(mcpUser));
 
@@ -2061,6 +2089,7 @@ server.tool(
       return { content: [{ type: 'text', text: 'Cannot assign to both user and group' }], isError: true };
     }
     const task = await Task.create({ ...args, status: 'open', created_by_id: mcpUser?.id || null });
+    await logAudit('create', 'task', task.id, task.title, args, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(task, null, 2) }] };
   }
 );
@@ -2080,6 +2109,7 @@ server.tool(
       completed_by_id: mcpUser?.id || null,
       completed_at: new Date(),
     });
+    await logAudit('update', 'task', task.id, task.title, { status: 'done' }, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(task, null, 2) }] };
   }
 );
@@ -2095,7 +2125,7 @@ server.tool(
     search:    z.string().optional(),
     limit:     z.number().int().min(1).max(500).default(100),
   },
-  async ({ framework, status, search, limit }) => {
+  async ({ framework, status, search, limit }, { mcpUser }) => {
     const { Control, Policy } = getModels();
     const where = {};
     if (framework) where.framework = framework;
@@ -2108,7 +2138,7 @@ server.tool(
     const controls = await Control.findAll({
       where, limit,
       order: [['framework', 'ASC'], ['code', 'ASC']],
-      include: [{ model: Policy, as: 'policies', through: { attributes: [] }, required: false }],
+      include: [{ model: Policy, as: 'policies', through: { attributes: [] }, required: false, ...(seesNoContracts(mcpUser) ? { where: { category: { [Op.ne]: 'contract' } } } : {}) }],
     });
     return { content: [{ type: 'text', text: JSON.stringify(controls, null, 2) }] };
   }
@@ -2122,7 +2152,7 @@ server.tool(
     status:         z.enum(['implemented', 'planned', 'not_applicable']),
     justification:  z.string().optional().describe('Required/used for not_applicable'),
   },
-  async ({ id, status, justification }) => {
+  async ({ id, status, justification }, { mcpUser }) => {
     const { Control, Iso27001Control } = getModels();
     const control = await Control.findByPk(id);
     if (!control) return { content: [{ type: 'text', text: 'Control not found' }], isError: true };
@@ -2131,7 +2161,9 @@ server.tool(
     if (justification !== undefined) {
       updates.applicability_justification = justification;
     }
+    const before = { status: control.status };
     await control.update(updates);
+    await logAudit('update', 'control', control.id, `${control.code} ${control.title}`, { before, after: updates }, mcpUser);
 
     // Sync status back to module-specific table (best-effort)
     const SOA_TO_ISO = { implemented: 'implemented', not_applicable: 'not_applicable', planned: 'in_progress' };
@@ -2157,12 +2189,14 @@ server.tool(
     description:    z.string().optional(),
     type:           z.enum(['organizational', 'people', 'physical', 'technological']).optional(),
   },
-  async ({ id, ...updates }) => {
+  async ({ id, ...updates }, { mcpUser }) => {
     const { Control, Iso27001Control } = getModels();
     const control = await Control.findByPk(id);
     if (!control) return { content: [{ type: 'text', text: 'Control not found' }], isError: true };
 
+    const before = Object.fromEntries(Object.keys(updates).map(k => [k, control[k]]));
     await control.update(updates);
+    await logAudit('update', 'control', control.id, `${control.code} ${control.title}`, { before, after: updates }, mcpUser);
 
     // Sync status back to module-specific table (best-effort)
     const SOA_TO_ISO = { implemented: 'implemented', not_applicable: 'not_applicable', planned: 'in_progress' };
@@ -2305,6 +2339,7 @@ server.tool(
   },
   async ({ report_date, notes }, { mcpUser }) => {
     const { ReviewSignOff, User } = getModels();
+    if (isTechnical(mcpUser)) return needsPerson();
     const approved_by_id = await getValidUserId(mcpUser);
     const signOff = await ReviewSignOff.create({
       report_date: report_date || new Date().toISOString().slice(0, 10),
@@ -2379,9 +2414,9 @@ server.tool(
   'Register a new pentest project.',
   {
     title:       z.string().min(1).describe('Project title'),
-    description: z.string().optional().describe('Details about scope/target'),
-    target:      z.string().optional().describe('Scope target (IPs, domains, apps)'),
-    status:      z.enum(['planned', 'active', 'completed']).default('planned'),
+    scope:       z.string().optional().describe('Scope and targets (IPs, domains, apps)'),
+    notes:       z.string().optional(),
+    status:      z.enum(['planned', 'in_progress', 'completed', 'archived']).default('planned'),
     owner_id:    z.number().int().optional().describe('User ID of the project owner'),
   },
   async (args, { mcpUser }) => {
@@ -2398,8 +2433,8 @@ server.tool(
   'List findings for a specific pentest project with optional severity and status filters.',
   {
     project_id: z.number().int().describe('Pentest project ID'),
-    severity:   z.enum(['low', 'medium', 'high', 'critical']).optional().describe('Filter by severity'),
-    status:     z.enum(['open', 'in_progress', 'resolved', 'ignored']).optional().describe('Filter by status'),
+    severity:   z.enum(['info', 'low', 'medium', 'high', 'critical']).optional().describe('Filter by severity'),
+    status:     z.enum(['open', 'in_remediation', 'resolved', 'accepted', 'mitigated']).optional().describe('Filter by status'),
   },
   async ({ project_id, severity, status }) => {
     const { PentestFinding, User } = getModels();
@@ -2423,14 +2458,14 @@ server.tool(
     project_id:  z.number().int().describe('Pentest project ID'),
     title:       z.string().min(1).describe('Finding title'),
     description: z.string().optional().describe('Detailed explanation of vulnerability'),
-    severity:    z.enum(['low', 'medium', 'high', 'critical']),
-    status:      z.enum(['open', 'in_progress', 'resolved', 'ignored']).default('open'),
+    severity:    z.enum(['info', 'low', 'medium', 'high', 'critical']),
+    status:      z.enum(['open', 'in_remediation', 'resolved', 'accepted', 'mitigated']).default('open'),
     remediation: z.string().optional().describe('Remediation recommendation'),
     assignee_id: z.number().int().optional().describe('User ID assigned to resolve finding'),
   },
-  async (args, { mcpUser }) => {
+  async ({ assignee_id, ...args }, { mcpUser }) => {
     const { PentestFinding } = getModels();
-    const finding = await PentestFinding.create(args);
+    const finding = await PentestFinding.create({ ...args, assigned_to_id: assignee_id });
     await logAudit('create', 'pentest_finding', finding.id, finding.title, args, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(finding, null, 2) }] };
   }
@@ -2443,12 +2478,13 @@ server.tool(
     id:          z.number().int().describe('Finding ID'),
     title:       z.string().optional(),
     description: z.string().optional(),
-    severity:    z.enum(['low', 'medium', 'high', 'critical']).optional(),
-    status:      z.enum(['open', 'in_progress', 'resolved', 'ignored']).optional(),
+    severity:    z.enum(['info', 'low', 'medium', 'high', 'critical']).optional(),
+    status:      z.enum(['open', 'in_remediation', 'resolved', 'accepted', 'mitigated']).optional(),
     remediation: z.string().optional(),
     assignee_id: z.number().int().optional(),
   },
-  async ({ id, ...updates }, { mcpUser }) => {
+  async ({ id, assignee_id, ...updates }, { mcpUser }) => {
+    if (assignee_id !== undefined) updates.assigned_to_id = assignee_id;
     const { PentestFinding } = getModels();
     const finding = await PentestFinding.findByPk(id);
     if (!finding) return { content: [{ type: 'text', text: 'Finding not found' }], isError: true };
@@ -2881,14 +2917,19 @@ server.tool(
     query: z.string().min(1).describe('Search term'),
     limit: z.number().int().min(1).max(20).default(10).describe('Results per entity type'),
   },
-  async ({ query, limit }) => {
+  async ({ query, limit }, { mcpUser }) => {
     const { Asset, Risk, Incident, Task } = getModels();
     const like = { [Op.iLike]: `%${query}%` };
+    const { decide } = require('../services/permissionService');
+    const { BUILTIN_ROLES } = require('../services/accessService');
+    // Each part needs the permission of its register and follows its visibility.
+    const may = (module) => decide(mcpUser, module, 'view', BUILTIN_ROLES);
+    const own = mayViewAllAssets(mcpUser) ? {} : { [Op.or]: [{ owner_id: mcpUser.id }, { assessor_id: mcpUser.id }] };
     const [assets, risks, incidents, tasks] = await Promise.all([
-      Asset.findAll({ where: { name: like }, limit, attributes: ['id','name','type','status'] }),
-      Risk.findAll({ where: { title: like }, limit, attributes: ['id','ref','title','residual_level','status'] }),
-      Incident.findAll({ where: { title: like }, limit, attributes: ['id','ref','title','severity','status'] }),
-      Task.findAll({ where: { title: like }, limit, attributes: ['id','title','status','priority','due_date'] }),
+      !(await may('assets')) ? [] : Asset.findAll({ where: { name: like, ...own }, limit, attributes: ['id','name','type','status'] }),
+      !(await may('risks')) ? [] : Risk.findAll({ where: { title: like }, limit, attributes: ['id','ref','title','residual_level','status'] }),
+      !(await may('incidents')) ? [] : Incident.findAll({ where: { ...incidentVisibility.incidentWhere(mcpUser), title: like }, limit, attributes: ['id','ref','title','severity','status'] }),
+      !(await may('tasks')) ? [] : Task.findAll({ where: { title: like }, limit, attributes: ['id','title','status','priority','due_date'] }),
     ]);
     return { content: [{ type: 'text', text: JSON.stringify({ assets, risks, incidents, tasks }, null, 2) }] };
   }
@@ -2912,7 +2953,7 @@ server.tool(
     feature: z.enum(['dsgvo', 'tisax', 'dora', 'ai_act', 'bcm', 'pentest', 'discovery', 'iso27001', 'bsi_grundschutz', 'nis2', 'c5', 'mcp', 'threat_intel']).describe('The feature key'),
     enabled: z.boolean().describe('Set true to enable, false to disable'),
   },
-  async ({ feature, enabled }) => {
+  async ({ feature, enabled }, { mcpUser }) => {
     const { getSetting, setSetting } = require('../services/settingsService');
     const { invalidateModulesCache, MODULE_DEFAULTS } = require('../middleware/modules');
 
@@ -2932,6 +2973,7 @@ server.tool(
 
     await setSetting('modules', value);
     invalidateModulesCache();
+    await logAudit('update', 'settings', null, 'modules', { modules: value }, mcpUser);
 
     return { content: [{ type: 'text', text: JSON.stringify({ feature, enabled, current_state: value }, null, 2) }] };
   }
@@ -3058,10 +3100,11 @@ server.tool(
     status:   z.enum(['draft', 'active', 'retired']).optional().describe('Filter by status'),
     search:   z.string().optional().describe('Search in title, code, or description'),
   },
-  async ({ category, status, search }) => {
+  async ({ category, status, search }, { mcpUser }) => {
     const { Policy, Asset, Control } = getModels();
     const where = {};
     if (category) where.category = category;
+    if (seesNoContracts(mcpUser)) where.category = category ? { [Op.and]: [{ [Op.eq]: category }, { [Op.ne]: 'contract' }] } : { [Op.ne]: 'contract' };
     if (status) where.status = status;
     if (search) {
       where[Op.or] = [
@@ -3089,7 +3132,7 @@ server.tool(
   {
     id: z.number().int().describe('Policy ID'),
   },
-  async ({ id }) => {
+  async ({ id }, { mcpUser }) => {
     const { Policy, PolicyVersion, Asset, Control } = getModels();
     const policy = await Policy.findByPk(id, {
       include: [
@@ -3099,6 +3142,7 @@ server.tool(
       ],
     });
     if (!policy) return { content: [{ type: 'text', text: 'Policy not found' }], isError: true };
+    if (policy.category === 'contract' && seesNoContracts(mcpUser)) return forbidden();
     return { content: [{ type: 'text', text: JSON.stringify(policy, null, 2) }] };
   }
 );
@@ -3169,6 +3213,7 @@ server.tool(
     const policy = await Policy.findByPk(id);
     if (!policy) return { content: [{ type: 'text', text: 'Policy not found' }], isError: true };
 
+    if (isTechnical(mcpUser)) return needsPerson();
     const user_id = await getValidUserId(mcpUser);
     const existing = await PolicyAcknowledgment.findOne({ where: { policy_id: id, user_id } });
     if (existing) {
@@ -3383,15 +3428,12 @@ server.tool(
   'Add a custom cybersecurity threat to the ISMS threat catalog.',
   {
     name: z.string().min(1).describe('Threat name / title'),
-    category: z.string().optional().describe('Threat category (e.g. Malware, Phishing, Physical, Human Error)'),
     description: z.string().optional().describe('Threat description'),
-    default_likelihood: z.number().int().min(1).max(5).default(3).describe('Default likelihood (1-5)'),
-    default_impact: z.number().int().min(1).max(5).default(3).describe('Default impact (1-5)'),
   },
   async (args, { mcpUser }) => {
     const { Threat } = getModels();
-    const item = await Threat.create(args);
-    await logAudit('create', 'threat', item.id, item.name, args, mcpUser);
+    const item = await Threat.create({ source: 'custom', title: args.name, description: args.description });
+    await logAudit('create', 'threat', item.id, item.title, args, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(item, null, 2) }] };
   }
 );
@@ -3401,13 +3443,22 @@ server.tool(
 server.tool(
   'isms_delete_incident',
   'Delete / remove a security incident from the incident register.',
-  { id: z.number().int().describe('Incident ID') },
-  async ({ id }, { mcpUser }) => {
-    const { Incident } = getModels();
+  {
+    id: z.number().int().describe('Incident ID'),
+    deletion_reason: z.string().optional().describe('Why the incident is deleted (kept with the record)'),
+  },
+  async ({ id, deletion_reason }, { mcpUser }) => {
+    const { Incident, Task } = getModels();
     const item = await Incident.findByPk(id);
-    if (!item) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
-    await logAudit('delete', 'incident', item.id, item.title || `Incident #${item.id}`, {}, mcpUser);
-    await item.destroy();
+    if (!item || item.deleted) return { content: [{ type: 'text', text: 'Incident not found' }], isError: true };
+    // Like DELETE /api/incidents/:id: the record is marked, not removed — it is evidence.
+    const reason = deletion_reason?.trim() || 'Deleted via MCP';
+    await Task.update(
+      { status: 'cancelled' },
+      { where: { related_type: 'incident', related_id: item.id, status: { [Op.notIn]: ['done', 'cancelled'] } } }
+    );
+    await item.update({ deleted: true, deletion_reason: reason, deleted_at: new Date() });
+    await logAudit('delete', 'incident', item.id, item.title || `Incident #${item.id}`, { deletion_reason: reason }, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify({ success: true, deletedId: id }) }] };
   }
 );
@@ -3574,20 +3625,24 @@ server.tool(
     const in30 = new Date(now);
     in30.setDate(in30.getDate() + 30);
     const in30Str = in30.toISOString().split('T')[0];
-    const userId = mcpUser?.id || 1;
+    const userId = mcpUser?.id ?? 0;
+    // Reminders and assessment gaps name assets: same permission as isms_list_reminders.
+    const { decide } = require('../services/permissionService');
+    const { BUILTIN_ROLES } = require('../services/accessService');
+    const seesReminders = await decide(mcpUser, 'reminders', 'view', BUILTIN_ROLES);
 
     const [overdueRows, upcomingRows, unassessedAssets, userNotes] = await Promise.all([
-      Reminder.findAll({
+      !seesReminders ? [] : Reminder.findAll({
         where: { status: 'overdue', dismissed: { [Op.not]: true } },
         include: [{ model: Asset, attributes: ['id', 'name', 'type', 'classification'], where: { status: 'active' } }],
         order: [['due_date', 'ASC']],
       }),
-      Reminder.findAll({
+      !seesReminders ? [] : Reminder.findAll({
         where: { status: 'pending', due_date: { [Op.between]: [todayStr, in30Str] }, dismissed: { [Op.not]: true } },
         include: [{ model: Asset, attributes: ['id', 'name', 'type', 'classification'], where: { status: 'active' } }],
         order: [['due_date', 'ASC']],
       }),
-      Asset.findAll({
+      !seesReminders ? [] : Asset.findAll({
         where: {
           status: 'active',
           id: { [Op.notIn]: sequelize.literal('(SELECT asset_id FROM assessments WHERE is_current = true AND asset_id IS NOT NULL)') },
@@ -3622,7 +3677,7 @@ server.tool(
   {},
   async (args, { mcpUser }) => {
     const { Asset, Task, Notification, Policy, PolicyAcknowledgment, UserTraining, GroupMember } = getModels();
-    const userId = mcpUser?.id || 1;
+    const userId = mcpUser?.id ?? 0;
 
     const memberOf = await GroupMember.findAll({ where: { user_id: userId } });
     const groupIds = memberOf.map(m => m.group_id);
@@ -3668,19 +3723,16 @@ server.tool(
   'Create a new custom security control in the Statement of Applicability (SoA) register.',
   {
     code: z.string().min(1).describe('Control reference code (e.g. C-01, ISO-5.1)'),
-    framework: z.string().default('custom').describe('Framework identifier (iso27001, bsi, nis2, c5, custom)'),
+    framework: z.enum(['iso27001', 'nis2', 'bsi', 'custom']).default('custom'),
     title: z.string().min(1).describe('Control title'),
     description: z.string().optional(),
-    category: z.string().optional(),
-    status: z.enum(['not_applicable', 'planned', 'in_progress', 'implemented']).default('planned'),
-    justification: z.string().optional(),
-    owner_id: z.number().int().optional(),
-    evidence: z.string().optional(),
-    implementation_notes: z.string().optional(),
+    type: z.enum(['organizational', 'people', 'physical', 'technological']).default('organizational'),
+    status: z.enum(['not_applicable', 'planned', 'implemented']).default('planned'),
+    justification: z.string().optional().describe('Justification for applicability or non-applicability'),
   },
-  async (args, { mcpUser }) => {
+  async ({ justification, ...args }, { mcpUser }) => {
     const { Control } = getModels();
-    const item = await Control.create(args);
+    const item = await Control.create({ ...args, applicability_justification: justification });
     await logAudit('create', 'control', item.id, `${item.code}: ${item.title}`, args, mcpUser);
     return { content: [{ type: 'text', text: JSON.stringify(item, null, 2) }] };
   }
@@ -3694,6 +3746,8 @@ server.tool(
     const { Control } = getModels();
     const item = await Control.findByPk(id);
     if (!item) return { content: [{ type: 'text', text: 'Control not found' }], isError: true };
+    // As in the web UI: only own controls; the framework catalogues stay complete.
+    if (item.framework !== 'custom') return { content: [{ type: 'text', text: 'Only custom controls can be deleted.' }], isError: true };
     await logAudit('delete', 'control', item.id, `${item.code}: ${item.title}`, {}, mcpUser);
     await item.destroy();
     return { content: [{ type: 'text', text: JSON.stringify({ success: true, deletedId: id }) }] };
@@ -3779,9 +3833,7 @@ server.tool(
       await access.syncUserRoles([user.id]);
       await user.reload();
       await logAudit('create', 'user', user.id, user.name, { role: user.role, group_ids: groupIds, email: user.email, via: 'mcp' }, mcpUser);
-      const userJson = user.toJSON();
-      delete userJson.password_hash;
-      return { content: [{ type: 'text', text: JSON.stringify(userJson, null, 2) }] };
+      return { content: [{ type: 'text', text: JSON.stringify(stripSensitive(user.toJSON()), null, 2) }] };
     } catch (e) { return mcpAccessError(e); }
   }
 );
@@ -3811,6 +3863,11 @@ server.tool(
     try {
       const groupIds = await mcpGroupIds({ group_ids, custom_role_id, role });
       if (groupIds !== undefined && !(await mcpMayManageRoles(mcpUser))) return mcpError('Assigning groups requires the permission admin.roles');
+      const { mayChangeCredentials } = require('../services/permissionService');
+      const emailChanged = updates.email !== undefined && updates.email.trim().toLowerCase() !== user.email;
+      if ((password || emailChanged) && !(await mayChangeCredentials(mcpUser, user))) {
+        return mcpError('Changing the password or e-mail address of an administrative account requires the permission admin.roles');
+      }
       if (password) {
         const { validate: validatePassword } = require('../services/passwordPolicy');
         const check = await validatePassword(password);
@@ -3835,9 +3892,7 @@ server.tool(
       const logged = { ...updates };
       delete logged.password_hash;
       await logAudit('update', 'user', user.id, user.name, { ...logged, ...(groupIds !== undefined ? { group_ids: groupIds } : {}), via: 'mcp' }, mcpUser);
-      const userJson = user.toJSON();
-      delete userJson.password_hash;
-      return { content: [{ type: 'text', text: JSON.stringify(userJson, null, 2) }] };
+      return { content: [{ type: 'text', text: JSON.stringify(stripSensitive(user.toJSON()), null, 2) }] };
     } catch (e) { return mcpAccessError(e); }
   }
 );
@@ -4059,7 +4114,7 @@ server.tool(
   {},
   async (args, { mcpUser }) => {
     const { ApiToken } = getModels();
-    const userId = mcpUser?.id || 1;
+    const userId = mcpUser?.id ?? 0;
     const tokens = await ApiToken.findAll({
       where: { user_id: userId },
       attributes: ['id', 'user_id', 'name', 'token_prefix', 'expires_at', 'created_at', 'updated_at'],
@@ -4079,7 +4134,8 @@ server.tool(
   async ({ name, expires_at }, { mcpUser }) => {
     const { ApiToken } = getModels();
     const crypto = require('crypto');
-    const userId = await getValidUserId(mcpUser);
+    if (isTechnical(mcpUser)) return needsPerson();
+    const userId = mcpUser.id;
     const tokenStr = 'isms_api_' + crypto.randomBytes(32).toString('hex');
     const newToken = await ApiToken.create({
       user_id: userId,
@@ -4112,9 +4168,8 @@ server.tool(
   { id: z.number().int().describe('API Token ID') },
   async ({ id }, { mcpUser }) => {
     const { ApiToken } = getModels();
-    const userId = mcpUser?.id;
     const where = { id };
-    if (!require('../services/accessService').hasRole(mcpUser, 'admin') && userId) where.user_id = userId;
+    if (!require('../services/accessService').hasRole(mcpUser, 'admin')) where.user_id = mcpUser?.id ?? 0;
     const token = await ApiToken.findOne({ where });
     if (!token) return { content: [{ type: 'text', text: 'API token not found' }], isError: true };
     await logAudit('delete', 'api_token', token.id, token.name, {}, mcpUser);
@@ -4129,18 +4184,20 @@ server.tool(
   'isms_get_vendor',
   'Get full details of a single vendor / third-party processor including contacts, linked incidents, and VVT entries.',
   { id: z.number().int().describe('Vendor ID') },
-  async ({ id }) => {
+  async ({ id }, { mcpUser }) => {
     const { Vendor, VendorContact, User, Incident, VvtEntry } = getModels();
     const item = await Vendor.findByPk(id, {
       include: [
         { model: VendorContact, as: 'contacts' },
         { model: User, as: 'assessedBy', attributes: ['id', 'name'] },
-        { model: Incident, as: 'incidents', through: { attributes: [] } },
+        { model: Incident, as: 'incidents', attributes: incidentVisibility.LINKED_INCIDENT_ATTRIBUTES, through: { attributes: [] } },
         { model: VvtEntry, as: 'vvtEntries', through: { attributes: [] } },
       ],
     });
     if (!item) return { content: [{ type: 'text', text: 'Vendor not found' }], isError: true };
-    return { content: [{ type: 'text', text: JSON.stringify(item, null, 2) }] };
+    const json = item.toJSON();
+    json.incidents = incidentVisibility.visibleIncidents(mcpUser, json.incidents);
+    return { content: [{ type: 'text', text: JSON.stringify(json, null, 2) }] };
   }
 );
 
@@ -4150,7 +4207,7 @@ server.tool(
   {
     id: z.number().int().describe('Vendor ID'),
     name: z.string().optional(),
-    type: z.string().optional(),
+    type: z.enum(['it_provider', 'software_vendor', 'hardware_vendor', 'cloud_provider', 'support', 'consultant', 'other', 'software', 'cloud', 'hardware', 'consulting', 'hosting', 'logistics']).optional(),
     website: z.string().optional(),
     phone: z.string().optional(),
     address: z.string().optional(),
@@ -4368,13 +4425,13 @@ server.tool(
   {
     name: z.string().min(1).describe('Process name'),
     description: z.string().optional(),
-    criticality: z.enum(['low', 'medium', 'high', 'critical']).default('medium'),
+    criticality: z.enum(['critical', 'important', 'normal']).default('important'),
     rto_hours: z.number().optional().describe('Recovery Time Objective in hours'),
     rpo_hours: z.number().optional().describe('Recovery Point Objective in hours'),
     owner_id: z.number().int().optional(),
     dependencies: z.string().optional(),
     recovery_strategy: z.string().optional(),
-    status: z.enum(['active', 'in_review', 'archived']).default('active'),
+    status: z.enum(['documented', 'tested', 'approved']).default('documented'),
     last_test_date: z.string().optional(),
     next_test_date: z.string().optional(),
     notes: z.string().optional(),
@@ -4394,13 +4451,13 @@ server.tool(
     id: z.number().int().describe('BCM process ID'),
     name: z.string().optional(),
     description: z.string().optional(),
-    criticality: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+    criticality: z.enum(['critical', 'important', 'normal']).optional(),
     rto_hours: z.number().optional(),
     rpo_hours: z.number().optional(),
     owner_id: z.number().int().nullable().optional(),
     dependencies: z.string().optional(),
     recovery_strategy: z.string().optional(),
-    status: z.enum(['active', 'in_review', 'archived']).optional(),
+    status: z.enum(['documented', 'tested', 'approved']).optional(),
     last_test_date: z.string().optional(),
     next_test_date: z.string().optional(),
     notes: z.string().optional(),
@@ -4437,10 +4494,10 @@ server.tool(
     id: z.number().int().describe('BCM exercise ID'),
     process_id: z.number().int().nullable().optional(),
     title: z.string().optional(),
-    exercise_type: z.enum(['tabletop', 'simulation', 'parallel', 'full_interruption']).optional(),
+    exercise_type: z.enum(['tabletop', 'simulation', 'technical_recovery', 'full_failover']).optional(),
     exercise_date: z.string().optional(),
     participants: z.string().optional(),
-    result: z.enum(['passed', 'partially_passed', 'failed']).optional(),
+    result: z.enum(['pending', 'passed', 'passed_with_findings', 'failed']).optional(),
     findings: z.string().optional(),
     actions: z.string().optional(),
     notes: z.string().optional(),
@@ -4486,7 +4543,7 @@ server.tool(
     sla_rpo_hours: z.number().optional(),
     last_review_date: z.string().optional(),
     next_review_date: z.string().optional(),
-    status: z.enum(['active', 'in_onboarding', 'terminated']).default('active'),
+    status: z.enum(['active', 'under_review', 'terminated']).default('active'),
     notes: z.string().optional(),
   },
   async (args, { mcpUser }) => {
@@ -4514,7 +4571,7 @@ server.tool(
     sla_rpo_hours: z.number().optional(),
     last_review_date: z.string().optional(),
     next_review_date: z.string().optional(),
-    status: z.enum(['active', 'in_onboarding', 'terminated']).optional(),
+    status: z.enum(['active', 'under_review', 'terminated']).optional(),
     notes: z.string().optional(),
   },
   async (args, { mcpUser }) => {
@@ -4547,11 +4604,11 @@ server.tool(
   'Register a DORA digital operational resilience test (Art. 24-26, e.g. vulnerability scan, TLPT, penetration test).',
   {
     title: z.string().min(1).describe('Test title'),
-    test_type: z.enum(['vulnerability_scan', 'pentest', 'tlpt_threat_led', 'gap_analysis', 'scenario_test', 'source_code_review']).default('pentest'),
+    test_type: z.enum(['tlpt', 'penetration_test', 'vulnerability_scan', 'scenario_based', 'bcp_test', 'other']).default('penetration_test'),
     test_date: z.string().min(1).describe('Date of test (YYYY-MM-DD)'),
     performed_by: z.string().optional().describe('Internal auditor or external security testing company'),
-    status: z.enum(['planned', 'in_progress', 'completed', 'cancelled']).default('planned'),
-    result: z.enum(['passed', 'passed_with_findings', 'failed']).optional(),
+    status: z.enum(['planned', 'in_progress', 'completed']).default('planned'),
+    result: z.enum(['pending', 'passed', 'passed_with_findings', 'failed']).optional(),
     findings: z.string().optional(),
     remediation: z.string().optional(),
     next_test_date: z.string().optional(),
@@ -4571,11 +4628,11 @@ server.tool(
   {
     id: z.number().int().describe('DORA test ID'),
     title: z.string().optional(),
-    test_type: z.enum(['vulnerability_scan', 'pentest', 'tlpt_threat_led', 'gap_analysis', 'scenario_test', 'source_code_review']).optional(),
+    test_type: z.enum(['tlpt', 'penetration_test', 'vulnerability_scan', 'scenario_based', 'bcp_test', 'other']).optional(),
     test_date: z.string().optional(),
     performed_by: z.string().optional(),
-    status: z.enum(['planned', 'in_progress', 'completed', 'cancelled']).optional(),
-    result: z.enum(['passed', 'passed_with_findings', 'failed']).optional(),
+    status: z.enum(['planned', 'in_progress', 'completed']).optional(),
+    result: z.enum(['pending', 'passed', 'passed_with_findings', 'failed']).optional(),
     findings: z.string().optional(),
     remediation: z.string().optional(),
     next_test_date: z.string().optional(),
@@ -4618,7 +4675,7 @@ server.tool(
     vendor: z.string().optional(),
     start_date: z.string().optional(),
     end_date: z.string().optional(),
-    status: z.enum(['planned', 'in_progress', 'completed', 'retesting', 'closed']).optional(),
+    status: z.enum(['planned', 'in_progress', 'completed', 'archived']).optional(),
     report_url: z.string().optional(),
     owner_id: z.number().int().nullable().optional(),
     notes: z.string().optional(),
@@ -4690,7 +4747,7 @@ server.tool(
     const { PolicyAcknowledgment, User } = getModels();
     const acks = await PolicyAcknowledgment.findAll({
       where: { policy_id: id },
-      include: [{ model: User, attributes: ['id', 'name', 'email', 'department'] }],
+      include: [{ model: User, as: 'user', attributes: ['id', 'name', 'email', 'department'] }],
       order: [['acknowledged_at', 'DESC']],
     });
     return { content: [{ type: 'text', text: JSON.stringify(acks, null, 2) }] };
@@ -4703,7 +4760,7 @@ server.tool(
   {},
   async () => {
     const { Template } = getModels();
-    const items = await Template.findAll({ order: [['name', 'ASC']] });
+    const items = await Template.findAll({ order: [['title', 'ASC']] });
     return { content: [{ type: 'text', text: JSON.stringify(items, null, 2) }] };
   }
 );
@@ -4716,7 +4773,7 @@ server.tool(
     const { Template } = getModels();
     const item = await Template.findByPk(id);
     if (!item) return { content: [{ type: 'text', text: 'Template not found' }], isError: true };
-    await logAudit('delete', 'template', item.id, item.name, {}, mcpUser);
+    await logAudit('delete', 'template', item.id, item.title, {}, mcpUser);
     await item.destroy();
     return { content: [{ type: 'text', text: JSON.stringify({ success: true, deletedId: id }) }] };
   }
@@ -4760,7 +4817,7 @@ server.tool(
     description: z.string().optional(),
     target: z.number().describe('Target metric value'),
     current_value: z.number().default(0),
-    status: z.enum(['green', 'yellow', 'red']).default('green'),
+    status: z.enum(['on_target', 'warning', 'critical']).default('on_target'),
     owner_id: z.number().int().optional(),
   },
   async (args, { mcpUser }) => {
@@ -4780,7 +4837,7 @@ server.tool(
     description: z.string().optional(),
     target: z.number().optional(),
     current_value: z.number().optional(),
-    status: z.enum(['green', 'yellow', 'red']).optional(),
+    status: z.enum(['on_target', 'warning', 'critical']).optional(),
     owner_id: z.number().int().nullable().optional(),
   },
   async (args, { mcpUser }) => {
@@ -5595,7 +5652,7 @@ server.tool(
   {
     search: z.string().optional().describe('Search in ref or title'),
     chapter: z.string().optional().describe('Filter by chapter'),
-    status: z.enum(['not_started', 'in_progress', 'implemented', 'not_applicable', 'all']).default('all'),
+    status: z.enum(['open', 'in_progress', 'implemented', 'not_applicable', 'all']).default('all'),
     limit: z.number().int().min(1).max(500).default(100),
   },
   async ({ search, chapter, status, limit }) => {
@@ -5621,7 +5678,7 @@ server.tool(
     id: z.number().int().describe('TISAX requirement ID'),
     maturity_level: z.number().min(0).max(5).optional(),
     target_level: z.number().min(0).max(5).optional(),
-    status: z.enum(['not_started', 'in_progress', 'implemented', 'not_applicable']).optional(),
+    status: z.enum(['open', 'in_progress', 'implemented', 'not_applicable']).optional(),
     notes: z.string().optional(),
   },
   async (args, { mcpUser }) => {
@@ -5639,7 +5696,7 @@ server.tool(
   'isms_list_tisax_assessments',
   'List TISAX assessment projects and label tracking records.',
   {
-    status: z.enum(['planned', 'in_progress', 'passed', 'failed', 'all']).default('all'),
+    status: z.enum(['preparation', 'requested', 'scheduled', 'audit_done', 'label_received', 'all']).default('all'),
     limit: z.number().int().min(1).max(500).default(50),
   },
   async ({ status, limit }) => {
@@ -5661,9 +5718,9 @@ server.tool(
   'Register a new TISAX assessment / label tracking project.',
   {
     scope_description: z.string().min(1).describe('Assessment scope description'),
-    assessment_level: z.enum(['AL1', 'AL2', 'AL3']).default('AL2'),
+    assessment_level: z.enum(['AL2', 'AL3']).default('AL2'),
     label_requested: z.string().optional().describe('E.g. Info High, Info Very High, Prototype, Data Protection'),
-    status: z.enum(['planned', 'in_progress', 'passed', 'failed']).default('planned'),
+    status: z.enum(['preparation', 'requested', 'scheduled', 'audit_done', 'label_received']).default('preparation'),
     auditor_company: z.string().optional().describe('Audit provider / testing service provider'),
     assessment_date: z.string().optional().describe('ISO date of audit'),
     label_valid_until: z.string().optional().describe('ISO date of validity (usually 3 years)'),
@@ -5684,9 +5741,9 @@ server.tool(
   {
     id: z.number().int().describe('TISAX assessment ID'),
     scope_description: z.string().optional(),
-    assessment_level: z.enum(['AL1', 'AL2', 'AL3']).optional(),
+    assessment_level: z.enum(['AL2', 'AL3']).optional(),
     label_requested: z.string().optional(),
-    status: z.enum(['planned', 'in_progress', 'passed', 'failed']).optional(),
+    status: z.enum(['preparation', 'requested', 'scheduled', 'audit_done', 'label_received']).optional(),
     auditor_company: z.string().optional(),
     assessment_date: z.string().optional(),
     label_valid_until: z.string().optional(),
@@ -5807,7 +5864,7 @@ server.tool(
     mandatory: z.boolean().optional().describe('Filter by mandatory flag'),
     limit: z.number().int().min(1).max(500).default(50),
   },
-  async ({ search, mandatory, limit }) => {
+  async ({ search, mandatory, limit }, { mcpUser }) => {
     const { Training, UserTraining, User } = getModels();
     const where = {};
     if (mandatory !== undefined) where.mandatory = mandatory;
@@ -5835,7 +5892,8 @@ server.tool(
       mandatory: t.mandatory,
       total_assigned: t.assignments?.length || 0,
       total_completed: (t.assignments || []).filter(a => a.completed_at !== null).length,
-      assignments: t.assignments,
+      // Employees see their own participation only (as in the REST routes).
+      assignments: onlyRoles(mcpUser, 'employee') ? (t.assignments || []).filter(a => a.user_id === mcpUser.id) : t.assignments,
     }));
     return { content: [{ type: 'text', text: JSON.stringify(formatted, null, 2) }] };
   }
@@ -5909,10 +5967,11 @@ server.tool(
     status: z.enum(['pending', 'valid', 'expired', 'all']).default('all'),
     limit: z.number().int().min(1).max(500).default(100),
   },
-  async ({ user_id, training_id, status, limit }) => {
+  async ({ user_id, training_id, status, limit }, { mcpUser }) => {
     const { UserTraining, User, Training } = getModels();
     const where = {};
     if (user_id) where.user_id = user_id;
+    if (onlyRoles(mcpUser, 'employee')) where.user_id = mcpUser.id;
     if (training_id) where.training_id = training_id;
     if (status && status !== 'all') where.status = status;
     const items = await UserTraining.findAll({
@@ -6080,8 +6139,8 @@ server.tool(
   'isms_list_legal_requirements',
   'List legal and regulatory compliance requirements in the legal register (Rechtskataster).',
   {
-    category: z.string().optional().describe('Filter by category (e.g. Datenschutz, IT-Sicherheit, Arbeitsrecht)'),
-    status: z.enum(['compliant', 'partially_compliant', 'non_compliant', 'not_applicable', 'all']).default('all'),
+    category: z.enum(['data_protection', 'information_security', 'sector_specific', 'labor_law', 'commercial_law', 'other']).optional().describe('Filter by category'),
+    status: z.enum(['identified', 'assessed', 'implemented', 'obsolete', 'all']).default('all'),
     search: z.string().optional().describe('Search in title or description'),
     limit: z.number().int().min(1).max(500).default(100),
   },
@@ -6111,13 +6170,13 @@ server.tool(
   'Add a new legal requirement or regulation to the legal register.',
   {
     title: z.string().min(1).describe('Law / Regulation title (e.g. DSGVO, BSIG, TKG, NIS-2-Umsetzungsgesetz)'),
-    category: z.string().optional().describe('Category (e.g. IT-Sicherheit, Datenschutz, Branchenrecht)'),
+    category: z.enum(['data_protection', 'information_security', 'sector_specific', 'labor_law', 'commercial_law', 'other']).optional(),
     description: z.string().optional(),
     reference_url: z.string().optional(),
     applicable_since: z.string().optional().describe('ISO date (YYYY-MM-DD)'),
     review_date: z.string().optional().describe('Next review date (YYYY-MM-DD)'),
     owner_id: z.number().int().optional(),
-    status: z.enum(['compliant', 'partially_compliant', 'non_compliant', 'not_applicable']).default('compliant'),
+    status: z.enum(['identified', 'assessed', 'implemented', 'obsolete']).default('identified'),
     notes: z.string().optional(),
   },
   async (args, { mcpUser }) => {
@@ -6134,13 +6193,13 @@ server.tool(
   {
     id: z.number().int().describe('Legal requirement ID'),
     title: z.string().optional(),
-    category: z.string().optional(),
+    category: z.enum(['data_protection', 'information_security', 'sector_specific', 'labor_law', 'commercial_law', 'other']).optional(),
     description: z.string().optional(),
     reference_url: z.string().optional(),
     applicable_since: z.string().optional(),
     review_date: z.string().optional(),
     owner_id: z.number().int().nullable().optional(),
-    status: z.enum(['compliant', 'partially_compliant', 'non_compliant', 'not_applicable']).optional(),
+    status: z.enum(['identified', 'assessed', 'implemented', 'obsolete']).optional(),
     notes: z.string().optional(),
   },
   async (args, { mcpUser }) => {
@@ -6174,7 +6233,7 @@ server.tool(
   'isms_list_dataflows',
   'List data flow mappings between systems and assets in compliance with GDPR Art. 30.',
   {
-    status: z.enum(['active', 'planned', 'deprecated', 'all']).default('all'),
+    status: z.enum(['active', 'planned', 'inactive', 'all']).default('all'),
     contains_personal_data: z.boolean().optional(),
     limit: z.number().int().min(1).max(500).default(100),
   },
@@ -6221,13 +6280,13 @@ server.tool(
     description: z.string().optional(),
     source_id: z.number().int().optional().describe('Source asset ID'),
     target_id: z.number().int().optional().describe('Target asset ID'),
-    data_categories: z.string().optional().describe('Categories of transferred data'),
-    transfer_mechanism: z.string().optional().describe('E.g. REST API, SFTP, Direct DB, Kafka'),
-    encryption: z.string().optional().describe('E.g. TLS 1.3, AES-256, None'),
+    data_categories: z.array(z.string()).optional().describe('Categories of transferred data'),
+    transfer_mechanism: z.enum(['api', 'file', 'database', 'manual', 'email', 'sftp', 'message_queue', 'other']).optional(),
+    encryption: z.boolean().optional().describe('Whether the transfer is encrypted'),
     frequency: z.string().optional().describe('E.g. Real-time, Hourly, Daily batch'),
     contains_personal_data: z.boolean().default(false),
     notes: z.string().optional(),
-    status: z.enum(['active', 'planned', 'deprecated']).default('active'),
+    status: z.enum(['active', 'planned', 'inactive']).default('active'),
   },
   async (args, { mcpUser }) => {
     const { DataFlow } = getModels();
@@ -6246,13 +6305,13 @@ server.tool(
     description: z.string().optional(),
     source_id: z.number().int().nullable().optional(),
     target_id: z.number().int().nullable().optional(),
-    data_categories: z.string().optional(),
-    transfer_mechanism: z.string().optional(),
-    encryption: z.string().optional(),
+    data_categories: z.array(z.string()).optional(),
+    transfer_mechanism: z.enum(['api', 'file', 'database', 'manual', 'email', 'sftp', 'message_queue', 'other']).optional(),
+    encryption: z.boolean().optional(),
     frequency: z.string().optional(),
     contains_personal_data: z.boolean().optional(),
     notes: z.string().optional(),
-    status: z.enum(['active', 'planned', 'deprecated']).optional(),
+    status: z.enum(['active', 'planned', 'inactive']).optional(),
   },
   async (args, { mcpUser }) => {
     const { DataFlow } = getModels();
@@ -6306,11 +6365,11 @@ server.tool(
     name: z.string().optional(),
     purpose: z.string().optional(),
     legal_basis: z.string().optional(),
-    data_categories: z.string().optional(),
-    special_categories: z.string().optional(),
-    data_subjects: z.string().optional(),
-    recipients: z.string().optional(),
-    third_country_transfers: z.string().optional(),
+    data_categories: z.array(z.string()).optional(),
+    special_categories: z.boolean().optional(),
+    data_subjects: z.array(z.string()).optional(),
+    recipients: z.array(z.string()).optional(),
+    third_country_transfers: z.boolean().optional(),
     transfer_safeguards: z.string().optional(),
     retention_period: z.string().optional(),
     retention_legal_basis: z.string().optional(),
@@ -6318,7 +6377,7 @@ server.tool(
     security_measures: z.string().optional(),
     responsible_id: z.number().int().nullable().optional(),
     processor_id: z.number().int().nullable().optional(),
-    status: z.enum(['draft', 'in_review', 'active', 'archived']).optional(),
+    status: z.enum(['draft', 'active', 'archived']).optional(),
     notes: z.string().optional(),
     dsfa_required: z.boolean().optional(),
     last_review_date: z.string().optional(),
@@ -6377,7 +6436,7 @@ server.tool(
     necessity_assessment: z.string().optional(),
     risks_identified: z.string().optional(),
     measures_taken: z.string().optional(),
-    residual_risk: z.enum(['low', 'medium', 'high', 'critical']).default('low'),
+    residual_risk: z.enum(['low', 'medium', 'high', 'very_high']).default('low'),
     dpa_consultation_required: z.boolean().default(false),
     status: z.enum(['draft', 'in_review', 'approved', 'rejected']).default('draft'),
     approver_id: z.number().int().optional(),
@@ -6405,7 +6464,7 @@ server.tool(
     necessity_assessment: z.string().optional(),
     risks_identified: z.string().optional(),
     measures_taken: z.string().optional(),
-    residual_risk: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+    residual_risk: z.enum(['low', 'medium', 'high', 'very_high']).optional(),
     dpa_consultation_required: z.boolean().optional(),
     status: z.enum(['draft', 'in_review', 'approved', 'rejected']).optional(),
     approver_id: z.number().int().nullable().optional(),
@@ -6641,8 +6700,11 @@ server.tool(
   'isms_list_asset_comments',
   'List comments and meeting notes for a specific asset.',
   { asset_id: z.number().int().describe('Asset ID') },
-  async ({ asset_id }) => {
-    const { Comment, User } = getModels();
+  async ({ asset_id }, { mcpUser }) => {
+    const { Comment, User, Asset } = getModels();
+    const asset = await Asset.findByPk(asset_id);
+    if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+    if (!mayViewAsset(mcpUser, asset)) return forbidden();
     const comments = await Comment.findAll({
       where: { asset_id },
       include: [{ model: User, as: 'author', attributes: ['id', 'name', 'role'] }],
@@ -6665,6 +6727,7 @@ server.tool(
     const { Comment, Asset } = getModels();
     const asset = await Asset.findByPk(asset_id);
     if (!asset) return { content: [{ type: 'text', text: 'Asset not found' }], isError: true };
+    if (!mayViewAsset(mcpUser, asset)) return forbidden();
     const userId = await getValidUserId(mcpUser);
     const comment = await Comment.create({
       asset_id,
@@ -6689,6 +6752,8 @@ server.tool(
     const { Comment, Asset } = getModels();
     const comment = await Comment.findOne({ where: { id: comment_id, asset_id } });
     if (!comment) return { content: [{ type: 'text', text: 'Comment not found' }], isError: true };
+    // As in the web UI: own comments, or any as administrator.
+    if (comment.user_id !== mcpUser?.id && !require('../services/accessService').hasRole(mcpUser, 'admin')) return forbidden();
     const asset = await Asset.findByPk(asset_id);
     await comment.destroy();
     if (asset) {
@@ -6705,12 +6770,16 @@ server.tool(
     entity_type: z.enum(['asset', 'vendor', 'incident']).describe('Entity type'),
     entity_id: z.number().int().describe('Entity ID'),
   },
-  async ({ entity_type, entity_id }) => {
+  async ({ entity_type, entity_id }, { mcpUser }) => {
     const { Document, User } = getModels();
     const where = {};
     if (entity_type === 'asset') where.asset_id = entity_id;
     if (entity_type === 'vendor') where.vendor_id = entity_id;
     if (entity_type === 'incident') where.incident_id = entity_id;
+    // Documents follow the visibility of their record (routes/documents.js).
+    const { canAccessDocumentParent } = require('../routes/documents');
+    if (!(await canAccessDocumentParent({ user: mcpUser }, where))) return forbidden();
+    if (seesNoContracts(mcpUser)) where.category = { [Op.ne]: 'contract' };
     const items = await Document.findAll({
       where,
       include: [{ model: User, as: 'uploader', attributes: ['id', 'name'] }],
@@ -6728,6 +6797,8 @@ server.tool(
     const { Document } = getModels();
     const doc = await Document.findByPk(doc_id);
     if (!doc) return { content: [{ type: 'text', text: 'Document not found' }], isError: true };
+    const { canAccessDocumentParent } = require('../routes/documents');
+    if (!(await canAccessDocumentParent({ user: mcpUser }, doc)) || (doc.category === 'contract' && seesNoContracts(mcpUser))) return forbidden();
     const fs = require('fs');
     const path = require('path');
     const UPLOAD_DIR = require('../services/uploadStorage').uploadRoot();

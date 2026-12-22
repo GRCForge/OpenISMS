@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const { Op } = require('sequelize');
 const { Reminder, Asset, User, Assessment, Notification, UserTraining } = require('../models');
 const { sendEmail } = require('./emailService');
+const { escapeHtml } = require('./riskMonitoringService');
 
 const checkOverdueReminders = async () => {
   try {
@@ -41,7 +42,7 @@ const checkOverdueReminders = async () => {
             to: ownerEmail,
             subject: `[OpenISMS] Überfälliger Reminder: ${reminder.title || assetName}`,
             text: `Hallo ${ownerName},\n\nder folgende Reminder ist überfällig:\n\nAsset: ${assetName}\nFälligkeit: ${reminder.due_date}\n\nBitte überprüfen Sie den Status in OpenISMS.\n\nMit freundlichen Grüßen\nIhr OpenISMS-System`,
-            html: `<p>Hallo ${ownerName},</p><p>der folgende Reminder ist <strong>überfällig</strong>:</p><ul><li><strong>Asset:</strong> ${assetName}</li><li><strong>Fälligkeit:</strong> ${reminder.due_date}</li></ul><p>Bitte überprüfen Sie den Status in OpenISMS.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
+            html: `<p>Hallo ${escapeHtml(ownerName)},</p><p>der folgende Reminder ist <strong>überfällig</strong>:</p><ul><li><strong>Asset:</strong> ${escapeHtml(assetName)}</li><li><strong>Fälligkeit:</strong> ${reminder.due_date}</li></ul><p>Bitte überprüfen Sie den Status in OpenISMS.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
           });
         } catch (mailErr) {
           // Email is optional – log but do not break the cron job
@@ -114,7 +115,7 @@ const checkExpiringAcceptances = async () => {
               to: u.email,
               subject: `[OpenISMS] Risikoakzeptanz läuft ab: ${asset.name}`,
               text: `Hallo ${u.name},\n\ndie Risikoakzeptanz für das Asset „${asset.name}" läuft am ${assessment.accepted_until} ab.\n\nBitte überprüfen Sie in OpenISMS, ob die Akzeptanz erneuert oder das Risiko anders behandelt werden soll.\n\nMit freundlichen Grüßen\nIhr OpenISMS-System`,
-              html: `<p>Hallo ${u.name},</p><p>die Risikoakzeptanz für das Asset <strong>${asset.name}</strong> läuft am <strong>${assessment.accepted_until}</strong> ab.</p><p>Bitte überprüfen Sie in OpenISMS, ob die Akzeptanz erneuert oder das Risiko anders behandelt werden soll.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
+              html: `<p>Hallo ${escapeHtml(u.name)},</p><p>die Risikoakzeptanz für das Asset <strong>${escapeHtml(asset.name)}</strong> läuft am <strong>${assessment.accepted_until}</strong> ab.</p><p>Bitte überprüfen Sie in OpenISMS, ob die Akzeptanz erneuert oder das Risiko anders behandelt werden soll.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
             });
           }
         } catch (mailErr) {
@@ -202,7 +203,7 @@ const checkExpiringTrainings = async () => {
                   to: user.email,
                   subject: `[OpenISMS] Sicherheitsschulung ${newStatus === 'expired' ? 'abgelaufen' : 'läuft bald ab'}: ${training.training_title}`,
                   text: `Hallo ${user.name},\n\nihre Schulung „${training.training_title}“ ${statusText} (Ablaufdatum: ${training.expires_at}).\n\nBitte melden Sie sich in OpenISMS an, um die Schulung zu erneuern.\n\nMit freundlichen Grüßen\nIhr OpenISMS-System`,
-                  html: `<p>Hallo ${user.name},</p><p>ihre Sicherheitsschulung <strong>${training.training_title}</strong> ${statusText} (Ablaufdatum: <strong>${training.expires_at}</strong>).</p><p>Bitte melden Sie sich in OpenISMS an, um die Schulung zu erneuern.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
+                  html: `<p>Hallo ${escapeHtml(user.name)},</p><p>ihre Sicherheitsschulung <strong>${escapeHtml(training.training_title)}</strong> ${statusText} (Ablaufdatum: <strong>${training.expires_at}</strong>).</p><p>Bitte melden Sie sich in OpenISMS an, um die Schulung zu erneuern.</p><p>Mit freundlichen Grüßen<br>Ihr OpenISMS-System</p>`,
                 });
               }
             } catch (mailErr) {

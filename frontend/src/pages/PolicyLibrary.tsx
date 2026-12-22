@@ -15,6 +15,7 @@ import { format } from 'date-fns';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { IconButton } from '../components/ui/IconButton';
@@ -70,6 +71,7 @@ export const PolicyLibrary: React.FC = () => {
   const { can } = usePermissions();
   const canWrite = can('policies', 'create', hasWriteAccess(user));
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const canEdit = can('policies', 'edit', hasRole(user, 'admin') || hasRole(user, 'assessor') || hasRole(user, 'dpo'));
   const ANALYSIS_ROLES = ['admin', 'assessor', 'it-staff', 'dpo'];
   const canViewAnalysis = can('document_analysis', 'view', hasRole(user, ANALYSIS_ROLES));
@@ -460,9 +462,7 @@ export const PolicyLibrary: React.FC = () => {
                             {policy.original_filename?.toLowerCase().endsWith('.pdf') && (
                                <Button size="sm" variant="secondary" onClick={() => handleViewPdf(`/policies/${policy.id}/download?inline=true`)} title={t('viewTooltip')}><Eye size={14} /></Button>
                             )}
-                            <a href={`/api/policies/${policy.id}/download`} target="_blank" rel="noreferrer">
-                              <Button size="sm" variant="secondary" title={t('downloadTooltip')}><Download size={14} /></Button>
-                            </a>
+                            <Button size="sm" variant="secondary" onClick={() => downloadFile(`/policies/${policy.id}/download`)} title={t('downloadTooltip')}><Download size={14} /></Button>
                             {canViewAnalysis && (
                               <Button size="sm" variant="secondary" onClick={() => setAnalysisPolicy(policy)} title={t('documentanalysis:start_button')}><Bot size={14} /></Button>
                             )}

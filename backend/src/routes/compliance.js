@@ -340,6 +340,8 @@ router.get('/trainings-list', authenticate, requirePermission('compliance_traini
       order: [['date', 'DESC']]
     });
     
+    // Employees see their own participation only, as in GET /trainings.
+    const ownOnly = onlyRoles(req.user, 'employee');
     const formatted = items.map(t => {
       const assignments = t.assignments || [];
       const total = assignments.length;
@@ -352,7 +354,7 @@ router.get('/trainings-list', authenticate, requirePermission('compliance_traini
         mandatory: t.mandatory,
         total_assigned: total,
         total_completed: completed,
-        assignments: assignments
+        assignments: ownOnly ? assignments.filter(a => a.user_id === req.user.id) : assignments
       };
     });
     

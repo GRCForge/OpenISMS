@@ -250,6 +250,8 @@ and custom roles. Groups without roles are plain teams for task assignment and
   a custom role, deactivating a user, an SSO sync — may leave the installation
   without an **active administrator**; such a change is rejected with `409`.
 - Administrators cannot remove the administrator role from themselves.
+- Changing the password or e-mail address of an account with administrative
+  permissions also requires `admin.roles`; `users.edit` alone is not enough.
 - Every change to group roles and memberships is written to the audit log.
 
 `users.role` is kept as a cache of the most privileged role for display and

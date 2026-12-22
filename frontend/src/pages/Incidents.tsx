@@ -18,6 +18,7 @@ import { Table, Thead, Tbody, Th, Td } from '../components/ui/Table';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 
@@ -72,6 +73,7 @@ export const Incidents: React.FC = () => {
   const { can } = usePermissions();
   const canWrite = can('incidents', 'create', hasWriteAccess(user));
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [users, setUsers] = useState<UserType[]>([]);
@@ -614,15 +616,14 @@ export const Incidents: React.FC = () => {
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <a
-                        href={`${api.defaults.baseURL}/incidents/${selectedIncidentForDocs?.id}/documents/${doc.id}/download`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => downloadFile(`/incidents/${selectedIncidentForDocs?.id}/documents/${doc.id}/download`)}
                         className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 hover:text-blue-600 transition-colors"
                         title={t('incidents:docs.download')}
                       >
                         <Download size={18} />
-                      </a>
+                      </button>
                       {canWrite && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}

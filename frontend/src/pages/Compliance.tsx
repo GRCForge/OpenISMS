@@ -19,6 +19,7 @@ import { useModules } from '../contexts/ModulesContext';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
+import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { CrossFrameworkOverview } from '../components/ControlMappings';
 import { IconButton } from '../components/ui/IconButton';
@@ -98,6 +99,7 @@ export const Compliance: React.FC = () => {
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
+  const downloadFile = useFileDownload();
   const canWrite = can('compliance_kpis', 'create', hasWriteAccess(user));
 
   const riskLabels: Record<RiskLevel, string> = {
@@ -1680,15 +1682,14 @@ export const Compliance: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <a 
-                        href={`${api.defaults.baseURL}/compliance/audits/${selectedAuditForDocs?.id}/documents/${doc.id}/download`} 
-                        target="_blank" 
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => downloadFile(`/compliance/audits/${selectedAuditForDocs?.id}/documents/${doc.id}/download`)}
                         className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors shadow-xs"
                         title={t('common:actions.download')}
                       >
                         <Download size={16} />
-                      </a>
+                      </button>
                       {canWrite && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}

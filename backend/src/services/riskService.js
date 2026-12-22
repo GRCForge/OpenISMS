@@ -19,6 +19,7 @@ const { notify } = require('./notifyService');
 const { computeResidual } = require('./residual');
 const rm = require('./riskMethodology');
 const categories = require('./riskCategoryService');
+const { LINKED_INCIDENT_ATTRIBUTES } = require('./incidentVisibility');
 
 const models = () => require('../models');
 const { httpError } = rm;
@@ -72,7 +73,7 @@ const includeAll = () => {
     { model: Control, as: 'controls', attributes: ['id', 'code', 'title', 'framework', 'status'], through: { attributes: ['effectiveness'] } },
     { model: Document, as: 'acceptanceDocument', attributes: ['id', 'original_name'] },
     { model: VvtEntry, as: 'vvtEntries', through: { attributes: [] } },
-    { model: Incident, as: 'incidents', through: { attributes: [] } },
+    { model: Incident, as: 'incidents', attributes: LINKED_INCIDENT_ATTRIBUTES, through: { attributes: [] } },
   ];
 };
 

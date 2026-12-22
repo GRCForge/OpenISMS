@@ -21,8 +21,7 @@ const parsePositiveInt = (value) => {
 };
 
 // it-staff and viewer roles must not access contract documents (mirrors
-// canAccessContract() in documents.js). Only applies to subject_type 'document' —
-// policies.js has no equivalent per-category restriction on its own downloads.
+// canAccessContract() in documents.js and mayReadPolicy() in policies.js).
 const canAccessContract = (user) => !onlyRoles(user, 'it-staff', 'viewer');
 
 // One shared router implementation for both Documents and Policies, mounted
@@ -41,7 +40,7 @@ function createAnalysisRouter(subjectType) {
     const Model = subjectType === 'document' ? Document : Policy;
     const subject = await Model.findByPk(subjectId);
     if (!subject) { res.status(404).json({ error: 'Not found' }); return null; }
-    if (subjectType === 'document' && subject.category === 'contract' && !canAccessContract(req.user)) {
+    if (subject.category === 'contract' && !canAccessContract(req.user)) {
       res.status(403).json({ error: 'Verboten' }); return null;
     }
     // Dieselbe Objekt-Sichtbarkeit wie beim Download (routes/documents.js):

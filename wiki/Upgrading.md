@@ -72,6 +72,7 @@ Changes that need attention when you upgrade across them:
 
 | Version | What to know |
 |---|---|
+| **3.10.4** | Security release, no migrations. `OIDC_*` values in a Docker `.env` were ignored before and now override the SSO settings in the app. Several MCP tools accept other values than before. `users.edit` alone no longer changes the password or e-mail address of administrative accounts — see [Release Notes v3.10.4](Release-Notes-v3.10.4) |
 | **3.10.0** | Database migrations. Roles now reach users only through groups; the first start creates one group per role in use and keeps everyone's access. New users get **no role** unless they are added to a group (or SSO puts them in the default group). MCP `isms_delete_user` deactivates instead of deleting. New tables for the BSI 200-3 risk analysis and the realisation plan, new permission `bsi_grundschutz.risk_analysis` (admin, assessor). Includes the maintenance prepared as 3.9.1. Review **Administration → Groups**, the SSO default group and the start log (`[Access] User #…`) afterwards — see [Release Notes v3.10.0](Release-Notes-v3.10.0) |
 | **3.5.1** | API clients that send a token in the query string (`?token=`, `?api_key=`, `?access_token=`, `?key=`) on normal REST calls now get `401`. Send it in the `Authorization: Bearer` header. Server-sent event streams and MCP are unaffected |
 | **3.5.0** | Database migrations. Existing BSI requirements are attached to a new default information domain; status data is kept |

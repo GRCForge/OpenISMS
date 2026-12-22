@@ -10,6 +10,8 @@ const { setFilter } = require('../utils/queryFilters');
 const { requireModule } = require('../middleware/modules');
 const { auditFromReq } = require('../services/auditService');
 const { notify } = require('../services/notifyService');
+const { onlyRoles } = require('../services/accessService');
+const { visibleIncidents, LINKED_INCIDENT_ATTRIBUTES } = require('../services/incidentVisibility');
 const { checkAndManageAssetTasks } = require('../services/taskAutomationService');
 const { fetchCVEsForAsset, resolveCPEForAsset, suggestCPEsForAsset } = require('../services/cveService');
 
@@ -174,7 +176,7 @@ router.get('/:id', authenticate, requirePermission('assets','view','admin','owne
           include: [{ model: PolicyVersion, as: 'history', attributes: ['id', 'version', 'created_at'] }]
         },
         { model: VvtEntry, as: 'vvtEntries', through: { attributes: [] } },
-        { model: Incident, as: 'incidents', through: { attributes: [] } },
+        { model: Incident, as: 'incidents', attributes: LINKED_INCIDENT_ATTRIBUTES, through: { attributes: [] } },
         { model: Risk, as: 'risks', through: { attributes: [] } },
       ]
     });
@@ -182,8 +184,13 @@ router.get('/:id', authenticate, requirePermission('assets','view','admin','owne
 
     // Authorization: staff roles, or the asset's own owner/assessor (shared scope).
     if (!canViewAsset(req, asset)) return res.status(403).json({ error: 'Forbidden' });
-    
-    res.json(asset);
+
+    // Linked records follow their own visibility: incidents by scope, contracts
+    // not for IT staff and viewers (as in GET /api/policies).
+    const json = asset.toJSON();
+    json.incidents = visibleIncidents(req.user, json.incidents);
+    if (onlyRoles(req.user, 'it-staff', 'viewer')) json.policies = (json.policies || []).filter(p => p.category !== 'contract');
+    res.json(json);
   } catch (e) {
     console.error('ERROR IN GET ASSET:', e);
     serverError(res, e, 'assets');
