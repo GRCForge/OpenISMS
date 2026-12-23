@@ -36,30 +36,28 @@ name: Dependabot auto-merge
 # update-type at all.
 
 on:
-  # zizmor meldet pull_request_target grundsaetzlich (dangerous-triggers). Hier
-  # bewusst: der Job checkt nichts aus, fuehrt keinen Code des PR aus, laeuft
-  # nur fuer PRs von dependabot[bot] aus diesem Repository und liest allein
-  # Commit-Nachrichten und PR-Daten ueber die API (siehe unten).
-  pull_request_target:  # zizmor: ignore[dangerous-triggers]
+  # Since December 2026 GitHub blocks pull_request_target on public
+  # repositories by default (startup_failure on every pull request). This
+  # follows GitHub's own Dependabot example instead of loosening that policy:
+  # plain pull_request. Dependabot runs get a read-only token by default, the
+  # permissions block on the job below raises it.
+  pull_request:
     types: [opened, synchronize, reopened]
 
-# pull_request_target runs against the BASE of the pull request, so this file
-# is the version on main, not the one in the branch. That is what allows the
-# write permissions below without letting a pull request edit the workflow
-# that merges it. Nothing here checks out or executes the branch's code.
-# Rechte nur auf Job-Ebene; der Workflow selbst bekommt keine.
+# The workflow file comes from the pull request itself, so the job runs only
+# for branches of this repository opened by Dependabot (see `if`). A fork gets
+# a read-only token regardless of what its copy of this file asks for.
+# Nothing here checks out or executes the branch's code.
+# Permissions only on the job; the workflow itself gets none.
 permissions: {}
 
 jobs:
   auto-merge:
     name: Enable auto-merge for minor and patch bumps
     # github.actor is whoever caused the LATEST event on the pull request, not
-    # who opened it — a fork owner can get a pull_request_target event whose
-    # actor is dependabot[bot] (Dependabot updating the fork's own branch).
-    # The pull request's author and head repository are fixed facts and are
-    # what actually identifies a Dependabot PR in this repository.
+    # who opened it. The pull request's author and head repository are fixed
+    # facts and are what actually identifies a Dependabot PR in this repository.
     if: >-
-      github.event.action != 'closed' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
