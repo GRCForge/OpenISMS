@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -89,6 +89,7 @@ export const InputSelect: React.FC<InputSelectProps> = ({
     }, 150);
   };
 
+  const inputId = useId();
   const { cleanLabel, isRequired } = parseLabel(label, required);
 
   const uniqueOptions = Array.from(new Set(options.filter(Boolean)));
@@ -118,7 +119,7 @@ export const InputSelect: React.FC<InputSelectProps> = ({
           className="w-full text-left px-2.5 py-1.5 text-xs rounded-md transition-colors cursor-pointer text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 font-semibold border-b border-gray-100 dark:border-slate-700/50 flex items-center justify-between"
         >
           <span>{t('ui.addEntry', { value: value.trim() })}</span>
-          <span className="text-[10px] text-gray-500 font-normal px-1 py-0.5 bg-gray-100 dark:bg-slate-700 rounded-xs dark:text-gray-400">{t('ui.new')}</span>
+          <span className="text-xs text-gray-500 font-normal px-1 py-0.5 bg-gray-100 dark:bg-slate-700 rounded-xs dark:text-gray-400">{t('ui.new')}</span>
         </button>
       )}
 
@@ -152,13 +153,14 @@ export const InputSelect: React.FC<InputSelectProps> = ({
   return (
     <div className="flex flex-col gap-1.5 w-full" ref={containerRef}>
       {cleanLabel && (
-        <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+        <label htmlFor={inputId} className="text-sm font-semibold text-gray-700 dark:text-slate-300">
           {cleanLabel}
-          {isRequired && <span className="text-red-500 ml-1 font-bold">*</span>}
+          {isRequired && <span aria-hidden="true" className="text-red-500 ml-1 font-bold">*</span>}
         </label>
       )}
       <div className="relative flex items-center">
         <input
+          id={inputId}
           ref={inputRef}
           className="w-full px-3 py-2 pr-10 bg-white dark:bg-slate-800 border border-gray-500 dark:border-slate-500 rounded-lg text-sm text-gray-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all placeholder:text-gray-500 dark:placeholder:text-slate-400"
           type="text"

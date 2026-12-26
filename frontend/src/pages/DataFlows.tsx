@@ -17,6 +17,7 @@ import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { Mermaid } from '../components/ui/Mermaid';
 import { mermaidLabel } from '../lib/mermaid';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const statusColors: Record<string, string> = {
   active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
@@ -40,6 +41,7 @@ const emptyForm = {
 
 export const DataFlows: React.FC = () => {
   const { t } = useTranslation('dataflows');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('dataflows', 'create', hasWriteAccess(user));
@@ -125,7 +127,7 @@ export const DataFlows: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('confirm.delete'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete'), subject: flows.find(f => f.id === id)?.name, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/dataflows/${id}`);
       load();
@@ -241,7 +243,7 @@ export const DataFlows: React.FC = () => {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-bold text-gray-900 dark:text-white">{f.name}</h3>
-                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusColors[f.status]}`}>
+                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusColors[f.status]}`}>
                             {t(`status.${f.status}`)}
                           </span>
                         </div>
@@ -320,8 +322,8 @@ export const DataFlows: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.dataCategoriesLabel')}</label>
-            <input
+            <label htmlFor="data-flows-form-data-categories" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.dataCategoriesLabel')}</label>
+            <input id="data-flows-form-data-categories"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={form.data_categories.join(', ')}
               onChange={e => setForm(f => ({ ...f, data_categories: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
@@ -348,8 +350,8 @@ export const DataFlows: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="data-flows-form-notes" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.notes')}</label>
+            <textarea id="data-flows-form-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={2}
               value={form.notes}

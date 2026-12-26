@@ -307,24 +307,24 @@ export const Iso27001: React.FC = () => {
               <Select label={t('modal.status')} value={editForm.implementation_status} onChange={e => setEditForm({ ...editForm, implementation_status: e.target.value as ImplStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite || !editForm.applicable} />
               <SearchableSelect label={t('modal.responsible')} value={editForm.owner_id} onChange={val => setEditForm({ ...editForm, owner_id: val })} options={[{ value: '', label: t('modal.nobody') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} disabled={!canWrite} />
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.lastReview')}</label>
-                <input type="date" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" value={editForm.last_review_date} onChange={e => setEditForm({ ...editForm, last_review_date: e.target.value })} disabled={!canWrite} />
+                <label htmlFor="iso27001-modal-last-review" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.lastReview')}</label>
+                <input id="iso27001-modal-last-review" type="date" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" value={editForm.last_review_date} onChange={e => setEditForm({ ...editForm, last_review_date: e.target.value })} disabled={!canWrite} />
               </div>
             </div>
 
             {/* Right 2 columns — text areas (span 2 on xl) */}
             <div className="xl:col-span-2 space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.justification')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={3} value={editForm.justification} onChange={e => setEditForm({ ...editForm, justification: e.target.value })} disabled={!canWrite} placeholder={t('modal.justificationPlaceholder')} />
+                <label htmlFor="iso27001-modal-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.justification')}</label>
+                <textarea id="iso27001-modal-justification" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={3} value={editForm.justification} onChange={e => setEditForm({ ...editForm, justification: e.target.value })} disabled={!canWrite} placeholder={t('modal.justificationPlaceholder')} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.evidence')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={3} value={editForm.evidence} onChange={e => setEditForm({ ...editForm, evidence: e.target.value })} disabled={!canWrite} placeholder={t('modal.evidencePlaceholder')} />
+                <label htmlFor="iso27001-modal-evidence" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.evidence')}</label>
+                <textarea id="iso27001-modal-evidence" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={3} value={editForm.evidence} onChange={e => setEditForm({ ...editForm, evidence: e.target.value })} disabled={!canWrite} placeholder={t('modal.evidencePlaceholder')} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={2} value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} disabled={!canWrite} />
+                <label htmlFor="iso27001-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes')}</label>
+                <textarea id="iso27001-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden resize-y" rows={2} value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} disabled={!canWrite} />
               </div>
             </div>
           </div>

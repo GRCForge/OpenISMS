@@ -19,6 +19,7 @@ import { exportToCSV, exportToExcel } from '../lib/export';
 import { format } from 'date-fns';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const getEmptyForm = (legalBasisDefault: string) => ({
   name: '', purpose: '', legal_basis: legalBasisDefault, data_categories: '',
@@ -31,6 +32,7 @@ const getEmptyForm = (legalBasisDefault: string) => ({
 
 export const Vvt: React.FC = () => {
   const { t } = useTranslation('vvt');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -349,7 +351,7 @@ export const Vvt: React.FC = () => {
   };
 
   const remove = async (e: VvtEntry) => {
-    if (!confirm(t('confirm.delete', `Eintrag "${e.name}" löschen?`, { name: e.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', `Eintrag "${e.name}" löschen?`, { name: e.name }), effects: ['permanent'] }))) return;
     try { await api.delete(`/vvt/${e.id}`); load(); } catch { toast.error(t('toast.error', 'Fehler')); }
   };
 
@@ -471,33 +473,33 @@ export const Vvt: React.FC = () => {
                   <Td className="font-mono text-xs text-gray-500 hidden md:table-cell">VVT-{String(e.id).padStart(3, '0')}</Td>
                   <Td>
                     <p className="text-sm font-medium dark:text-slate-200">{e.name}</p>
-                    <p className="text-[11px] text-gray-500 truncate max-w-xs dark:text-gray-400">{e.purpose}</p>
+                    <p className="text-xs text-gray-500 truncate max-w-xs dark:text-gray-400">{e.purpose}</p>
                   </Td>
                   <Td className="text-sm dark:text-slate-400 hidden sm:table-cell">{(e as any).responsible?.name || '–'}</Td>
                   <Td className="hidden sm:table-cell">
                     <div className="flex items-center flex-wrap gap-1.5">
                        {e.special_categories && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400" title={t('tooltips.specialCategories', 'Besondere Kategorien gem. Art. 9 DSGVO')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400" title={t('tooltips.specialCategories', 'Besondere Kategorien gem. Art. 9 DSGVO')}>
                             <ShieldAlert size={10} /> {t('labels.specialCategories', 'Art. 9')}
                           </span>
                        )}
                        {e.third_country_transfers && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400" title={t('tooltips.thirdCountry', 'Drittlandübermittlung gem. Art. 44 DSGVO')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400" title={t('tooltips.thirdCountry', 'Drittlandübermittlung gem. Art. 44 DSGVO')}>
                             <Globe size={10} /> {t('labels.thirdCountry', 'Drittland')}
                           </span>
                        )}
                        {(e as any).dsfa_required && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400" title={t('tooltips.dsfa', 'Datenschutz-Folgenabschätzung erforderlich (Art. 35 DSGVO)')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400" title={t('tooltips.dsfa', 'Datenschutz-Folgenabschätzung erforderlich (Art. 35 DSGVO)')}>
                             <AlertOctagon size={10} /> {t('labels.dsfa', 'DSFA')}
                           </span>
                        )}
                        {((e as any).last_review_date) && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-950/30 dark:text-teal-400" title={t('tooltips.lastReview', 'Letzte Überprüfung: {{date}}', { date: (e as any).last_review_date })}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-950/30 dark:text-teal-400" title={t('tooltips.lastReview', 'Letzte Überprüfung: {{date}}', { date: (e as any).last_review_date })}>
                             <CalendarCheck size={10} /> {format(new Date((e as any).last_review_date), 'MM/yy')}
                           </span>
                        )}
-                       {((e as any).assets?.length > 0) && <span className="flex items-center gap-1 text-[10px] text-gray-500" title={t('tooltips.linkedAssets', 'Verknüpfte Assets')}><Server size={10}/> {(e as any).assets.length}</span>}
-                       {((e as any).vendors?.length > 0) && <span className="flex items-center gap-1 text-[10px] text-gray-500" title={t('tooltips.linkedVendors', 'Verknüpfte Dienstleister')}><Building2 size={10}/> {(e as any).vendors.length}</span>}
+                       {((e as any).assets?.length > 0) && <span className="flex items-center gap-1 text-xs text-gray-500" title={t('tooltips.linkedAssets', 'Verknüpfte Assets')}><Server size={10}/> {(e as any).assets.length}</span>}
+                       {((e as any).vendors?.length > 0) && <span className="flex items-center gap-1 text-xs text-gray-500" title={t('tooltips.linkedVendors', 'Verknüpfte Dienstleister')}><Building2 size={10}/> {(e as any).vendors.length}</span>}
                     </div>
                   </Td>
                   <Td><Badge value={e.status === 'active' ? 'active' : e.status === 'draft' ? 'evaluation' : 'archived'} label={statusLabels[e.status]} /></Td>
@@ -506,7 +508,7 @@ export const Vvt: React.FC = () => {
                        {(e as any).dsfa_required && (
                         <button
                           onClick={(ev) => { ev.stopPropagation(); openDsfa(e); }}
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-800/50 transition-colors"
+                          className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-800/50 transition-colors"
                           title={t('tooltips.openDsfa', 'Datenschutz-Folgenabschätzung (Art. 35 DSGVO) öffnen')}
                         >
                           {t('labels.dsfa', 'DSFA')}
@@ -552,8 +554,8 @@ export const Vvt: React.FC = () => {
             </div>
             
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">{t('modal.purpose', 'Zweck der Verarbeitung')} <InfoTooltip text={t('tooltips.purpose', 'Warum werden diese Daten verarbeitet?')} /></label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} disabled={!canWrite} />
+              <label htmlFor="vvt-modal-purpose" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">{t('modal.purpose', 'Zweck der Verarbeitung')} <InfoTooltip text={t('tooltips.purpose', 'Warum werden diese Daten verarbeitet?')} /></label>
+              <textarea id="vvt-modal-purpose" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} disabled={!canWrite} />
             </div>
  
             <Input label={t('modal.legalBasis', 'Rechtsgrundlage')} value={form.legal_basis} onChange={v => setForm({ ...form, legal_basis: v.target.value })} placeholder={t('modal.legalBasisPlaceholder', 'z. B. Art. 6 Abs. 1 lit. b DSGVO')} disabled={!canWrite} />
@@ -561,12 +563,12 @@ export const Vvt: React.FC = () => {
  
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.dataCategories', 'Datenkategorien')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.data_categories} onChange={e => setForm({ ...form, data_categories: e.target.value })} placeholder={t('modal.dataCategoriesPlaceholder', 'z. B. Name, Anschrift, E-Mail, IP-Adresse...')} disabled={!canWrite} />
+                <label htmlFor="vvt-modal-data-categories" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.dataCategories', 'Datenkategorien')}</label>
+                <textarea id="vvt-modal-data-categories" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.data_categories} onChange={e => setForm({ ...form, data_categories: e.target.value })} placeholder={t('modal.dataCategoriesPlaceholder', 'z. B. Name, Anschrift, E-Mail, IP-Adresse...')} disabled={!canWrite} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.dataSubjects', 'Betroffene Personen')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.data_subjects} onChange={e => setForm({ ...form, data_subjects: e.target.value })} placeholder={t('modal.dataSubjectsPlaceholder', 'z. B. Mitarbeiter, Kunden, Bewerber...')} disabled={!canWrite} />
+                <label htmlFor="vvt-modal-data-subjects" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.dataSubjects', 'Betroffene Personen')}</label>
+                <textarea id="vvt-modal-data-subjects" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.data_subjects} onChange={e => setForm({ ...form, data_subjects: e.target.value })} placeholder={t('modal.dataSubjectsPlaceholder', 'z. B. Mitarbeiter, Kunden, Bewerber...')} disabled={!canWrite} />
               </div>
             </div>
  
@@ -579,8 +581,8 @@ export const Vvt: React.FC = () => {
                 <Input label={t('modal.retentionLegalBasis', 'Gesetzliche Grundlage der Frist')} value={form.retention_legal_basis} onChange={v => setForm({ ...form, retention_legal_basis: v.target.value })} placeholder={t('modal.retentionLegalBasisPlaceholder', 'z. B. § 257 HGB, § 147 AO')} disabled={!canWrite} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.deletionProcedure', 'Löschverfahren / -prozess')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.deletion_procedure} onChange={e => setForm({ ...form, deletion_procedure: e.target.value })} placeholder={t('modal.deletionProcedurePlaceholder', 'Beschreibung: Wer löscht wann wie? Automatisch oder manuell?')} disabled={!canWrite} />
+                <label htmlFor="vvt-modal-deletion-procedure" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.deletionProcedure', 'Löschverfahren / -prozess')}</label>
+                <textarea id="vvt-modal-deletion-procedure" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.deletion_procedure} onChange={e => setForm({ ...form, deletion_procedure: e.target.value })} placeholder={t('modal.deletionProcedurePlaceholder', 'Beschreibung: Wer löscht wann wie? Automatisch oder manuell?')} disabled={!canWrite} />
               </div>
             </div>
 
@@ -617,23 +619,23 @@ export const Vvt: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+              <label htmlFor="vvt-modal-last-review-date" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                 <CalendarCheck size={13} /> {t('modal.lastReviewDate', 'Letzte Überprüfung (Review-Datum)')}
               </label>
-              <input type="date" value={form.last_review_date} onChange={e => setForm({ ...form, last_review_date: e.target.value })}
+              <input id="vvt-modal-last-review-date" type="date" value={form.last_review_date} onChange={e => setForm({ ...form, last_review_date: e.target.value })}
                 className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 disabled={!canWrite} />
-              <p className="text-[10px] text-gray-500 dark:text-slate-400">{t('modal.lastReviewDateHelp', 'Wann wurde dieser Eintrag zuletzt inhaltlich geprüft?')}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400">{t('modal.lastReviewDateHelp', 'Wann wurde dieser Eintrag zuletzt inhaltlich geprüft?')}</p>
             </div>
             <div />
  
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.securityMeasures', 'Technische & organisatorische Maßnahmen (TOMs)')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.security_measures} onChange={e => setForm({ ...form, security_measures: e.target.value })} placeholder={t('modal.securityMeasuresPlaceholder', 'Kurze Auflistung oder Verweis auf IT-Sicherheitskonzept...')} disabled={!canWrite} />
+              <label htmlFor="vvt-modal-security-measures" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.securityMeasures', 'Technische & organisatorische Maßnahmen (TOMs)')}</label>
+              <textarea id="vvt-modal-security-measures" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.security_measures} onChange={e => setForm({ ...form, security_measures: e.target.value })} placeholder={t('modal.securityMeasuresPlaceholder', 'Kurze Auflistung oder Verweis auf IT-Sicherheitskonzept...')} disabled={!canWrite} />
             </div>
  
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('modal.linkedAssets', 'Verknüpfte IT-Systeme / Assets')}</label>
+            <div role="group" aria-labelledby="vvt-modal-linked-assets" className="space-y-2">
+              <span id="vvt-modal-linked-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('modal.linkedAssets', 'Verknüpfte IT-Systeme / Assets')}</span>
               <div className="relative flex items-center">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('modal.filterAssetsPlaceholder', 'Asset filtern...')} value={assetSearch} onChange={e => setAssetSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -652,8 +654,8 @@ export const Vvt: React.FC = () => {
               </div>
             </div>
  
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Building2 size={14}/> {t('modal.linkedVendors', 'Weitere Auftragsverarbeiter')}</label>
+            <div role="group" aria-labelledby="vvt-modal-linked-vendors" className="space-y-2">
+              <span id="vvt-modal-linked-vendors" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Building2 size={14}/> {t('modal.linkedVendors', 'Weitere Auftragsverarbeiter')}</span>
               <div className="relative flex items-center">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('modal.filterVendorsPlaceholder', 'Dienstleister filtern...')} value={vendorSearch} onChange={e => setVendorSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -673,8 +675,8 @@ export const Vvt: React.FC = () => {
             </div>
  
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes', 'Interne Notizen')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
+              <label htmlFor="vvt-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes', 'Interne Notizen')}</label>
+              <textarea id="vvt-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
             </div>
           </div>
  
@@ -711,23 +713,23 @@ export const Vvt: React.FC = () => {
               ]} disabled={!canWrite} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.processingDescription', 'Beschreibung der Verarbeitung')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
+            <label htmlFor="vvt-dsfa-modal-processing-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.processingDescription', 'Beschreibung der Verarbeitung')}</label>
+            <textarea id="vvt-dsfa-modal-processing-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
               value={dsfaForm.processing_description} onChange={e => setDsfaForm({ ...dsfaForm, processing_description: e.target.value })} disabled={!canWrite} placeholder={t('dsfaModal.processingDescriptionPlaceholder', 'Art, Umfang, Kontext und Zweck der Verarbeitung...')} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.necessityAssessment', 'Notwendigkeit & Verhältnismäßigkeit')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2}
+            <label htmlFor="vvt-dsfa-modal-necessity-assessment" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.necessityAssessment', 'Notwendigkeit & Verhältnismäßigkeit')}</label>
+            <textarea id="vvt-dsfa-modal-necessity-assessment" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2}
               value={dsfaForm.necessity_assessment} onChange={e => setDsfaForm({ ...dsfaForm, necessity_assessment: e.target.value })} disabled={!canWrite} placeholder={t('dsfaModal.necessityAssessmentPlaceholder', 'Warum ist die Verarbeitung notwendig und verhältnismäßig?')} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.risksIdentified', 'Identifizierte Risiken')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
+            <label htmlFor="vvt-dsfa-modal-risks-identified" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.risksIdentified', 'Identifizierte Risiken')}</label>
+            <textarea id="vvt-dsfa-modal-risks-identified" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
               value={dsfaForm.risks_identified} onChange={e => setDsfaForm({ ...dsfaForm, risks_identified: e.target.value })} disabled={!canWrite} placeholder={t('dsfaModal.risksIdentifiedPlaceholder', 'Welche Risiken für Rechte und Freiheiten der Betroffenen wurden identifiziert?')} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.measuresTaken', 'Maßnahmen zur Risikominimierung')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
+            <label htmlFor="vvt-dsfa-modal-measures-taken" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.measuresTaken', 'Maßnahmen zur Risikominimierung')}</label>
+            <textarea id="vvt-dsfa-modal-measures-taken" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3}
               value={dsfaForm.measures_taken} onChange={e => setDsfaForm({ ...dsfaForm, measures_taken: e.target.value })} disabled={!canWrite} placeholder={t('dsfaModal.measuresTakenPlaceholder', 'Welche technischen und organisatorischen Maßnahmen wurden ergriffen?')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -747,8 +749,8 @@ export const Vvt: React.FC = () => {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.notes', 'Notizen')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2}
+            <label htmlFor="vvt-dsfa-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('dsfaModal.notes', 'Notizen')}</label>
+            <textarea id="vvt-dsfa-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2}
               value={dsfaForm.notes} onChange={e => setDsfaForm({ ...dsfaForm, notes: e.target.value })} disabled={!canWrite} />
           </div>
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">

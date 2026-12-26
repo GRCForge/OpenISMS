@@ -9,6 +9,7 @@ import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
 import { Table, Thead, Tbody, Th, Td } from '../ui/Table';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 export interface BsiCatalog {
   id: number;
@@ -55,6 +56,7 @@ interface Props {
 
 export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, onActivated }) => {
   const { t } = useTranslation('bsigrundschutz');
+  const confirm = useConfirm();
   const toast = useToast();
   const [catalogs, setCatalogs] = useState<BsiCatalog[]>([]);
   const [mode, setMode] = useState<'file' | 'url'>('file');
@@ -109,7 +111,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
   };
 
   const activate = async (c: BsiCatalog) => {
-    if (!confirm(t('catalogs.activateConfirm', { name: c.name }))) return;
+    if (!(await confirm({ action: 'activate', message: t('catalogs.activateConfirm', { name: c.name }) }))) return;
     setBusy(true);
     try {
       const r = await api.post(`/bsi-grundschutz/catalogs/${c.id}/activate`);
@@ -125,7 +127,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
   };
 
   const discard = async (c: BsiCatalog) => {
-    if (!confirm(t('catalogs.discardConfirm', { name: c.name }))) return;
+    if (!(await confirm({ action: 'discardPreview', message: t('catalogs.discardConfirm', { name: c.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bsi-grundschutz/catalogs/${c.id}`);
       if (selected?.id === c.id) { setSelected(null); setDiff(null); }
@@ -163,7 +165,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
                 <Td><p className="font-medium text-sm dark:text-slate-200">{c.name}</p>{c.edition && <p className="text-xs text-gray-500 dark:text-slate-400">{c.edition}</p>}</Td>
                 <Td className="text-xs dark:text-slate-300">{t(`catalogs.format.${c.format}`)}</Td>
                 <Td className="text-xs dark:text-slate-300">{c.requirement_count}</Td>
-                <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusClass[c.status]}`}>{t(`catalogs.status.${c.status}`)}</span></Td>
+                <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusClass[c.status]}`}>{t(`catalogs.status.${c.status}`)}</span></Td>
                 <Td className="text-xs text-gray-500 dark:text-slate-400">{formatDate(new Date(c.created_at), 'dd.MM.yyyy HH:mm')}{c.importedBy ? ` · ${c.importedBy.name}` : ''}</Td>
                 <Td>
                   <div className="flex gap-1 justify-end">
@@ -182,7 +184,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
             <p className="text-sm font-semibold dark:text-white">
               {t('catalogs.diff.title', { name: selected.name, against: diff?.against ? diff.against.name : t('catalogs.diff.none') })}
             </p>
-            {selected.source_sha256 && <p className="text-[11px] font-mono text-gray-500 dark:text-slate-400 break-all">SHA-256 {selected.source_sha256}</p>}
+            {selected.source_sha256 && <p className="text-xs font-mono text-gray-500 dark:text-slate-400 break-all">SHA-256 {selected.source_sha256}</p>}
             {!diff ? <p className="text-sm text-gray-500 dark:text-slate-400">…</p> : (
               <>
                 <div className="flex gap-4 text-sm dark:text-slate-300">

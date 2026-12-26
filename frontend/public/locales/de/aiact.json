@@ -102,6 +102,6 @@
     "removeError": "Fehler"
   },
   "confirm": {
-    "delete": "\"{{name}} \"wirklich löschen?"
+    "delete": "„{{name}}“ wirklich löschen?"
   }
 }

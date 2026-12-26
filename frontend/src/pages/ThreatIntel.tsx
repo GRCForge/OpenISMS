@@ -21,6 +21,7 @@ import { FilterBar } from '../components/ui/FilterBar';
 import { Table, Thead, Tbody, Th, Td } from '../components/ui/Table';
 import { IconButton } from '../components/ui/IconButton';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -167,6 +168,7 @@ const Kpi: React.FC<{
 
 export const ThreatIntel: React.FC = () => {
   const { t } = useTranslation('threatintel');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -310,7 +312,7 @@ export const ThreatIntel: React.FC = () => {
   };
 
   const deleteSource = async (source: ThreatSource) => {
-    if (!window.confirm(t('sources.confirmDelete', { name: source.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('sources.confirmDelete', { name: source.name }), effects: ['refusedIfUsed', 'permanent'] }))) return;
     setBusy(true);
     try {
       await api.delete(`/threat-intel/sources/${source.id}`);
@@ -624,7 +626,7 @@ export const ThreatIntel: React.FC = () => {
                                     {t('detail.assets')}
                                     {canEdit && (
                                       <button type="button" onClick={() => matchAssets(a)}
-                                        className="text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+                                        className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
                                         {t('detail.matchAssets')}
                                       </button>
                                     )}
@@ -636,7 +638,7 @@ export const ThreatIntel: React.FC = () => {
                                           <Server size={12} aria-hidden="true" />
                                           <a className="hover:underline text-blue-700 dark:text-blue-400" href={`/assets/${asset.id}`}>{asset.name}</a>
                                           {asset.ThreatAdvisoryAsset && !asset.ThreatAdvisoryAsset.confirmed && (
-                                            <span className="text-[10px] px-1 rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">{t('detail.unconfirmed')}</span>
+                                            <span className="text-xs px-1 rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">{t('detail.unconfirmed')}</span>
                                           )}
                                         </li>
                                       ))}

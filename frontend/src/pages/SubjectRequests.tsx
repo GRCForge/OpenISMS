@@ -12,6 +12,8 @@ import { Modal } from '../components/ui/Modal';
 import { Select } from '../components/ui/Select';
 import { IconButton } from '../components/ui/IconButton';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useToast } from '../contexts/ToastContext';
 
 const STATUS_COLORS: Record<SubjectRequestStatus, string> = {
   received: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
@@ -65,6 +67,8 @@ const emptyForm = {
 
 export const SubjectRequests: React.FC = () => {
   const { t } = useTranslation('subjectrequests');
+  const confirm = useConfirm();
+  const toast = useToast();
   const { user } = useAuth();
   const { can } = usePermissions();
   const [requests, setRequests] = useState<SubjectRequest[]>([]);
@@ -172,17 +176,18 @@ export const SubjectRequests: React.FC = () => {
       setModalOpen(false);
       load();
     } catch (e: any) {
-      alert(e.response?.data?.error || t('alert.saveError'));
+      toast.error(e.response?.data?.error || t('alert.saveError'));
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('alert.deleteConfirm'))) return;
+    const target = requests.find(r => r.id === id);
+    if (!(await confirm({ action: 'delete', message: t('alert.deleteConfirm'), subject: target && [target.ref, target.requester_name].filter(Boolean).join(' · '), effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/subject-requests/${id}`);
       setRequests(r => r.filter(x => x.id !== id));
     } catch (e: any) {
-      alert(e.response?.data?.error || t('alert.deleteError'));
+      toast.error(e.response?.data?.error || t('alert.deleteError'));
     }
   };
 
@@ -230,7 +235,7 @@ export const SubjectRequests: React.FC = () => {
         {canWrite && (
           <Button onClick={() => { setEditId(null); setForm({ ...emptyForm }); setModalOpen(true); }} className="gap-2 shrink-0">
             <Plus size={16} />{t('newButton')}
-            <kbd className="ml-1 font-mono text-[10px] px-1.5 py-0.5 bg-blue-500/20 rounded hidden sm:inline">N</kbd>
+            <kbd className="ml-1 font-mono text-xs px-1.5 py-0.5 bg-blue-500/20 rounded hidden sm:inline">N</kbd>
           </Button>
         )}
       </div>
@@ -444,15 +449,15 @@ export const SubjectRequests: React.FC = () => {
 
           {form.extended_until && (
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.extensionReason')}</label>
-              <textarea value={form.extension_reason} onChange={e => setForm(f => ({ ...f, extension_reason: e.target.value }))} rows={2}
+              <label htmlFor="subject-requests-modal-extension-reason" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.extensionReason')}</label>
+              <textarea id="subject-requests-modal-extension-reason" value={form.extension_reason} onChange={e => setForm(f => ({ ...f, extension_reason: e.target.value }))} rows={2}
                 className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.description')}</label>
-            <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3}
+            <label htmlFor="subject-requests-modal-description" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.description')}</label>
+            <textarea id="subject-requests-modal-description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3}
               className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
           </div>
 
@@ -464,15 +469,15 @@ export const SubjectRequests: React.FC = () => {
               ))}
             </Select>
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.decision')}</label>
-              <textarea value={form.decision} onChange={e => setForm(f => ({ ...f, decision: e.target.value }))} rows={2}
+              <label htmlFor="subject-requests-modal-decision" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.decision')}</label>
+              <textarea id="subject-requests-modal-decision" value={form.decision} onChange={e => setForm(f => ({ ...f, decision: e.target.value }))} rows={2}
                 className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.notes')}</label>
-            <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2}
+            <label htmlFor="subject-requests-modal-notes" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.notes')}</label>
+            <textarea id="subject-requests-modal-notes" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2}
               className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
           </div>
 

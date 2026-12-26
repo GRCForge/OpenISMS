@@ -11,6 +11,7 @@ import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import { Table, Thead, Tbody, Th, Td } from '../ui/Table';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 // Informationsverbund, Zielobjekte und Modellierung (BSI-Standard 200-2).
 // Backend: /api/bsi-grundschutz/domains (routes/bsi-domains.js).
@@ -76,6 +77,7 @@ const apiError = (err: unknown, fallback: string) =>
 
 export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainChange }) => {
   const { t } = useTranslation('bsigrundschutz');
+  const confirm = useConfirm();
   const toast = useToast();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [domains, setDomains] = useState<BsiDomain[]>([]);
@@ -178,7 +180,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
   };
 
   const removeTarget = async (to: BsiTargetObject) => {
-    if (!domain || !window.confirm(t('domain.confirmRemoveTarget', { name: to.asset.name }))) return;
+    if (!domain || !(await confirm({ action: 'remove', message: t('domain.confirmRemoveTarget', { name: to.asset.name }), effects: ['refusedIfUsed'] }))) return;
     try {
       await api.delete(`/bsi-grundschutz/domains/${domain.id}/target-objects/${to.id}`);
       await Promise.all([loadDetail(domain.id), loadDomains()]);
@@ -206,7 +208,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
   };
 
   const removeModeling = async (mo: Modeling) => {
-    if (!domain || !window.confirm(t('domain.confirmRemoveModeling', { module: mo.module_id }))) return;
+    if (!domain || !(await confirm({ action: 'remove', message: t('domain.confirmRemoveModeling', { module: mo.module_id }) }))) return;
     try {
       await api.delete(`/bsi-grundschutz/domains/${domain.id}/modeling/${mo.id}`);
       await Promise.all([loadDetail(domain.id), loadDomains()]);
@@ -219,7 +221,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
     <div className="flex flex-wrap gap-1.5">
       {modelingFor(targetId).map(mo => (
         <span key={mo.id} title={mo.module?.title || t('domain.notInCatalog')}
-          className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-mono ${mo.in_active_catalog ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'}`}>
+          className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-mono ${mo.in_active_catalog ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'}`}>
           {mo.module_id}
           {canManage && <button type="button" aria-label={t('domain.removeModeling')} onClick={() => removeModeling(mo)} className="hover:text-red-600"><Trash2 size={11} /></button>}
         </span>
@@ -281,7 +283,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
                           options={(meta?.target_types || [to.target_type]).map(tt => ({ value: tt, label: targetTypeLabel(tt) }))} />
                       ) : <span className="text-sm dark:text-slate-200">{targetTypeLabel(to.target_type)}</span>}
                       {to.suggested_target_type && to.suggested_target_type !== to.target_type && (
-                        <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1">{t('domain.suggestedType', { type: targetTypeLabel(to.suggested_target_type) })}</p>
+                        <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{t('domain.suggestedType', { type: targetTypeLabel(to.suggested_target_type) })}</p>
                       )}
                     </Td>
                     <Td>{moduleChips(to.id)}</Td>

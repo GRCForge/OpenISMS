@@ -18,6 +18,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const statusColors: Record<LegalRequirementStatus, string> = {
   identified: 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300',
@@ -37,6 +38,7 @@ const emptyForm: {
 
 export const LegalRequirements: React.FC = () => {
   const { t, i18n } = useTranslation('legalrequirements');
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -118,7 +120,7 @@ export const LegalRequirements: React.FC = () => {
   };
 
   const remove = async (i: LegalRequirement) => {
-    if (!confirm(t('confirm.delete', { title: i.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { title: i.title }), effects: ['permanent'] }))) return;
     try { await api.delete(`/legal-requirements/${i.id}`); load(); }
     catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
   };
@@ -178,7 +180,7 @@ export const LegalRequirements: React.FC = () => {
                 <tr key={i.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 cursor-pointer" onClick={() => openEdit(i)}>
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.title}</p>
-                    {i.description && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
+                    {i.description && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
                   </Td>
                   <Td><span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400">{categoryLabels[i.category]}</span></Td>
                   <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[i.status]}`}>{statusLabels[i.status]}</span></Td>
@@ -234,8 +236,8 @@ export const LegalRequirements: React.FC = () => {
             <Select label={t('form.status')} value={form.status} onChange={e => setForm({ ...form, status: e.target.value as LegalRequirementStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite} />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('form.descriptionPlaceholder')} disabled={!canWrite} />
+            <label htmlFor="legal-requirements-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+            <textarea id="legal-requirements-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('form.descriptionPlaceholder')} disabled={!canWrite} />
           </div>
           <Input label={t('form.referenceUrl')} value={form.reference_url} onChange={e => setForm({ ...form, reference_url: e.target.value })} placeholder="https://..." disabled={!canWrite} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -244,8 +246,8 @@ export const LegalRequirements: React.FC = () => {
           </div>
           <SearchableSelect label={t('form.owner')} value={form.owner_id} onChange={val => setForm({ ...form, owner_id: val })} options={[{ value: '', label: t('form.ownerNone') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} disabled={!canWrite} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
+            <label htmlFor="legal-requirements-form-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="legal-requirements-form-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
           </div>
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('form.cancel')}</Button>

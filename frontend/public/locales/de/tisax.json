@@ -43,8 +43,8 @@
     "title": "Keine TISAX-Prüfungen gefunden"
   },
   "confirm": {
-    "delete": "\"{{name}} \"wirklich löschen?",
-    "deleteRequirement": "Really delete requirement {{ref}} \"{{title}}\"?"
+    "delete": "„{{name}}“ wirklich löschen?",
+    "deleteRequirement": "Anforderung {{ref}} „{{title}}“ wirklich löschen?"
   },
   "toast": {
     "catalogLoadError": "Fehler beim Laden des Katalogs",

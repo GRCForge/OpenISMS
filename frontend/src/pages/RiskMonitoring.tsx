@@ -114,25 +114,25 @@ export const RiskMonitoring: React.FC = () => {
               {flags.map(f => (
                 <tr key={f.id} className="align-top">
                   <Td>
-                    <p className="font-mono text-[10px] text-gray-500">{f.risk?.ref}</p>
+                    <p className="font-mono text-xs text-gray-500">{f.risk?.ref}</p>
                     <p className="text-sm font-medium dark:text-slate-200">{f.risk?.title}</p>
-                    <p className="text-[11px] text-gray-500 dark:text-slate-400">{f.risk?.owner?.name || '–'}</p>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">{f.risk?.owner?.name || '–'}</p>
                     {f.risk?.effective_level && <Badge value={f.risk.effective_level} label={lvl(f.risk.effective_level)} />}
                   </Td>
-                  <Td className="text-xs whitespace-nowrap">{t(`risks:monitoring.trigger.${f.trigger_type}`)}{f.occurrence_count > 1 && <span className="block text-[10px] text-gray-500">{t('risks:monitoring.occurrences', { count: f.occurrence_count })}</span>}</Td>
+                  <Td className="text-xs whitespace-nowrap">{t(`risks:monitoring.trigger.${f.trigger_type}`)}{f.occurrence_count > 1 && <span className="block text-xs text-gray-500">{t('risks:monitoring.occurrences', { count: f.occurrence_count })}</span>}</Td>
                   <Td className="text-xs dark:text-slate-300 max-w-md">
                     {f.reason}
-                    {(f.occurrences || []).slice(1).map((o, i) => <p key={i} className="text-[11px] text-gray-500 dark:text-slate-400">{fmt(o.at)}: {o.reason}</p>)}
-                    {f.status === 'resolved' && <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1">{t('risks:monitoring.resolvedBy', { name: f.resolvedBy?.name || t('risks:monitoring.system'), date: fmt(f.resolved_at), how: t(`risks:monitoring.resolution.${f.resolution || 'reviewed'}`) })}{f.resolution_note ? ` – ${f.resolution_note}` : ''}</p>}
+                    {(f.occurrences || []).slice(1).map((o, i) => <p key={i} className="text-xs text-gray-500 dark:text-slate-400">{fmt(o.at)}: {o.reason}</p>)}
+                    {f.status === 'resolved' && <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">{t('risks:monitoring.resolvedBy', { name: f.resolvedBy?.name || t('risks:monitoring.system'), date: fmt(f.resolved_at), how: t(`risks:monitoring.resolution.${f.resolution || 'reviewed'}`) })}{f.resolution_note ? ` – ${f.resolution_note}` : ''}</p>}
                   </Td>
                   <Td className="text-xs whitespace-nowrap">{fmt(f.created_at)}</Td>
-                  <Td className="text-xs">{f.task ? <Link to="/tasks" className="text-blue-600 dark:text-blue-400 hover:underline">#{f.task.id}</Link> : '–'}{f.task && <span className="block text-[10px] text-gray-500">{f.task.status}{f.task.due_date ? ` · ${fmt(f.task.due_date)}` : ''}</span>}</Td>
+                  <Td className="text-xs">{f.task ? <Link to="/tasks" className="text-blue-600 dark:text-blue-400 hover:underline">#{f.task.id}</Link> : '–'}{f.task && <span className="block text-xs text-gray-500">{f.task.status}{f.task.due_date ? ` · ${fmt(f.task.due_date)}` : ''}</span>}</Td>
                 </tr>
               ))}
               {flags.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-gray-500 dark:text-slate-400">{t('risks:monitoring.listEmpty')}</td></tr>}
             </Tbody>
           </Table>
-          <p className="px-4 py-2 text-[11px] text-gray-500 dark:text-slate-400">{t('risks:monitoring.listHint')}</p>
+          <p className="px-4 py-2 text-xs text-gray-500 dark:text-slate-400">{t('risks:monitoring.listHint')}</p>
         </CardBody>
       </Card>
 
@@ -140,7 +140,7 @@ export const RiskMonitoring: React.FC = () => {
         <CardHeader className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold dark:text-white">{t('risks:monitoring.trendTitle')}</h2>
-            <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:monitoring.trendHint')}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:monitoring.trendHint')}</p>
           </div>
           <div className="flex flex-wrap gap-2 items-end">
             <Input label={t('risks:monitoring.trendFrom')} type="date" value={from} onChange={e => setFrom(e.target.value)} />

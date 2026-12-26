@@ -113,7 +113,7 @@ export const RequirementMapping: React.FC<{ controlId: number; canEdit: boolean 
           )}
           {Object.entries(nachFramework).map(([fw, liste]) => (
             <div key={fw} className="space-y-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                 {t(`requirements.framework.${fw}`, { defaultValue: fw })}
               </p>
               {liste.map(z => (
@@ -137,7 +137,7 @@ export const RequirementMapping: React.FC<{ controlId: number; canEdit: boolean 
                     )}
                   </div>
                   {z.coverage === 'partial' && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 whitespace-nowrap">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 whitespace-nowrap">
                       {t('requirements.coverage_partial')}
                     </span>
                   )}

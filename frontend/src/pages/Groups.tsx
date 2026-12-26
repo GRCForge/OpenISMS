@@ -13,6 +13,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { hasRole } from '../lib/permissions';
 import { RoleChips, RolePicker } from '../components/RoleChips';
 import { usePermissions } from '../contexts/PermissionsContext';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const COLORS = [
   '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
@@ -25,6 +26,7 @@ export const Groups: React.FC = () => {
   const { user } = useAuth();
   const toast = useToast();
   const { t } = useTranslation('groups');
+  const confirm = useConfirm();
 
   const { can } = usePermissions();
   // Giving a group roles hands out permissions: needs admin.roles (admin by default).
@@ -86,7 +88,7 @@ export const Groups: React.FC = () => {
   };
 
   const handleDelete = async (g: Group) => {
-    if (!confirm(t('confirm.delete', { name: g.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: g.name }), effects: ['groupRoles', 'permanent'] }))) return;
     try {
       await api.delete(`/groups/${g.id}`);
       toast.success(t('toast.deleted'));
@@ -194,7 +196,7 @@ export const Groups: React.FC = () => {
                       {g.members.slice(0, 5).map(m => (
                         <div
                           key={m.id}
-                          className="w-7 h-7 rounded-full text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
+                          className="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
                           style={{ backgroundColor: g.color }}
                           title={m.name}
                         >
@@ -202,7 +204,7 @@ export const Groups: React.FC = () => {
                         </div>
                       ))}
                       {g.members.length > 5 && (
-                        <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-300 text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+                        <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-300 text-xs font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
                           +{g.members.length - 5}
                         </div>
                       )}
@@ -213,7 +215,7 @@ export const Groups: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t dark:border-slate-700">
-                <p className="text-[11px] text-gray-500 dark:text-slate-600">
+                <p className="text-xs text-gray-500 dark:text-slate-600">
                   <Trans
                     i18nKey="groups:mentionHint"
                     values={{ name: g.name }}
@@ -238,8 +240,8 @@ export const Groups: React.FC = () => {
             placeholder={t('form.namePlaceholder')}
           />
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.description')}</label>
-            <textarea
+            <label htmlFor="groups-form-description" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.description')}</label>
+            <textarea id="groups-form-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={2}
               value={form.description}
@@ -247,8 +249,8 @@ export const Groups: React.FC = () => {
               placeholder={t('form.descriptionPlaceholder')}
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t('form.color')}</label>
+          <div role="group" aria-labelledby="groups-form-color">
+            <span id="groups-form-color" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t('form.color')}</span>
             <div className="flex gap-2 flex-wrap">
               {COLORS.map(c => (
                 <button
@@ -261,8 +263,8 @@ export const Groups: React.FC = () => {
               ))}
             </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.roles')}</label>
+          <div role="group" aria-labelledby="groups-form-roles">
+            <span id="groups-form-roles" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.roles')}</span>
             <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">{canManageRoles ? t('form.rolesHint') : t('form.rolesNoPermission')}</p>
             <RolePicker value={form.roles} onChange={roles => setForm(f => ({ ...f, roles }))} customRoles={customRoles} disabled={!canManageRoles} />
           </div>
@@ -301,7 +303,7 @@ export const Groups: React.FC = () => {
                       <span className="text-sm font-medium text-gray-800 dark:text-slate-200">{m.name}</span>
                       <span className="ml-2 text-xs text-gray-500 dark:text-slate-400">{m.email}</span>
                       {m.source === 'sso' && (
-                        <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={t('members.ssoHint')}>SSO</span>
+                        <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={t('members.ssoHint')}>SSO</span>
                       )}
                     </div>
                     <IconButton label={t('members.remove')} variant="danger" onClick={() => handleRemoveMember(memberModal.id, m.id)}><UserMinus size={14} /></IconButton>

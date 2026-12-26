@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 // Risk monitoring of one risk (3.9.0, ISO 27005 clause 10): periodic review,
 // open reassessment flags with reasons, assessment history (chart over time)
@@ -27,6 +28,7 @@ const fmtDate = (v: string | null | undefined, lang: string) => (v ? new Date(v)
 
 export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel, onChanged }) => {
   const { t, i18n } = useTranslation('risks');
+  const confirm = useConfirm();
   const toast = useToast();
   const [history, setHistory] = useState<RiskHistoryEntry[]>([]);
   const [kris, setKris] = useState<RiskKri[]>([]);
@@ -80,7 +82,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
   };
 
   const removeKri = async (k: RiskKri) => {
-    if (!confirm(t('monitoring.kriConfirmDelete', { title: k.kpi?.title || k.kpi_id }))) return;
+    if (!(await confirm({ action: 'remove', message: t('monitoring.kriConfirmDelete', { title: k.kpi?.title || k.kpi_id }) }))) return;
     try { await api.delete(`/risks/${risk.id}/kris/${k.id}`); loadData(); onChanged(); } catch (err: any) { toast.error(err.response?.data?.error || t('toast.errorDelete')); }
   };
 
@@ -111,18 +113,18 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
 
       {/* Open reassessment flags */}
       <div className="space-y-2">
-        <h4 className="text-[11px] font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('monitoring.flagsTitle', { count: flags.length })}</h4>
+        <h4 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('monitoring.flagsTitle', { count: flags.length })}</h4>
         {flags.length === 0 && <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('monitoring.noFlags')}</p>}
         {flags.map(f => (
           <div key={f.id} className="p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-900/10 text-xs">
             <p className="font-semibold text-amber-900 dark:text-amber-300 flex items-center gap-1"><AlertTriangle size={12} />{t(`monitoring.trigger.${f.trigger_type}`)}{f.occurrence_count > 1 ? ` · ${t('monitoring.occurrences', { count: f.occurrence_count })}` : ''}</p>
             <p className="text-amber-900/90 dark:text-amber-200 mt-0.5">{f.reason}</p>
             {(f.occurrences || []).length > 1 && (
-              <ul className="mt-1 list-disc pl-4 text-[11px] text-amber-900/80 dark:text-amber-200/80">
+              <ul className="mt-1 list-disc pl-4 text-xs text-amber-900/80 dark:text-amber-200/80">
                 {(f.occurrences || []).slice(1).map((o, i) => <li key={i}>{fmtDate(o.at, lang)}: {o.reason}</li>)}
               </ul>
             )}
-            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1">{t('monitoring.flaggedOn', { date: fmtDate(f.created_at, lang) })}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{t('monitoring.flaggedOn', { date: fmtDate(f.created_at, lang) })}</p>
           </div>
         ))}
         {canEdit && (
@@ -130,7 +132,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
             <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg p-2 text-xs dark:text-white" rows={2} value={note} onChange={e => setNote(e.target.value)} placeholder={t('monitoring.reviewNotePlaceholder')} />
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" size="sm" onClick={confirmReview} disabled={busy || !note.trim()}><CheckCircle size={12} />{flags.length ? t('monitoring.reviewAndResolve') : t('monitoring.confirmReview')}</Button>
-              <span className="text-[11px] text-gray-500 dark:text-slate-400">{t('monitoring.reviewHint')}</span>
+              <span className="text-xs text-gray-500 dark:text-slate-400">{t('monitoring.reviewHint')}</span>
             </div>
           </div>
         )}
@@ -139,18 +141,18 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
       {/* Assessment history */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-[11px] font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider flex items-center gap-1"><History size={12} />{t('monitoring.historyTitle', { count: history.length })}</h4>
-          {history.length > 0 && <button type="button" className="text-[11px] text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setShowTable(s => !s)}>{showTable ? t('monitoring.hideEntries') : t('monitoring.showEntries')}</button>}
+          <h4 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider flex items-center gap-1"><History size={12} />{t('monitoring.historyTitle', { count: history.length })}</h4>
+          {history.length > 0 && <button type="button" className="text-xs text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setShowTable(s => !s)}>{showTable ? t('monitoring.hideEntries') : t('monitoring.showEntries')}</button>}
         </div>
         {history.length === 0 ? <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('monitoring.noHistory')}</p> : (
           <div className="h-44 bg-white dark:bg-slate-900/40 rounded-lg border dark:border-slate-700 p-1">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line type="stepAfter" dataKey="gross" name={t('levels3.gross')} stroke="#dc2626" strokeWidth={2} dot={{ r: 2 }} connectNulls />
                 <Line type="stepAfter" dataKey="net" name={t('levels3.net')} stroke="#2563eb" strokeWidth={2} dot={{ r: 2 }} connectNulls />
                 <Line type="stepAfter" dataKey="target" name={t('levels3.target')} stroke="#16a34a" strokeDasharray="4 3" dot={{ r: 2 }} connectNulls />
@@ -160,7 +162,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
         )}
         {showTable && (
           <div className="max-h-56 overflow-y-auto border dark:border-slate-700 rounded-lg custom-scrollbar">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-xs">
               <thead className="bg-gray-50 dark:bg-slate-800 text-gray-500 dark:text-slate-400">
                 <tr><th className="text-left p-1.5">{t('monitoring.colDate')}</th><th className="text-left p-1.5">{t('monitoring.colTrigger')}</th><th className="text-left p-1.5">{t('levels3.gross')}</th><th className="text-left p-1.5">{t('levels3.net')}</th><th className="text-left p-1.5">{t('levels3.target')}</th><th className="text-left p-1.5">{t('monitoring.colUser')}</th></tr>
               </thead>
@@ -184,7 +186,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
       {/* KRIs */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-[11px] font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider flex items-center gap-1"><Gauge size={12} />{t('monitoring.kriTitle', { count: kris.length })}</h4>
+          <h4 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider flex items-center gap-1"><Gauge size={12} />{t('monitoring.kriTitle', { count: kris.length })}</h4>
           {canEdit && !kriForm && <Button type="button" size="sm" variant="secondary" onClick={() => setKriForm({ id: null, kpi_id: '', threshold: '', direction: 'above', note: '' })}><Plus size={12} />{t('monitoring.kriAdd')}</Button>}
         </div>
         {kris.length === 0 && !kriForm && <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('monitoring.kriEmpty')}</p>}
@@ -214,7 +216,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
               <Input label={t('monitoring.kriThreshold')} value={kriForm.threshold} inputMode="decimal" onChange={e => setKriForm({ ...kriForm, threshold: e.target.value })} />
             </div>
             <Input placeholder={t('monitoring.kriNote')} value={kriForm.note} onChange={e => setKriForm({ ...kriForm, note: e.target.value })} />
-            <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('monitoring.kriHint')}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{t('monitoring.kriHint')}</p>
             <div className="flex gap-2">
               <Button type="button" size="sm" onClick={saveKri} disabled={busy || !kriForm.kpi_id || kriForm.threshold.trim() === ''}>{t('monitoring.kriSave')}</Button>
               <Button type="button" size="sm" variant="secondary" onClick={() => setKriForm(null)}>{t('buttons.cancel')}</Button>

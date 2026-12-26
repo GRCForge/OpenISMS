@@ -19,6 +19,8 @@ import { useFileDownload } from '../hooks/useFileDownload';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const categoryLabels = {
   policy: 'categoryLabels.policy',
@@ -67,6 +69,7 @@ const emptyForm = {
 
 export const PolicyLibrary: React.FC = () => {
   const { t } = useTranslation(['policylibrary', 'documentanalysis']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('policies', 'create', hasWriteAccess(user));
@@ -103,6 +106,7 @@ export const PolicyLibrary: React.FC = () => {
     category: 'general' as Template['category'],
   });
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const unsaved = useUnsavedChanges(modalOpen, { form, templateForm, file: file?.name });
   const [analysisPolicy, setAnalysisPolicy] = useState<Policy | null>(null);
   const [controlSearch, setControlSearch] = useState('');
   const [myAcks, setMyAcks] = useState<{ policy_id: number; acknowledged_at: string }[]>([]);
@@ -165,7 +169,7 @@ export const PolicyLibrary: React.FC = () => {
   };
 
   const deleteTemplate = async (id: number, tTitle: string) => {
-    if (!confirm(t('confirm.deleteTemplate', { title: tTitle }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteTemplate', { title: tTitle }), effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/templates/${id}`);
       toast.success(t('toast.templateDeleted'));
@@ -303,7 +307,7 @@ export const PolicyLibrary: React.FC = () => {
   };
 
   const deletePolicy = async (id: number) => {
-    if (!confirm(t('confirm.deletePolicy'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deletePolicy'), subject: policies.find(p => p.id === id)?.title, effects: ['filesRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/policies/${id}`);
       load();
@@ -405,7 +409,7 @@ export const PolicyLibrary: React.FC = () => {
                       <Icon size={20} />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{policy.code || t('noAbbreviation')}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{policy.code || t('noAbbreviation')}</p>
                       <h3 className="font-bold dark:text-white leading-tight group-hover:text-blue-600 transition-colors">{policy.title}</h3>
                     </div>
                   </div>
@@ -417,13 +421,13 @@ export const PolicyLibrary: React.FC = () => {
                   <div className="mt-auto space-y-4">
                     <div className="grid grid-cols-2 gap-2">
                        <div className="space-y-1">
-                          <p className="text-[9px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('assetsLabel')}</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('assetsLabel')}</p>
                           <div className="flex items-center gap-1.5 text-xs text-gray-500">
                              <Server size={12}/> {policy.assets?.length || 0}
                           </div>
                        </div>
                        <div className="space-y-1 text-right">
-                          <p className="text-[9px] font-bold text-gray-500 uppercase text-right dark:text-gray-400">{t('tomReference')}</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase text-right dark:text-gray-400">{t('tomReference')}</p>
                           <div className="flex items-center justify-end gap-1.5 text-xs text-gray-500">
                              <Shield size={12}/> {(policy as any).controls?.length || 0}
                           </div>
@@ -439,11 +443,11 @@ export const PolicyLibrary: React.FC = () => {
                             <span>{policy.valid_from ? t('validFrom', { date: format(new Date(policy.valid_from), 'dd.MM.yyyy') }) : t('noDateSet')}</span>
                          )}
                       </div>
-                      <div className="flex gap-1 flex-wrap">
+                      <div className="flex gap-1 flex-wrap justify-end">
                         {(() => {
                           const ack = myAcks.find(a => a.policy_id === policy.id);
                           return ack ? (
-                            <span className="flex items-center gap-1 text-[10px] font-medium text-green-600 dark:text-green-400 px-2 py-1 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-900/40" title={t('acknowledgedAt', { date: format(new Date(ack.acknowledged_at), 'dd.MM.yyyy HH:mm') })}>
+                            <span className="flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400 px-2 py-1 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-900/40" title={t('acknowledgedAt', { date: format(new Date(ack.acknowledged_at), 'dd.MM.yyyy HH:mm') })}>
                               <CheckCircle size={11} /> {t('acknowledgedStatus')}
                             </span>
                           ) : (
@@ -492,7 +496,7 @@ export const PolicyLibrary: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-bold dark:text-white leading-tight group-hover:text-purple-600 transition-colors truncate" title={template.title}>{template.title}</h3>
-                      <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate" title={template.original_name}>{template.original_name}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400 truncate" title={template.original_name}>{template.original_name}</p>
                     </div>
                   </div>
                   <div className="shrink-0">
@@ -502,7 +506,7 @@ export const PolicyLibrary: React.FC = () => {
                 <CardBody className="flex-1 flex flex-col pt-0">
                   <p className="text-sm text-gray-600 dark:text-slate-400 line-clamp-3 mb-2 h-15">{template.description || t('noDescription')}</p>
                   
-                  <p className="text-[10px] text-gray-500 dark:text-slate-400 mb-4">
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
                     {t('uploadedBy', { uploader: template.uploader?.name || t('unknown'), date: format(new Date(template.created_at), 'dd.MM.yyyy') })}
                   </p>
 
@@ -512,12 +516,12 @@ export const PolicyLibrary: React.FC = () => {
                         {template.category !== 'general' ? (
                           <Link 
                             to={template.category === 'asset' ? '/assets' : template.category === 'risk' ? '/risks' : template.category === 'assessment' ? '/assessments' : template.category === 'incident' ? '/incidents' : '/policies?tab=documents'}
-                            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 hover:underline"
                           >
                             {t('area', { category: templateCategoryLabels[template.category] ? t(templateCategoryLabels[template.category]) : template.category })} <Link2 size={10} />
                           </Link>
                         ) : (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('area', { category: t(templateCategoryLabels.general) })}</span>
+                          <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('area', { category: t(templateCategoryLabels.general) })}</span>
                         )}
                       </div>
                       
@@ -536,7 +540,7 @@ export const PolicyLibrary: React.FC = () => {
         )}
       </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editPolicy ? t('updateDocument') : (docType === 'template' ? t('uploadTemplate') : t('createDocument'))} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editPolicy ? t('updateDocument') : (docType === 'template' ? t('uploadTemplate') : t('createDocument'))} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             {!editPolicy && (
@@ -582,8 +586,8 @@ export const PolicyLibrary: React.FC = () => {
                   options={Object.entries(templateCategoryLabels).map(([v, l]) => ({ value: v, label: t(l) }))} 
                 />
                 <div className="md:col-span-2 flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('descriptionPurposeLabel')}</label>
-                  <textarea 
+                  <label htmlFor="policy-library-description-purpose" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('descriptionPurposeLabel')}</label>
+                  <textarea id="policy-library-description-purpose" 
                     className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" 
                     rows={3} 
                     value={templateForm.description} 
@@ -592,8 +596,8 @@ export const PolicyLibrary: React.FC = () => {
                   />
                 </div>
                 <div className="md:col-span-2 p-4 bg-purple-50 dark:bg-purple-900/10 rounded-2xl border-2 border-dashed border-purple-200 dark:border-purple-800">
-                  <label className="text-sm font-bold text-purple-800 dark:text-purple-300 block mb-3">{t('uploadFileLabel')}</label>
-                  <input 
+                  <label htmlFor="policy-library-upload-file" className="text-sm font-bold text-purple-800 dark:text-purple-300 block mb-3">{t('uploadFileLabel')}</label>
+                  <input id="policy-library-upload-file" 
                     type="file" 
                     onChange={e => setFile(e.target.files?.[0] || null)} 
                     required 
@@ -631,17 +635,17 @@ export const PolicyLibrary: React.FC = () => {
                 </div>
 
                 <div className="md:col-span-2 flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('shortDescriptionLabel')}</label>
-                  <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+                  <label htmlFor="policy-library-short-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('shortDescriptionLabel')}</label>
+                  <textarea id="policy-library-short-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
                 </div>
 
                 <div className="md:col-span-2 p-4 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border-2 border-dashed border-blue-200 dark:border-blue-800">
-                  <label className="text-sm font-bold text-blue-800 dark:text-blue-300 block mb-3">{editPolicy ? t('uploadNewFileLabel') : t('uploadFileLabel')}</label>
-                  <input type="file" onChange={e => setFile(e.target.files?.[0] || null)} required={!editPolicy} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:uppercase file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+                  <label htmlFor="policy-library-upload-new-file" className="text-sm font-bold text-blue-800 dark:text-blue-300 block mb-3">{editPolicy ? t('uploadNewFileLabel') : t('uploadFileLabel')}</label>
+                  <input id="policy-library-upload-new-file" type="file" onChange={e => setFile(e.target.files?.[0] || null)} required={!editPolicy} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:uppercase file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('scopeAssetsLabel', { count: form.asset_ids.length })}</label>
+                <div role="group" aria-labelledby="policy-library-scope-assets" className="space-y-3">
+                  <span id="policy-library-scope-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('scopeAssetsLabel', { count: form.asset_ids.length })}</span>
                   <div className="max-h-48 overflow-y-auto p-2 border dark:border-slate-700 rounded-xl bg-gray-50/30 dark:bg-slate-800/20 space-y-1">
                     {assets.map(a => (
                       <label key={a.id} className="flex items-center gap-2 p-1.5 hover:bg-white dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-slate-700">
@@ -654,8 +658,8 @@ export const PolicyLibrary: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Shield size={14}/> {t('coveredControlsLabel', { count: form.control_ids.length })}</label>
+                <div role="group" aria-labelledby="policy-library-covered-controls" className="space-y-3">
+                  <span id="policy-library-covered-controls" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Shield size={14}/> {t('coveredControlsLabel', { count: form.control_ids.length })}</span>
                   <div className="relative">
                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" size={12} />
                      <input type="text" placeholder={t('searchControlPlaceholder')} value={controlSearch} onChange={e => setControlSearch(e.target.value)} className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden" />
@@ -667,7 +671,7 @@ export const PolicyLibrary: React.FC = () => {
                           onChange={e => setForm(f => ({ ...f, control_ids: e.target.checked ? [...f.control_ids, c.id] : f.control_ids.filter(id => id !== c.id) }))} 
                           className="w-4 h-4 rounded text-blue-600" />
                         <div className="min-w-0 flex-1">
-                           <p className="text-[10px] font-bold text-gray-500 uppercase leading-none dark:text-gray-400">{t(fwLabels[c.framework]) || c.framework} {c.code}</p>
+                           <p className="text-xs font-bold text-gray-500 uppercase leading-none dark:text-gray-400">{t(fwLabels[c.framework]) || c.framework} {c.code}</p>
                            <p className="text-xs dark:text-slate-300 truncate">{c.title}</p>
                         </div>
                       </label>
@@ -679,7 +683,7 @@ export const PolicyLibrary: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('cancelBtn')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('cancelBtn')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('savingStatus') : (editPolicy ? t('updateBtn') : (docType === 'template' ? t('uploadTemplate') : t('createBtn')))}</Button>
           </div>
         </form>

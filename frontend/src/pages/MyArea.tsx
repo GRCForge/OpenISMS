@@ -117,7 +117,7 @@ export const MyArea: React.FC = () => {
           : prev.my_tasks.map(task => task.id === taskId ? { ...task, status } : task),
       } : prev);
     } catch (e: any) {
-      alert(e?.response?.data?.error || t('toast.taskError'));
+      toast.error(e?.response?.data?.error || t('toast.taskError'));
     } finally {
       setTaskLoading(null);
     }
@@ -159,7 +159,7 @@ export const MyArea: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold dark:text-white">{training.training_title}</h3>
                       {training.training?.required && (
-                        <span className="px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-bold uppercase">
                           {t('employee.required')}
                         </span>
                       )}
@@ -189,7 +189,7 @@ export const MyArea: React.FC = () => {
                           {t('employee.contested')}
                         </span>
                         {training.contestation_comment && (
-                          <span className="text-[10px] text-gray-500 dark:text-slate-400 mt-1 max-w-[200px] truncate" title={training.contestation_comment}>
+                          <span className="text-xs text-gray-500 dark:text-slate-400 mt-1 max-w-[200px] truncate" title={training.contestation_comment}>
                             "{training.contestation_comment}"
                           </span>
                         )}
@@ -411,7 +411,7 @@ export const MyArea: React.FC = () => {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-gray-900 dark:text-white text-sm">{section.title}</h3>
-                    <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
+                    <span className="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
                       {section.total}
                     </span>
                   </div>

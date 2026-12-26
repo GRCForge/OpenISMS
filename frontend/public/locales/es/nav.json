@@ -2,6 +2,7 @@
   "groups": {
     "cockpit": "Cockpit",
     "governance": "Governance",
+    "frameworks": "Frameworks",
     "operations": "Operations",
     "resources": "Resources",
     "system": "System"
@@ -156,9 +157,17 @@
     "light": "Enable light mode"
   },
   "sidebar": {
-    "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar"
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
   },
   "version": "OpenISMS v{{version}} · © 2026 Maximilian Herz",
-  "cves": "Resumen de CVE"
+  "cves": "Resumen de CVE",
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Añadir {{name}} a favoritos",
+    "remove": "Quitar {{name}} de favoritos"
+  },
+  "groupStaysOpen": "Este grupo contiene la página actual y permanece abierto",
+  "mainNavigation": "Navegación principal",
+  "quickAccess": "Acceso rápido"
 }

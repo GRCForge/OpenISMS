@@ -18,6 +18,9 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
+import { nameList } from '../lib/confirmText';
 
 const statusMeta: Record<TaskStatus, { color: string; icon: React.FC<any> }> = {
   open: { color: 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300', icon: Circle },
@@ -45,6 +48,7 @@ const emptyForm = {
 
 export const Tasks: React.FC = () => {
   const { t } = useTranslation(['tasks', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -94,6 +98,7 @@ export const Tasks: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | null>(null);
   const [form, setForm] = useState<typeof emptyForm>(emptyForm);
+  const unsaved = useUnsavedChanges(modalOpen, form);
   const [saving, setSaving] = useState(false);
 
   const load = (all = showAll) => {
@@ -170,7 +175,7 @@ export const Tasks: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('tasks:deleteConfirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:deleteConfirm'), subject: tasks.find(x => x.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tasks/${id}`);
       setSelectedIds(prev => { const n = new Set(prev); n.delete(id); return n; });
@@ -219,7 +224,7 @@ export const Tasks: React.FC = () => {
 
   const bulkDelete = async () => {
     const ids = [...selectedIds];
-    if (!confirm(t('tasks:deleteSelected', { count: ids.length }))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:deleteSelected', { count: ids.length }), subject: nameList(tasks.filter(x => selectedIds.has(x.id)).map(x => x.title)), effects: ['permanent'] }))) return;
     setBulkLoading(true);
     try {
       await Promise.all(ids.map(id => api.delete(`/tasks/${id}`)));
@@ -245,7 +250,7 @@ export const Tasks: React.FC = () => {
   };
 
   const purgeOrphans = async () => {
-    if (!confirm(t('tasks:orphan.confirmPurge', { count: orphanCount ?? 0 }))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:orphan.confirmPurge', { count: orphanCount ?? 0 }), effects: ['permanent'] }))) return;
     setOrphanLoading(true);
     try {
       const { data } = await api.delete('/tasks/orphaned');
@@ -475,10 +480,10 @@ export const Tasks: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`font-medium text-gray-900 dark:text-white ${t2.status === 'done' ? 'line-through' : ''}`}>{t2.title}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${s.color}`}>{statusLabels[t2.status]}</span>
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${s.color}`}>{statusLabels[t2.status]}</span>
                       <span className={`text-xs font-semibold ${p.color}`}>{priorityLabels[t2.priority]}</span>
                       {typeLabel && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
                           {typeLabel}
                         </span>
                       )}
@@ -488,7 +493,7 @@ export const Tasks: React.FC = () => {
                       {t2.assignee && <span>→ {t2.assignee.name}</span>}
                       {t2.assignedGroup && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-[10px] font-semibold"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-xs font-semibold"
                           style={{ backgroundColor: t2.assignedGroup.color }}
                         >
                           <Users size={10} />
@@ -524,7 +529,7 @@ export const Tasks: React.FC = () => {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editTask ? t('tasks:form.editTitle') : t('tasks:form.newTitle')} size="md">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editTask ? t('tasks:form.editTitle') : t('tasks:form.newTitle')} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label={t('tasks:form.titleLabel')}
@@ -534,8 +539,8 @@ export const Tasks: React.FC = () => {
             autoFocus
           />
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('tasks:form.description')}</label>
-            <textarea
+            <label htmlFor="tasks-form-description" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('tasks:form.description')}</label>
+            <textarea id="tasks-form-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={3}
               value={form.description}
@@ -597,7 +602,7 @@ export const Tasks: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-2 border-t dark:border-slate-700">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1">{t('common:actions.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1">{t('common:actions.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('tasks:form.saving') : t('tasks:form.save')}</Button>
           </div>
         </form>

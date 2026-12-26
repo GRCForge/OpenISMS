@@ -42,6 +42,6 @@ interface BadgeProps {
 
 export const Badge: React.FC<BadgeProps> = ({ value, label, size = 'default' }) => {
   const cls = variants[value as keyof typeof variants] || variants.default;
-  const sizeCls = size === 'xs' ? 'px-1.5 py-0 text-[10px]' : 'px-2.5 py-0.5 text-xs';
+  const sizeCls = size === 'xs' ? 'px-1.5 py-0 text-xs' : 'px-2.5 py-0.5 text-xs';
   return <span className={`inline-flex items-center rounded-full font-medium transition-colors ${sizeCls} ${cls}`}>{label || value}</span>;
 };

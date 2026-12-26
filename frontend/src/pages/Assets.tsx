@@ -25,6 +25,9 @@ import { useToast } from '../contexts/ToastContext';
 import { useModules } from '../contexts/ModulesContext';
 import { hasRole, hasWriteAccess } from '../lib/permissions';
 import i18n from '../i18n';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
+import { nameList } from '../lib/confirmText';
 
 const emptyForm = { name: '', type: 'application', description: '', classification: 'internal', owner_id: '', assessor_id: '', version: '', vendor: '', location: '', vendor_id: '', hosting_type: 'on-premise', lifecycle_status: 'production', dsfa_required: 'false', nis2_relevant: 'false' };
 const emptyFrameworks: string[] = [];
@@ -38,6 +41,7 @@ const isOnline = (lastSeen?: string) => {
 
 export const Assets: React.FC = () => {
   const { t } = useTranslation(['assets', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const typeOptions = [
@@ -105,6 +109,7 @@ export const Assets: React.FC = () => {
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState<any>(emptyForm);
   const [frameworks, setFrameworks] = useState<string[]>(emptyFrameworks);
+  const unsaved = useUnsavedChanges(modalOpen, { form, frameworks });
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -189,7 +194,7 @@ export const Assets: React.FC = () => {
 
   const handleBulkDelete = async () => {
     if (!selectedIds.length) return;
-    if (!confirm(t('assets:toast.bulkDeleteConfirm', { count: selectedIds.length }))) return;
+    if (!(await confirm({ action: 'decommission', message: t('assets:toast.bulkDeleteConfirm', { count: selectedIds.length }), subject: nameList(assets.filter(a => selectedIds.includes(a.id)).map(a => a.name)), effects: ['assetsDecommissioned'] }))) return;
     try {
       await api.post('/assets/bulk-delete', { ids: selectedIds });
       toast.success(t('assets:toast.bulkDeleted', { count: selectedIds.length }));
@@ -498,7 +503,7 @@ export const Assets: React.FC = () => {
         </CardBody>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('assets:edit') : t('assets:new')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('assets:edit') : t('assets:new')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
@@ -506,8 +511,8 @@ export const Assets: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('assets:form.placeholders.description')} />
+              <label htmlFor="assets-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.description')}</label>
+              <textarea id="assets-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('assets:form.placeholders.description')} />
             </div>
 
             <Select label={t('assets:form.type')} value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} required options={[{ value: '', label: t('assets:form.placeholders.select') }, ...typeOptions]} />
@@ -528,8 +533,8 @@ export const Assets: React.FC = () => {
             />
             <SearchableSelect label={t('assets:form.externalVendor')} value={form.vendor_id} onChange={val => setForm({ ...form, vendor_id: val })} options={[{ value: '', label: t('assets:form.placeholders.own') }, ...vendors.map(v => ({ value: String(v.id), label: v.name }))]} />
 
-            <div className="md:col-span-2 space-y-3 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.frameworks')}</label>
+            <div role="group" aria-labelledby="assets-form-frameworks" className="md:col-span-2 space-y-3 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800">
+              <span id="assets-form-frameworks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.frameworks')}</span>
               <div className="flex flex-wrap gap-4">
                 {fwOptions.filter(fw => fw.value !== 'gdpr' || isEnabled('dsgvo')).map(fw => (
                   <label key={fw.value} className={`flex items-center gap-2 ${isItStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
@@ -553,7 +558,7 @@ export const Assets: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('common:actions.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('common:actions.cancel')}</Button>
             <Button type="submit" disabled={saving} className="flex-1 justify-center">{saving ? t('assets:form.saving') : t('assets:form.save')}</Button>
           </div>
         </form>

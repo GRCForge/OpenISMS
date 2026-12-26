@@ -1,19 +1,23 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Search, Server, ShieldAlert, CheckSquare, FileText, X } from 'lucide-react';
+import { Search, Server, ShieldAlert, CheckSquare, FileText, LayoutList, X } from 'lucide-react';
 import api from '../lib/api';
 import { useCommandPalette } from '../contexts/CommandPaletteContext';
+import { useAuth } from '../contexts/AuthContext';
+import { readFavorites, useVisibleNavGroups } from '../hooks/useNavigation';
+import { navLabelKey } from '../lib/navigation';
 
 interface CmdResult {
-  id: number;
-  type: 'asset' | 'risk' | 'task' | 'policy';
+  id: number | string;
+  type: 'page' | 'asset' | 'risk' | 'task' | 'policy';
   title: string;
   subtitle?: string;
   path: string;
 }
 
 const TYPE_CONFIG = {
+  page:   { icon: LayoutList,  color: 'text-slate-500'  },
   asset:  { icon: Server,      color: 'text-blue-500'   },
   risk:   { icon: ShieldAlert, color: 'text-red-500'    },
   task:   { icon: CheckSquare, color: 'text-green-500'  },
@@ -21,10 +25,11 @@ const TYPE_CONFIG = {
 };
 
 export const CommandPalette: React.FC = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'nav']);
   const { open, closePalette } = useCommandPalette();
+  const { user } = useAuth();
+  const navGroups = useVisibleNavGroups();
   const [query,     setQuery]     = useState('');
-  const [results,   setResults]   = useState<CmdResult[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [allData,   setAllData]   = useState<CmdResult[] | null>(null);
   const [loading,   setLoading]   = useState(false);
@@ -76,22 +81,27 @@ export const CommandPalette: React.FC = () => {
     });
   }, [open]);
 
-  // Filter results on query change
-  useEffect(() => {
-    if (!allData) return;
-    if (!query.trim()) {
-      setResults(allData.slice(0, 8));
-      setActiveIdx(0);
-      return;
+  // The pages of the menu, so that folded groups stay one search away.
+  const pages: CmdResult[] = navGroups.flatMap(g => g.items).map(item => {
+    const key = navLabelKey(item, user);
+    return { id: item.path, type: 'page', title: t(`nav:items.${key}.label`), subtitle: t(`nav:items.${key}.hint`), path: item.path };
+  });
+  const pageKey = pages.map(p => p.title).join('|');
+
+  // Without a query: favourites, then records. With one: matching pages first.
+  const results = useMemo<CmdResult[]>(() => {
+    const data = allData ?? [];
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      const favorites = readFavorites().flatMap(path => pages.find(p => p.path === path) ?? []);
+      return [...favorites, ...data].slice(0, Math.max(8, favorites.length));
     }
-    const q = query.toLowerCase();
-    setResults(
-      allData
-        .filter(r => r.title.toLowerCase().includes(q) || r.subtitle?.toLowerCase().includes(q))
-        .slice(0, 10)
-    );
-    setActiveIdx(0);
-  }, [query, allData]);
+    const matches = (r: CmdResult) => r.title.toLowerCase().includes(q) || !!r.subtitle?.toLowerCase().includes(q);
+    return [...pages.filter(matches).slice(0, 5), ...data.filter(matches).slice(0, 10)];
+    // pageKey stands for `pages`, which is a new array on every render.
+  }, [query, allData, open, pageKey]);
+
+  useEffect(() => { setActiveIdx(0); }, [query, allData]);
 
   // Scroll active item into view
   useEffect(() => {
@@ -136,7 +146,7 @@ export const CommandPalette: React.FC = () => {
               <X size={15} />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-mono text-gray-500 dark:text-slate-600 border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono text-gray-500 dark:text-slate-600 border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800">
               ESC
             </kbd>
           )}
@@ -173,7 +183,7 @@ export const CommandPalette: React.FC = () => {
                     <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{r.subtitle}</p>
                   )}
                 </div>
-                <span className="text-[10px] text-gray-300 dark:text-slate-600 shrink-0 font-medium uppercase tracking-wider">
+                <span className="text-xs text-gray-300 dark:text-slate-600 shrink-0 font-medium uppercase tracking-wider">
                   {t(`cmdPalette.types.${r.type}`)}
                 </span>
               </button>
@@ -182,7 +192,7 @@ export const CommandPalette: React.FC = () => {
         </div>
 
         {/* Footer hints */}
-        <div className="px-4 py-2.5 border-t border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 flex items-center gap-4 text-[11px] text-gray-500 dark:text-slate-400">
+        <div className="px-4 py-2.5 border-t border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
           <span className="flex items-center gap-1">
             <kbd className="font-mono border border-gray-200 dark:border-slate-700 px-1 py-0.5 rounded bg-white dark:bg-slate-700 text-gray-500 dark:text-slate-400">⇕</kbd>
             {t('cmdPalette.navigate')}

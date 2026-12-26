@@ -8,7 +8,16 @@ interface ModalProps {
   title: string;
   children: React.ReactNode;
   size?: 'md' | 'lg' | 'xl' | '2xl';
+  role?: 'dialog' | 'alertdialog';
+  /** id of the element that describes the dialog (read out after the title). */
+  describedBy?: string;
+  /** Takes the focus on opening instead of the panel. */
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
+
+// Open dialogs, topmost last. Only that one reacts to the keyboard: Escape in a
+// confirmation must not close the form behind it as well.
+const openModals: string[] = [];
 
 const FOCUSABLE = [
   'a[href]',
@@ -19,15 +28,20 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-export const Modal: React.FC<ModalProps> = ({ open, onClose, title, children, size = 'md' }) => {
+export const Modal: React.FC<ModalProps> = ({ open, onClose, title, children, size = 'md', role = 'dialog', describedBy, initialFocusRef }) => {
   const { t } = useTranslation('common');
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   useEffect(() => {
-    if (open) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'unset';
-  }, [open]);
+    if (!open) return;
+    openModals.push(titleId);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      openModals.splice(openModals.lastIndexOf(titleId), 1);
+      if (!openModals.length) document.body.style.overflow = 'unset';
+    };
+  }, [open, titleId]);
 
   // Move focus into the dialog on open and hand it back to whatever opened it on
   // close. Without this, closing a modal dropped focus onto <body> and keyboard
@@ -38,15 +52,17 @@ export const Modal: React.FC<ModalProps> = ({ open, onClose, title, children, si
     const panel = panelRef.current;
     // Respect an autoFocus'd field inside the dialog; only take focus when
     // nothing in here has it yet.
-    if (panel && !panel.contains(document.activeElement)) panel.focus();
+    if (initialFocusRef?.current) initialFocusRef.current.focus();
+    else if (panel && !panel.contains(document.activeElement)) panel.focus();
     return () => { previouslyFocused?.focus?.(); };
-  }, [open]);
+  }, [open, initialFocusRef]);
 
   // Escape closes; Tab cycles inside the dialog instead of walking the page
   // behind it.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (openModals[openModals.length - 1] !== titleId) return;
       if (e.key === 'Escape') { onClose(); return; }
       if (e.key !== 'Tab') return;
       const panel = panelRef.current;
@@ -69,7 +85,7 @@ export const Modal: React.FC<ModalProps> = ({ open, onClose, title, children, si
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, titleId]);
 
   if (!open) return null;
 
@@ -87,9 +103,10 @@ export const Modal: React.FC<ModalProps> = ({ open, onClose, title, children, si
           phones gives the content more usable width. */}
       <div
         ref={panelRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={describedBy}
         tabIndex={-1}
         className={`relative bg-white dark:bg-slate-900 w-full ${sizes[size]} max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 scale-100 focus:outline-hidden`}
       >

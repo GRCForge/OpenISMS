@@ -21,6 +21,8 @@ import { useToast } from '../contexts/ToastContext';
 import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 // i18next 27 typisiert t() strenger (strictInterpolationChecks); eine eigene
 // Signatur (key, opts?) ist nicht mehr zuweisungskompatibel. Daher den von
@@ -69,6 +71,7 @@ const gdprDeadlineInfo = (inc: Incident, t: TFunc): { label: string; overdue: bo
 
 export const Incidents: React.FC = () => {
   const { t } = useTranslation(['incidents', 'common']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('incidents', 'create', hasWriteAccess(user));
@@ -87,6 +90,7 @@ export const Incidents: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
+  const unsaved = useUnsavedChanges(modalOpen, form);
   const [saving, setSaving] = useState(false);
 
   const [assetSearch, setAssetSearch] = useState('');
@@ -200,7 +204,7 @@ export const Incidents: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedIncidentForDocs || !confirm(t('incidents:confirm.deleteDoc'))) return;
+    if (!selectedIncidentForDocs || !(await confirm({ action: 'delete', message: t('incidents:confirm.deleteDoc'), subject: incidentDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/incidents/${selectedIncidentForDocs.id}/documents/${docId}`);
       toast.success(t('incidents:toast.docDeleted'));
@@ -341,15 +345,15 @@ export const Incidents: React.FC = () => {
                     <Td className="font-mono text-xs text-gray-500">{i.ref || `#${i.id}`}</Td>
                     <Td>
                       <p className="font-medium dark:text-slate-200">{i.title}</p>
-                      <p className="text-[11px] text-gray-500 flex items-center gap-2 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 flex items-center gap-2 dark:text-gray-400">
                         <span>{catLabels[i.category]}</span>
                         {(i.assets?.length || 0) > 0 && <span className="flex items-center gap-0.5"><Link2 size={10} />{i.assets!.length}</span>}
                       </p>
                     </Td>
                     <Td>
                       <div className="flex flex-wrap gap-1">
-                        {i.is_security_incident && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Security</span>}
-                        {i.is_gdpr_incident && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">GDPR</span>}
+                        {i.is_security_incident && <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Security</span>}
+                        {i.is_gdpr_incident && <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">GDPR</span>}
                       </div>
                     </Td>
                     <Td><Badge value={i.severity} label={sevLabels[i.severity]} /></Td>
@@ -357,8 +361,8 @@ export const Incidents: React.FC = () => {
                     <Td className="whitespace-nowrap">{i.detected_at ? format(new Date(i.detected_at), 'dd.MM.yy HH:mm') : '–'}</Td>
                     <Td>
                       <div className="flex flex-col gap-0.5">
-                        {dl && <span className={`text-[11px] font-medium flex items-center gap-1 ${dl.overdue ? 'text-red-600 dark:text-red-400' : 'text-orange-500'}`}><Clock size={11} />{dl.label}</span>}
-                        {gdprDl && <span className={`text-[11px] font-medium flex items-center gap-1 ${gdprDl.overdue ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}><ShieldAlert size={11} />{gdprDl.label}</span>}
+                        {dl && <span className={`text-xs font-medium flex items-center gap-1 ${dl.overdue ? 'text-red-600 dark:text-red-400' : 'text-orange-500'}`}><Clock size={11} />{dl.label}</span>}
+                        {gdprDl && <span className={`text-xs font-medium flex items-center gap-1 ${gdprDl.overdue ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}><ShieldAlert size={11} />{gdprDl.label}</span>}
                         {!dl && !gdprDl && <span className="text-xs text-gray-300">–</span>}
                       </div>
                     </Td>
@@ -389,7 +393,7 @@ export const Incidents: React.FC = () => {
         </CardBody>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('incidents:modal.editTitle') : t('incidents:modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('incidents:modal.editTitle') : t('incidents:modal.newTitle')} size="xl">
         <form onSubmit={save} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2 grid grid-cols-2 gap-4">
@@ -410,8 +414,8 @@ export const Incidents: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('incidents:form.descriptionPlaceholder')} />
+              <label htmlFor="incidents-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.description')}</label>
+              <textarea id="incidents-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('incidents:form.descriptionPlaceholder')} />
             </div>
 
             <Select label={t('incidents:form.category')} value={form.category} onChange={e => setForm({ ...form, category: e.target.value as any })} options={Object.entries(catLabels).map(([v, l]) => ({ value: v, label: l }))} />
@@ -436,26 +440,26 @@ export const Incidents: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.impact')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.impact} onChange={e => setForm({ ...form, impact: e.target.value })} placeholder={t('incidents:form.impactPlaceholder')} />
+              <label htmlFor="incidents-form-impact" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.impact')}</label>
+              <textarea id="incidents-form-impact" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.impact} onChange={e => setForm({ ...form, impact: e.target.value })} placeholder={t('incidents:form.impactPlaceholder')} />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.rootCause')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.root_cause} onChange={e => setForm({ ...form, root_cause: e.target.value })} />
+              <label htmlFor="incidents-form-root-cause" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.rootCause')}</label>
+              <textarea id="incidents-form-root-cause" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.root_cause} onChange={e => setForm({ ...form, root_cause: e.target.value })} />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.correctiveActions')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.corrective_actions} onChange={e => setForm({ ...form, corrective_actions: e.target.value })} />
+              <label htmlFor="incidents-form-corrective-actions" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.correctiveActions')}</label>
+              <textarea id="incidents-form-corrective-actions" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.corrective_actions} onChange={e => setForm({ ...form, corrective_actions: e.target.value })} />
             </div>
 
             {(form.category === 'data_breach' || form.is_gdpr_incident || form.nis2_reportable) && (
               <div className="md:col-span-2 flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+                <label htmlFor="incidents-form-data-breach-details" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-red-500 inline-block" />
                   {t('incidents:form.dataBreachDetails')}
                 </label>
-                <textarea className="bg-white dark:bg-slate-800 border border-red-200 dark:border-red-900/40 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} placeholder={t('incidents:form.dataBreachPlaceholder')} value={form.data_breach_details} onChange={e => setForm({ ...form, data_breach_details: e.target.value })} />
+                <textarea id="incidents-form-data-breach-details" className="bg-white dark:bg-slate-800 border border-red-200 dark:border-red-900/40 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} placeholder={t('incidents:form.dataBreachPlaceholder')} value={form.data_breach_details} onChange={e => setForm({ ...form, data_breach_details: e.target.value })} />
               </div>
             )}
 
@@ -485,8 +489,8 @@ export const Incidents: React.FC = () => {
               </div>
             )}
 
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.affectedAssets')}</label>
+            <div role="group" aria-labelledby="incidents-form-affected-assets" className="space-y-2">
+              <span id="incidents-form-affected-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.affectedAssets')}</span>
               <div className="relative flex items-center mb-1">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('incidents:form.assetFilter')} value={assetSearch} onChange={e => setAssetSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -505,8 +509,8 @@ export const Incidents: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.linkedRisks')}</label>
+            <div role="group" aria-labelledby="incidents-form-linked-risks" className="space-y-2">
+              <span id="incidents-form-linked-risks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:form.linkedRisks')}</span>
               <div className="relative flex items-center mb-1">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('incidents:form.riskFilter')} value={riskSearch} onChange={e => setRiskSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -528,7 +532,7 @@ export const Incidents: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('incidents:buttons.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('incidents:buttons.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('incidents:buttons.saving') : t('incidents:buttons.save')}</Button>
           </div>
         </form>
@@ -575,8 +579,8 @@ export const Incidents: React.FC = () => {
                 placeholder={t('incidents:docs.descriptionPlaceholder')}
               />
               <div className="md:col-span-2 flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:docs.fileLabel')}</label>
-                <input
+                <label htmlFor="incidents-docs-file" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('incidents:docs.fileLabel')}</label>
+                <input id="incidents-docs-file"
                   type="file"
                   onChange={e => setDocFile(e.target.files?.[0] || null)}
                   className="block w-full text-sm text-gray-500 dark:text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-300"
@@ -602,12 +606,12 @@ export const Incidents: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm dark:text-white truncate">{doc.original_name}</span>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                           {doc.category === 'risk_report' ? t('incidents:docs.catReport') : doc.category === 'risk_acceptance' ? t('incidents:docs.catAcceptance') : t('incidents:docs.catOther')}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{doc.description || t('incidents:docs.noDescription')}</p>
-                      <p className="text-[10px] text-gray-500 mt-0.5 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">
                         {t('incidents:docs.uploadedAt', {
                           date: format(new Date(doc.created_at || Date.now()), 'dd.MM.yyyy HH:mm'),
                           uploader: doc.uploader?.name || t('incidents:docs.unknownUploader'),

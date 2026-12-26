@@ -18,14 +18,15 @@ export const BottomNav: React.FC = () => {
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 flex">
+    <nav aria-label={t('quickAccess')} className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 flex">
       {tabs.map(({ path, icon: Icon, label }) => {
         const active = isActive(path);
         return (
           <Link
             key={path}
             to={path}
-            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-[10px] font-medium transition-colors ${
+            aria-current={active ? 'page' : undefined}
+            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-xs font-medium transition-colors ${
               active
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-gray-500 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-300'

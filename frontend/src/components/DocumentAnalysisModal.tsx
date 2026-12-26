@@ -12,6 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { IconButton } from './ui/IconButton';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 interface DocumentAnalysisModalProps {
   open: boolean;
@@ -77,6 +78,7 @@ function findQuoteRange(text: string, quote: string): { start: number; end: numb
 
 export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ open, onClose, subjectType, subjectId, subjectTitle }) => {
   const { t, i18n } = useTranslation(['documentanalysis']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -159,7 +161,7 @@ export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ op
   };
 
   const deleteRun = async (runId: number) => {
-    if (!confirm(t('documentanalysis:delete_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('documentanalysis:delete_confirm'), effects: ['findingsRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`${basePath}/${runId}`);
       setRuns(rs => rs.filter(r => r.id !== runId));
@@ -258,17 +260,17 @@ export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ op
                             {...(c.quote ? { onClick: () => setSelectedEvidence(isActive ? null : { id: evidenceId, quote: c.quote }) } : {})}
                             className={`w-full flex items-start gap-3 p-2.5 text-left transition-colors ${c.quote ? 'cursor-pointer' : ''} ${isActive ? 'bg-blue-50 dark:bg-blue-900/20' : c.quote ? 'hover:bg-gray-50 dark:hover:bg-slate-800/50' : ''}`}
                           >
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${coverageColors[c.status] || ''}`}>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${coverageColors[c.status] || ''}`}>
                               {t(`documentanalysis:coverage_status.${c.status}`)}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-xs font-semibold dark:text-slate-200">{c.ref}</span>
-                                {c.mandatory && <span className="text-[9px] uppercase text-gray-500 dark:text-gray-400">{t('documentanalysis:mandatory')}</span>}
+                                {c.mandatory && <span className="text-xs uppercase text-gray-500 dark:text-gray-400">{t('documentanalysis:mandatory')}</span>}
                                 {c.quote && <Quote size={10} className={isActive ? 'text-blue-500' : 'text-gray-500 dark:text-slate-400'} />}
                               </div>
-                              <p className="text-[11px] text-gray-500 dark:text-slate-400">{c.requirement}</p>
-                              {c.note && <p className="text-[11px] text-gray-500 dark:text-slate-400 italic mt-0.5">{c.note}</p>}
+                              <p className="text-xs text-gray-500 dark:text-slate-400">{c.requirement}</p>
+                              {c.note && <p className="text-xs text-gray-500 dark:text-slate-400 italic mt-0.5">{c.note}</p>}
                             </div>
                           </Wrapper>
                         );
@@ -293,13 +295,13 @@ export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ op
                             className={`w-full text-left rounded-lg border overflow-hidden transition-colors ${!f.quote ? 'cursor-default dark:border-slate-700' : isActive ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-400' : 'dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}
                           >
                             <div className="p-3 flex items-start gap-3">
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${severityColors[f.severity] || ''}`}>
+                              <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${severityColors[f.severity] || ''}`}>
                                 {t(`documentanalysis:finding_${f.severity}`)}
                               </span>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-sm font-semibold dark:text-white">{f.finding_ref} — {f.title}</span>
-                                  {f.control_ref && <span className="text-[10px] text-gray-500 dark:text-slate-400">{f.control_ref}</span>}
+                                  {f.control_ref && <span className="text-xs text-gray-500 dark:text-slate-400">{f.control_ref}</span>}
                                   {f.quote && <Quote size={10} className={isActive ? 'text-blue-500' : 'text-gray-500 dark:text-slate-400'} />}
                                 </div>
                                 {f.description && <p className="text-xs text-gray-600 dark:text-slate-400 mt-1">{f.description}</p>}
@@ -341,7 +343,7 @@ export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ op
                         </span>
                         {run.risk_level && <span className={`text-xs font-semibold ${riskColors[run.risk_level] || ''}`}>{t(`documentanalysis:riskLevels.${run.risk_level}`)}</span>}
                       </div>
-                      <p className="text-[10px] text-gray-500 mt-0.5 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">
                         {format(new Date(run.created_at), 'Pp', { locale: dateFnsLocale })}
                         {run.llm_provider && ` · ${run.llm_provider} / ${run.llm_model}`}
                         {run.triggeredBy && ` · ${t('documentanalysis:triggered_by', { name: run.triggeredBy.name })}`}

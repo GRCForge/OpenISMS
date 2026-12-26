@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { IconButton } from '../ui/IconButton';
 import type { RiskCategory } from '../../types';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 interface Props {
   categories: RiskCategory[];
@@ -22,6 +23,7 @@ const emptyNew = { key: '', label_de: '', label_en: '', label_es: '', descriptio
 // the active flag can change. Removing is only possible while nothing uses it.
 export const RiskCategorySettings: React.FC<Props> = ({ categories, canManage, onChanged }) => {
   const { t } = useTranslation(['risks', 'common']);
+  const confirm = useConfirm();
   const [edits, setEdits] = useState<Record<number, Edit>>({});
   const [newCat, setNewCat] = useState({ ...emptyNew });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -40,7 +42,7 @@ export const RiskCategorySettings: React.FC<Props> = ({ categories, canManage, o
     } catch (err) { fail(err); }
   };
   const removeRow = async (c: RiskCategory) => {
-    if (!confirm(t('risks:categoriesAdmin.confirmDelete', { label: c.label_de }))) return;
+    if (!(await confirm({ action: 'delete', message: t('risks:categoriesAdmin.confirmDelete', { label: c.label_de }), effects: ['refusedIfUsed', 'permanent'] }))) return;
     try { await api.delete(`/risks/categories/${c.id}`); onChanged(); } catch (err) { fail(err); }
   };
   const create = async () => {
@@ -70,7 +72,7 @@ export const RiskCategorySettings: React.FC<Props> = ({ categories, canManage, o
                 const e = editOf(c);
                 return (
                   <tr key={c.id} className="align-top">
-                    <td className="py-1 pr-2 font-mono dark:text-slate-300">{c.key}{c.origin === 'migration' && <span className="ml-1 text-[10px] text-amber-700 dark:text-amber-400" title={t('risks:categoriesAdmin.migratedHint')}>({t('risks:categoriesAdmin.migrated')})</span>}</td>
+                    <td className="py-1 pr-2 font-mono dark:text-slate-300">{c.key}{c.origin === 'migration' && <span className="ml-1 text-xs text-amber-700 dark:text-amber-400" title={t('risks:categoriesAdmin.migratedHint')}>({t('risks:categoriesAdmin.migrated')})</span>}</td>
                     <td className="py-1 pr-2"><Input aria-label={`${c.key} DE`} value={e.label_de} disabled={!canManage} onChange={ev => patch(c, { label_de: ev.target.value })} /></td>
                     <td className="py-1 pr-2"><Input aria-label={`${c.key} EN`} value={e.label_en} disabled={!canManage} onChange={ev => patch(c, { label_en: ev.target.value })} /></td>
                     <td className="py-1 pr-2"><Input aria-label={`${c.key} ES`} value={e.label_es} disabled={!canManage} onChange={ev => patch(c, { label_es: ev.target.value })} /></td>

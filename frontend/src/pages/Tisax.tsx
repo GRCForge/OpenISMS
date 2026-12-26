@@ -17,6 +17,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 type TisaxStatus = 'preparation' | 'requested' | 'scheduled' | 'audit_done' | 'label_received';
 type AssessmentLevel = 'AL2' | 'AL3';
@@ -66,6 +67,7 @@ const reqStatusColors: Record<ReqStatus, string> = {
 
 const RequirementsTab: React.FC = () => {
   const { t } = useTranslation('tisax');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -139,7 +141,7 @@ const RequirementsTab: React.FC = () => {
   };
 
   const removeReq = async (r: TisaxRequirement) => {
-    if (!confirm(t('confirm.deleteRequirement', { ref: r.ref, title: r.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteRequirement', { ref: r.ref, title: r.title }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tisax/requirements/${r.id}`);
       setReqs(rs => rs.filter(x => x.id !== r.id));
@@ -239,7 +241,7 @@ const RequirementsTab: React.FC = () => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs text-gray-500 dark:text-slate-400">{r.ref}</span>
                           <span className="font-medium text-sm dark:text-slate-200">{r.title}</span>
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${reqStatusColors[r.status]}`}>
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${reqStatusColors[r.status]}`}>
                             {reqStatusLabels[r.status]}
                           </span>
                         </div>
@@ -271,7 +273,7 @@ const RequirementsTab: React.FC = () => {
                             );
                           })}
                         </div>
-                        <span className="text-[11px] text-gray-500 dark:text-slate-400 w-11">{t('requirementsTab.maturity.target', { target: r.target_level })}</span>
+                        <span className="text-xs text-gray-500 dark:text-slate-400 w-11">{t('requirementsTab.maturity.target', { target: r.target_level })}</span>
                         {canWrite && (
                           <div className="flex gap-1">
                             <IconButton label={t('common:actions.edit')} onClick={() => openEdit(r)}><Pencil size={14} /></IconButton>
@@ -313,8 +315,8 @@ const RequirementsTab: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('requirementsTab.editModal.notes')}</label>
-            <textarea
+            <label htmlFor="tisax-edit-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('requirementsTab.editModal.notes')}</label>
+            <textarea id="tisax-edit-modal-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={3}
               value={editForm.notes}
@@ -352,6 +354,7 @@ const emptyForm = {
 
 export const Tisax: React.FC = () => {
   const { t } = useTranslation('tisax');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -441,7 +444,7 @@ export const Tisax: React.FC = () => {
   };
 
   const remove = async (i: TisaxItem) => {
-    if (!confirm(t('confirm.delete', { name: i.scope_description }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: i.scope_description }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tisax/${i.id}`);
       load();
@@ -552,7 +555,7 @@ export const Tisax: React.FC = () => {
                   <Td>
                     <p className="font-medium dark:text-slate-200 line-clamp-2">{i.scope_description}</p>
                     {i.auditor_company && (
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">{i.auditor_company}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{i.auditor_company}</p>
                     )}
                   </Td>
                   <Td>
@@ -623,8 +626,8 @@ export const Tisax: React.FC = () => {
       >
         <form onSubmit={save} className="space-y-4">
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.scopeDescriptionLabel')}</label>
-            <textarea
+            <label htmlFor="tisax-modal-scope-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.scopeDescriptionLabel')}</label>
+            <textarea id="tisax-modal-scope-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={3}
               value={form.scope_description}
@@ -693,8 +696,8 @@ export const Tisax: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notesLabel')}</label>
-            <textarea
+            <label htmlFor="tisax-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notesLabel')}</label>
+            <textarea id="tisax-modal-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.notes}

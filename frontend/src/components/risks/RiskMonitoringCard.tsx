@@ -18,7 +18,7 @@ export const RiskMonitoringCard: React.FC<{ summary: RiskMonitoringSummary | nul
   const item = (label: string, value: React.ReactNode, warn: boolean) => (
     <div className={`p-3 rounded-lg border ${warn ? 'border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/20' : 'border-gray-200 dark:border-slate-700'}`}>
       <p className={`text-xl font-bold ${warn ? 'text-red-700 dark:text-red-400' : 'dark:text-white'}`}>{value}</p>
-      <p className="text-[11px] text-gray-500 dark:text-slate-400">{label}</p>
+      <p className="text-xs text-gray-500 dark:text-slate-400">{label}</p>
     </div>
   );
   return (
@@ -39,11 +39,11 @@ export const RiskMonitoringCard: React.FC<{ summary: RiskMonitoringSummary | nul
           {item(t('monitoring.kpiAcceptances'), `${s.acceptances_expiring} / ${s.acceptances_expired}`, s.acceptances_expired > 0)}
         </div>
         {s.open_reassessment_flags > 0 && (
-          <p className="text-[11px] text-gray-500 dark:text-slate-400">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             {TRIGGERS.filter(x => s.open_reassessments_by_trigger[x] > 0).map(x => `${t(`monitoring.trigger.${x}`)}: ${s.open_reassessments_by_trigger[x]}`).join(' · ')}
           </p>
         )}
-        <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('monitoring.cardHint', { due: s.reviews_due_30_days, methodology: s.methodology_reassessment })}</p>
+        <p className="text-xs text-gray-500 dark:text-slate-400">{t('monitoring.cardHint', { due: s.reviews_due_30_days, methodology: s.methodology_reassessment })}</p>
       </CardBody>
     </Card>
   );

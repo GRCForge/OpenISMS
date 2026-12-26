@@ -16,6 +16,9 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { useModules } from '../contexts/ModulesContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
+import { nameList } from '../lib/confirmText';
 
 // Maps controls.framework value → module key in ModulesContext
 const FW_TO_MODULE: Record<string, string> = { iso27001: 'iso27001', nis2: 'nis2', bsi: 'bsi_grundschutz' };
@@ -26,12 +29,15 @@ const statusColor: Record<string, string> = {
   not_applicable: 'bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400',
 };
 
+const emptyControl = { code: '', title: '', description: '', type: 'organizational', policy_ids: [] as number[] };
+
 export const Controls: React.FC = () => {
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
   const { isEnabled } = useModules();
   const { t } = useTranslation(['controls', 'common']);
+  const confirm = useConfirm();
   const canWrite = can('controls', 'create', hasWriteAccess(user));
   const canDelete = can('controls', 'delete', hasRole(user, 'admin'));
 
@@ -63,7 +69,9 @@ export const Controls: React.FC = () => {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<any | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [newCtrl, setNewCtrl] = useState({ code: '', title: '', description: '', type: 'organizational', policy_ids: [] as number[] });
+  const [newCtrl, setNewCtrl] = useState(emptyControl);
+  const unsavedEdit = useUnsavedChanges(!!editing, editing);
+  const unsavedNew = useUnsavedChanges(createOpen, newCtrl);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const load = () => {
@@ -80,7 +88,7 @@ export const Controls: React.FC = () => {
 
   const handleBulkDelete = async () => {
     if (!selectedIds.length) return;
-    if (!confirm(t('confirm.bulkDelete', { count: selectedIds.length }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.bulkDelete', { count: selectedIds.length }), subject: nameList(controls.filter(c => selectedIds.includes(c.id)).map(c => c.code || c.title)), effects: ['permanent'] }))) return;
     try {
       await api.post('/controls/bulk-delete', { ids: selectedIds });
       toast.success(t('toast.bulkDeleted', { count: selectedIds.length }));
@@ -129,14 +137,14 @@ export const Controls: React.FC = () => {
     try {
       await api.post('/controls', newCtrl);
       setCreateOpen(false);
-      setNewCtrl({ code: '', title: '', description: '', type: 'organizational', policy_ids: [] });
+      setNewCtrl(emptyControl);
       load();
     }
     catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
   };
 
   const removeCustom = async (c: Control) => {
-    if (!confirm(t('confirm.delete', { title: c.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { title: c.title }), effects: ['permanent'] }))) return;
     try { await api.delete(`/controls/${c.id}`); load(); } catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
   };
 
@@ -266,17 +274,17 @@ export const Controls: React.FC = () => {
                   <Td className="font-mono text-xs text-gray-500 whitespace-nowrap">{c.code || '–'}</Td>
                   <Td className="cursor-pointer" onClick={() => setEditing({ ...c, policy_ids: (c as any).policies?.map((p: any) => p.id) || [] })}>
                     <p className="text-sm dark:text-slate-200">{c.title}</p>
-                    {c.applicability_justification && <p className="text-[11px] text-gray-500 truncate max-w-md dark:text-gray-400">{c.applicability_justification}</p>}
+                    {c.applicability_justification && <p className="text-xs text-gray-500 truncate max-w-md dark:text-gray-400">{c.applicability_justification}</p>}
                   </Td>
-                  <Td><span className="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">{fwLabels[c.framework]}</span></Td>
+                  <Td><span className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">{fwLabels[c.framework]}</span></Td>
                   <Td>
                     <div className="flex flex-wrap gap-1">
                       {(c as any).policies?.map((p: any) => (
-                        <div key={p.id} className="flex items-center gap-1 text-[10px] bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded" title={p.title}>
+                        <div key={p.id} className="flex items-center gap-1 text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded" title={p.title}>
                           <FileText size={10} /> {p.code || 'Doc'}
                         </div>
                       ))}
-                      {(!(c as any).policies || (c as any).policies.length === 0) && <span className="text-[10px] text-gray-300">–</span>}
+                      {(!(c as any).policies || (c as any).policies.length === 0) && <span className="text-xs text-gray-300">–</span>}
                     </div>
                   </Td>
                   <Td>
@@ -296,7 +304,7 @@ export const Controls: React.FC = () => {
       </Card>
 
       {/* Edit / Justification Modal */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `${editing.code || ''} ${editing.title}`.trim() : ''} size="xl">
+      <Modal open={!!editing} onClose={() => unsavedEdit.guardClose(() => setEditing(null))} title={editing ? `${editing.code || ''} ${editing.title}`.trim() : ''} size="xl">
         {editing && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
             <div className="space-y-4">
@@ -305,18 +313,18 @@ export const Controls: React.FC = () => {
                 <>
                   <Input label={t('form.title')} value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} />
                   <Select label={t('form.type')} value={editing.type} onChange={e => setEditing({ ...editing, type: e.target.value as any })} options={Object.entries(typeLabels).map(([v, l]) => ({ value: v, label: l }))} />
-                  <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-                    <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.description || ''} onChange={e => setEditing({ ...editing, description: e.target.value })} /></div>
+                  <div className="flex flex-col gap-1"><label htmlFor="controls-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+                    <textarea id="controls-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.description || ''} onChange={e => setEditing({ ...editing, description: e.target.value })} /></div>
                 </>
               ) : (
                 <div className="p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800 text-sm text-gray-600 dark:text-slate-300 leading-relaxed">
-                  <div className="flex items-center gap-2 mb-2"><span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{fwLabels[editing.framework]}</span><span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-400">{typeLabels[editing.type]}</span></div>
+                  <div className="flex items-center gap-2 mb-2"><span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{fwLabels[editing.framework]}</span><span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-400">{typeLabels[editing.type]}</span></div>
                   {editing.description}
                 </div>
               )}
               <Select label={t('form.soaStatus')} value={editing.status} onChange={e => setEditing({ ...editing, status: e.target.value as ControlStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} />
-              <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.justification')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.applicability_justification || ''} onChange={e => setEditing({ ...editing, applicability_justification: e.target.value })} placeholder={t('form.justificationPlaceholder')} /></div>
+              <div className="flex flex-col gap-1"><label htmlFor="controls-form-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.justification')}</label>
+                <textarea id="controls-form-justification" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.applicability_justification || ''} onChange={e => setEditing({ ...editing, applicability_justification: e.target.value })} placeholder={t('form.justificationPlaceholder')} /></div>
             </div>
 
             <div className="space-y-4">
@@ -334,7 +342,7 @@ export const Controls: React.FC = () => {
                       className="w-4 h-4 rounded text-blue-600" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium dark:text-slate-200 truncate">{p.title}</p>
-                      <p className="text-[10px] text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
+                      <p className="text-xs text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
                     </div>
                   </label>
                 ))}
@@ -349,7 +357,7 @@ export const Controls: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex gap-3 pt-4 border-t dark:border-slate-800">
-              <Button variant="secondary" onClick={() => setEditing(null)} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
+              <Button variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditing(null))} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
               <Button onClick={saveEdit} disabled={!canWrite} className="flex-1 justify-center">{t('buttons.save')}</Button>
             </div>
           </div>
@@ -357,15 +365,15 @@ export const Controls: React.FC = () => {
       </Modal>
 
       {/* Create custom control */}
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('createModal.title')} size="xl">
+      <Modal open={createOpen} onClose={() => unsavedNew.guardClose(() => { setCreateOpen(false); setNewCtrl(emptyControl); })} title={t('createModal.title')} size="xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase text-gray-500 tracking-wider dark:text-gray-400">{t('form.basicInfo')}</h3>
             <Input label={t('createModal.code')} value={newCtrl.code} onChange={e => setNewCtrl({ ...newCtrl, code: e.target.value })} placeholder={t('createModal.codePlaceholder')} />
             <Input label={`${t('form.title')} *`} value={newCtrl.title} onChange={e => setNewCtrl({ ...newCtrl, title: e.target.value })} />
             <Select label={t('form.type')} value={newCtrl.type} onChange={e => setNewCtrl({ ...newCtrl, type: e.target.value })} options={Object.entries(typeLabels).map(([v, l]) => ({ value: v, label: l }))} />
-            <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={newCtrl.description} onChange={e => setNewCtrl({ ...newCtrl, description: e.target.value })} /></div>
+            <div className="flex flex-col gap-1"><label htmlFor="controls-form-description-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+              <textarea id="controls-form-description-2" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={newCtrl.description} onChange={e => setNewCtrl({ ...newCtrl, description: e.target.value })} /></div>
           </div>
 
           <div className="space-y-4">
@@ -382,7 +390,7 @@ export const Controls: React.FC = () => {
                     className="w-4 h-4 rounded text-blue-600" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium dark:text-slate-200 truncate">{p.title}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
+                    <p className="text-xs text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
                   </div>
                 </label>
               ))}
@@ -390,7 +398,7 @@ export const Controls: React.FC = () => {
           </div>
 
           <div className="md:col-span-2 flex gap-3 pt-4 border-t dark:border-slate-800">
-            <Button variant="secondary" onClick={() => setCreateOpen(false)} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
+            <Button variant="secondary" onClick={() => unsavedNew.guardClose(() => { setCreateOpen(false); setNewCtrl(emptyControl); })} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
             <Button onClick={createCustom} disabled={!newCtrl.title || !canWrite} className="flex-1 justify-center">{t('buttons.create')}</Button>
           </div>
         </div>

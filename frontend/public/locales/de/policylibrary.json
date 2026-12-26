@@ -44,7 +44,7 @@
     "deletePolicyFailed": "Löschen fehlgeschlagen"
   },
   "confirm": {
-    "deleteTemplate": "Möchten Sie die Vorlage \"{{title}} \" wirklich löschen?",
+    "deleteTemplate": "Vorlage „{{title}}“ wirklich löschen?",
     "deletePolicy": "Dokument wirklich löschen? Alle alten Versionen werden ebenfalls gelöscht."
   },
   "documents": "Richtlinien & Dokumente",

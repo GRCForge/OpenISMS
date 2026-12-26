@@ -70,7 +70,7 @@ export const AcceptanceWorkflow: React.FC<Props> = ({ risk, user, canRequest, ca
     <div className="md:col-span-2 p-4 rounded-xl border border-green-200 dark:border-green-900/40 bg-green-50/50 dark:bg-green-900/10 space-y-3">
       <h3 className="text-xs font-bold uppercase text-green-700 dark:text-green-400 flex items-center gap-1.5"><ShieldCheck size={13} /> {t('acceptanceFlow.title')}</h3>
       {rule && (
-        <p className="text-[11px] text-gray-600 dark:text-slate-400">
+        <p className="text-xs text-gray-600 dark:text-slate-400">
           {t('acceptance.rule', { level: levelLabel(rule.level), roles: rule.roles.join(', ') })}
           {rule.max_months ? ` ${t('acceptance.maxMonths', { count: rule.max_months })}` : ''}
         </p>
@@ -81,10 +81,10 @@ export const AcceptanceWorkflow: React.FC<Props> = ({ risk, user, canRequest, ca
           <div>
             <p className="dark:text-slate-300 font-medium">{t('form.acceptedBy', { name: risk.acceptedBy.name })}</p>
             <p className="text-xs text-gray-500">{t('form.acceptedAt', { date: fmt(risk.accepted_at, lang) })}{risk.accepted_until ? ` ${t('form.acceptedUntil', { date: fmt(risk.accepted_until, lang) })}` : ''}</p>
-            {!risk.acceptance_request_id && <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('acceptanceFlow.legacy')}</p>}
+            {!risk.acceptance_request_id && <p className="text-xs text-gray-500 dark:text-slate-400">{t('acceptanceFlow.legacy')}</p>}
             {current && (current.owner_confirmed
-              ? <p className="text-[11px] text-green-700 dark:text-green-400">{t('acceptanceFlow.ownerConfirmed', { name: current.ownerConfirmedBy?.name || '–' })}</p>
-              : <p className="text-[11px] text-amber-700 dark:text-amber-400">{t('acceptanceFlow.ownerPending')}</p>)}
+              ? <p className="text-xs text-green-700 dark:text-green-400">{t('acceptanceFlow.ownerConfirmed', { name: current.ownerConfirmedBy?.name || '–' })}</p>
+              : <p className="text-xs text-amber-700 dark:text-amber-400">{t('acceptanceFlow.ownerPending')}</p>)}
           </div>
           <div className="flex flex-col items-end gap-1">
             {canSignOff && <button type="button" onClick={onRevoke} className="text-xs text-red-600 dark:text-red-400 hover:underline font-bold uppercase">{t('form.revokeSignoff')}</button>}
@@ -93,7 +93,7 @@ export const AcceptanceWorkflow: React.FC<Props> = ({ risk, user, canRequest, ca
         </div>
       )}
 
-      {risk.needs_reassessment && <p className="text-[11px] text-amber-700 dark:text-amber-400">{t('acceptance.reassessFirst')}</p>}
+      {risk.needs_reassessment && <p className="text-xs text-amber-700 dark:text-amber-400">{t('acceptance.reassessFirst')}</p>}
 
       {pending && (
         <div className="p-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-900/50 space-y-2 text-xs">
@@ -108,7 +108,7 @@ export const AcceptanceWorkflow: React.FC<Props> = ({ risk, user, canRequest, ca
             {!pending.owner_confirmed && isOwner && <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => confirmOwner(pending.id)}><UserCheck size={12} />{t('acceptanceFlow.confirmOwner')}</Button>}
             {(ownRequest || hasRole(user, 'admin')) && <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={withdraw}><Undo2 size={12} />{t('acceptanceFlow.withdraw')}</Button>}
           </div>
-          {ownRequest && <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('acceptanceFlow.ownSelf')}</p>}
+          {ownRequest && <p className="text-xs text-gray-500 dark:text-slate-400">{t('acceptanceFlow.ownSelf')}</p>}
           {canSignOff && !ownRequest && (
             decision.rejecting ? (
               <div className="space-y-2">
@@ -155,7 +155,7 @@ export const AcceptanceWorkflow: React.FC<Props> = ({ risk, user, canRequest, ca
       )}
 
       {requests.filter(r => r.status !== 'pending').length > 0 && (
-        <details className="text-[11px] text-gray-600 dark:text-slate-400">
+        <details className="text-xs text-gray-600 dark:text-slate-400">
           <summary className="cursor-pointer">{t('acceptanceFlow.history')}</summary>
           <ul className="mt-1 space-y-1">
             {requests.filter(r => r.status !== 'pending').map(r => (

@@ -143,6 +143,7 @@
     "open": "öffnen",
     "close": "schließen",
     "types": {
+      "page": "Seite",
       "asset": "Asset",
       "risk": "Risiko",
       "task": "Aufgabe",
@@ -158,5 +159,73 @@
     "pleaseSelect": "– bitte wählen –",
     "search": "Suchen...",
     "toggleOptions": "Optionen ein-/ausblenden"
+  },
+  "confirmDialog": {
+    "actions": {
+      "delete": {
+        "title": "Löschen bestätigen",
+        "button": "Löschen"
+      },
+      "remove": {
+        "title": "Entfernen bestätigen",
+        "button": "Entfernen"
+      },
+      "deactivateUser": {
+        "title": "Benutzer deaktivieren",
+        "button": "Deaktivieren"
+      },
+      "decommission": {
+        "title": "Assets außer Betrieb nehmen",
+        "button": "Außer Betrieb nehmen"
+      },
+      "revokeApproval": {
+        "title": "Genehmigung widerrufen",
+        "button": "Widerrufen"
+      },
+      "resetPermissions": {
+        "title": "Berechtigungen zurücksetzen",
+        "button": "Zurücksetzen"
+      },
+      "discardPreview": {
+        "title": "Vorschau verwerfen",
+        "button": "Verwerfen"
+      },
+      "discardChanges": {
+        "title": "Ungespeicherte Änderungen",
+        "button": "Änderungen verwerfen"
+      },
+      "activate": {
+        "title": "Katalog aktivieren",
+        "button": "Aktivieren"
+      },
+      "saveMethodology": {
+        "title": "Methodik speichern",
+        "button": "Speichern"
+      },
+      "carryOver": {
+        "title": "Risiken übernehmen",
+        "button": "Übernehmen"
+      }
+    },
+    "effects": {
+      "permanent": "Das lässt sich nicht rückgängig machen.",
+      "fileRemoved": "Die gespeicherte Datei wird ebenfalls vom Server gelöscht.",
+      "filesRemoved": "Alle gespeicherten Dateien, auch die früherer Versionen, werden vom Server gelöscht.",
+      "tasksCancelled": "Offene Aufgaben zu diesem Eintrag werden auf „Abgebrochen“ gesetzt.",
+      "riskChildren": "Szenarien, Behandlungsmaßnahmen, Akzeptanzanträge und der Bewertungsverlauf des Risikos werden mitgelöscht.",
+      "userDeactivated": "Das Konto wird deaktiviert, nicht gelöscht. Die Person kann sich nicht mehr anmelden.",
+      "assetsDecommissioned": "Die Assets bleiben mit dem Status „Außer Betrieb“ im Register.",
+      "groupRoles": "Mitglieder verlieren die Rollen, die sie nur über diese Gruppe haben. Die Benutzerkonten bleiben bestehen.",
+      "roleRevoked": "Gruppen verlieren diese Rolle und ihre Mitglieder die damit verbundenen Berechtigungen.",
+      "tokenInvalid": "Anwendungen, die diesen Token verwenden, verlieren den Zugriff.",
+      "passkeyInvalid": "Die Anmeldung mit diesem Passkey ist danach nicht mehr möglich.",
+      "findingsRemoved": "Alle Feststellungen dieser Analyse werden mitgelöscht.",
+      "refusedIfUsed": "Wird der Eintrag noch an anderer Stelle verwendet, lehnt der Server das Löschen ab.",
+      "approvalCleared": "Das Risiko erhält wieder den Status „In der Behandlung“, die erfasste Genehmigung wird entfernt.",
+      "permissionsDefault": "Eigene Anpassungen an der Berechtigungsmatrix gehen verloren."
+    },
+    "deleteDocument": "Dieses Dokument wirklich löschen?",
+    "unsavedMessage": "Ihre Änderungen sind noch nicht gespeichert. Möchten Sie sie verwerfen?",
+    "keepEditing": "Weiter bearbeiten"
   }
 }

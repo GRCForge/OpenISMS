@@ -2,6 +2,7 @@
   "groups": {
     "cockpit": "Cockpit",
     "governance": "Governance",
+    "frameworks": "Frameworks",
     "operations": "Operations",
     "resources": "Resources",
     "system": "System"
@@ -160,5 +161,13 @@
     "expand": "Expand sidebar"
   },
   "version": "OpenISMS v{{version}} · © 2026 Maximilian Herz",
-  "cves": "CVE Overview"
+  "cves": "CVE Overview",
+  "favorites": {
+    "title": "Favourites",
+    "add": "Add {{name}} to favourites",
+    "remove": "Remove {{name}} from favourites"
+  },
+  "groupStaysOpen": "This group contains the current page and stays open",
+  "mainNavigation": "Main navigation",
+  "quickAccess": "Quick access"
 }

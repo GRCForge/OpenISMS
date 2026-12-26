@@ -19,11 +19,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const emptyVendor = { name: '', type: 'software', website: '', phone: '', address: '', notes: '' };
 
 export const Vendors: React.FC = () => {
   const { t, i18n } = useTranslation(['vendors', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const typeLabels: Record<string, string> = {
@@ -82,6 +85,8 @@ export const Vendors: React.FC = () => {
     assessment_notes: ''
   });
   const [assessing, setAssessing] = useState(false);
+  const unsaved = useUnsavedChanges(modalOpen, form);
+  const unsavedAssessment = useUnsavedChanges(assessModalOpen, assessForm);
 
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [selectedVendorForDocs, setSelectedVendorForDocs] = useState<Vendor | null>(null);
@@ -142,7 +147,7 @@ export const Vendors: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedVendorForDocs || !confirm(t('vendors:confirm.deleteDoc'))) return;
+    if (!selectedVendorForDocs || !(await confirm({ action: 'delete', message: t('vendors:confirm.deleteDoc'), subject: vendorDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/vendors/${selectedVendorForDocs.id}/documents/${docId}`);
       toast.success(t('vendors:toast.docDeleted'));
@@ -205,7 +210,7 @@ export const Vendors: React.FC = () => {
   };
 
   const deleteTriage = async (runId: number) => {
-    if (!triageVendor || !confirm(t('vendors:triage.delete_confirm'))) return;
+    if (!triageVendor || !(await confirm({ action: 'delete', message: t('vendors:triage.delete_confirm'), subject: triageVendor.name, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/vendors/${triageVendor.id}/triage/${runId}`);
       setTriageRuns(rs => rs.filter(r => r.id !== runId));
@@ -299,7 +304,7 @@ export const Vendors: React.FC = () => {
   };
 
   const remove = async (v: Vendor) => {
-    if (!confirm(t('vendors:confirm.delete', { name: v.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('vendors:confirm.delete', { name: v.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/vendors/${v.id}`);
       load();
@@ -399,7 +404,7 @@ export const Vendors: React.FC = () => {
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Badge value={v.risk_level || 'medium'} label={v.risk_level?.toUpperCase() || t('common:severity.medium').toUpperCase()} />
-                    {v.data_processor && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">{t('vendors:card.dataProcessor')}</span>}
+                    {v.data_processor && <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">{t('vendors:card.dataProcessor')}</span>}
                   </div>
                 </div>
 
@@ -421,7 +426,7 @@ export const Vendors: React.FC = () => {
 
                 <div className="flex items-center gap-3 pt-4 border-t dark:border-slate-800 mt-auto">
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1 dark:text-gray-400">{t('vendors:card.audit')}</p>
+                    <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1 dark:text-gray-400">{t('vendors:card.audit')}</p>
                     <div className="flex items-center gap-1.5">
                       <Clock size={14} className={v.next_review_date && new Date(v.next_review_date) < new Date() ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'} />
                       <span className={`text-sm truncate ${v.next_review_date && new Date(v.next_review_date) < new Date() ? 'text-red-600 font-bold' : 'dark:text-slate-300'}`}>
@@ -457,15 +462,15 @@ export const Vendors: React.FC = () => {
               <div className="flex divide-x divide-gray-100 dark:divide-slate-800 border-t dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/50 mt-auto">
                 <div className="flex-1 py-3 px-2 flex flex-col items-center gap-1" title={t('vendors:filters.dpaSigned')}>
                   <ShieldCheck size={16} className={v.dpa_signed ? 'text-green-500' : 'text-gray-300'} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.dpaLabel')}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.dpaLabel')}</span>
                 </div>
                 <div className="flex-1 py-3 px-2 flex flex-col items-center gap-1" title="ISO 27001">
                   <ShieldAlert size={16} className={v.iso27001_certified ? 'text-blue-500' : 'text-gray-300'} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.isoLabel')}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.isoLabel')}</span>
                 </div>
                 <div className="flex-1 py-3 px-2 flex flex-col items-center gap-1" title={t('vendors:assess.gdprCompliantCheck')}>
                   <CheckCircle size={16} className={v.gdpr_compliant ? 'text-green-500' : 'text-gray-300'} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.gdprLabel')}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('vendors:card.gdprLabel')}</span>
                 </div>
               </div>
             </CardBody>
@@ -474,7 +479,7 @@ export const Vendors: React.FC = () => {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editVendor ? t('vendors:modal.editTitle') : t('vendors:modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editVendor ? t('vendors:modal.editTitle') : t('vendors:modal.newTitle')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
@@ -487,20 +492,20 @@ export const Vendors: React.FC = () => {
             <Input label={t('vendors:modal.address')} value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder={t('vendors:modal.addressPlaceholder')} />
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:modal.notes')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('vendors:modal.notesPlaceholder')} />
+              <label htmlFor="vendors-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:modal.notes')}</label>
+              <textarea id="vendors-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('vendors:modal.notesPlaceholder')} />
             </div>
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('vendors:modal.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('vendors:modal.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('vendors:modal.saving') : t('vendors:modal.save')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Risk Assessment Modal */}
-      <Modal open={assessModalOpen} onClose={() => setAssessModalOpen(false)} title={t('vendors:assess.title', { name: assessVendor?.name || '' })} size="xl">
+      <Modal open={assessModalOpen} onClose={() => unsavedAssessment.guardClose(() => setAssessModalOpen(false))} title={t('vendors:assess.title', { name: assessVendor?.name || '' })} size="xl">
         <form onSubmit={handleAssess} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
 
@@ -561,18 +566,18 @@ export const Vendors: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.fourthPartyRisks')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={assessForm.fourth_party_risks} onChange={e => setAssessForm(f => ({ ...f, fourth_party_risks: e.target.value }))} placeholder={t('vendors:assess.fourthPartyPlaceholder')} />
+              <label htmlFor="vendors-assess-fourth-party-risks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.fourthPartyRisks')}</label>
+              <textarea id="vendors-assess-fourth-party-risks" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={assessForm.fourth_party_risks} onChange={e => setAssessForm(f => ({ ...f, fourth_party_risks: e.target.value }))} placeholder={t('vendors:assess.fourthPartyPlaceholder')} />
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.assessmentNotes')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={assessForm.assessment_notes} onChange={e => setAssessForm(f => ({ ...f, assessment_notes: e.target.value }))} placeholder={t('vendors:assess.assessmentNotesPlaceholder')} />
+              <label htmlFor="vendors-assess-assessment-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.assessmentNotes')}</label>
+              <textarea id="vendors-assess-assessment-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={assessForm.assessment_notes} onChange={e => setAssessForm(f => ({ ...f, assessment_notes: e.target.value }))} placeholder={t('vendors:assess.assessmentNotesPlaceholder')} />
             </div>
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setAssessModalOpen(false)} className="flex-1 justify-center">{t('vendors:assess.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedAssessment.guardClose(() => setAssessModalOpen(false))} className="flex-1 justify-center">{t('vendors:assess.cancel')}</Button>
             <Button type="submit" disabled={assessing || !canWrite} className="flex-1 justify-center">{assessing ? t('vendors:assess.saving') : t('vendors:assess.save')}</Button>
           </div>
         </form>
@@ -663,7 +668,7 @@ export const Vendors: React.FC = () => {
                             {run.risk_level && <span className={`text-xs font-semibold ${riskColors[run.risk_level] || ''}`}>{t(`vendors:riskLevels.${run.risk_level}`)}</span>}
                             <span className="text-xs text-gray-500 dark:text-slate-400">{run.document?.original_name}</span>
                           </div>
-                          <p className="text-[10px] text-gray-500 mt-0.5 dark:text-gray-400">
+                          <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">
                             {format(new Date(run.created_at), 'Pp', { locale: dateFnsLocale })}
                             {run.llm_provider && ` · ${run.llm_provider} / ${run.llm_model}`}
                             {run.triggeredBy && ` · ${t('vendors:triage.triggered_by', { name: run.triggeredBy.name })}`}
@@ -701,16 +706,16 @@ export const Vendors: React.FC = () => {
                               <div className="rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-900 divide-y dark:divide-slate-800">
                                 {details.coverage.map((c: any) => (
                                   <div key={c.ref} className="flex items-start gap-3 p-2.5">
-                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${coverageColors[c.status] || ''}`}>
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${coverageColors[c.status] || ''}`}>
                                       {t(`vendors:triage.coverage_status.${c.status}`)}
                                     </span>
                                     <div className="min-w-0 flex-1">
                                       <div className="flex items-center gap-2 flex-wrap">
                                         <span className="text-xs font-semibold dark:text-slate-200">{c.ref}</span>
-                                        {c.mandatory && <span className="text-[9px] uppercase text-gray-500 dark:text-gray-400">{t('vendors:triage.mandatory')}</span>}
+                                        {c.mandatory && <span className="text-xs uppercase text-gray-500 dark:text-gray-400">{t('vendors:triage.mandatory')}</span>}
                                       </div>
-                                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{c.requirement}</p>
-                                      {c.note && <p className="text-[11px] text-gray-500 dark:text-slate-400 italic mt-0.5">{c.note}</p>}
+                                      <p className="text-xs text-gray-500 dark:text-slate-400">{c.requirement}</p>
+                                      {c.note && <p className="text-xs text-gray-500 dark:text-slate-400 italic mt-0.5">{c.note}</p>}
                                     </div>
                                   </div>
                                 ))}
@@ -726,13 +731,13 @@ export const Vendors: React.FC = () => {
                                 {details.findings.map((f: any) => (
                                   <div key={f.id} className="rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
                                     <div className="p-3 flex items-start gap-3">
-                                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${severityColors[f.severity] || ''}`}>
+                                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${severityColors[f.severity] || ''}`}>
                                         {t(`vendors:triage.finding_${f.severity}`)}
                                       </span>
                                       <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
                                           <span className="text-sm font-semibold dark:text-white">{f.finding_ref} — {f.title}</span>
-                                          {f.control_ref && <span className="text-[10px] text-gray-500 dark:text-slate-400">{f.control_ref}</span>}
+                                          {f.control_ref && <span className="text-xs text-gray-500 dark:text-slate-400">{f.control_ref}</span>}
                                         </div>
                                         {f.description && <p className="text-xs text-gray-600 dark:text-slate-400 mt-1">{f.description}</p>}
                                         {f.quote && (
@@ -786,8 +791,8 @@ export const Vendors: React.FC = () => {
                 placeholder={t('vendors:docs.descriptionPlaceholder')}
               />
               <div className="md:col-span-2 flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:docs.file')}</label>
-                <input
+                <label htmlFor="vendors-docs-file" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:docs.file')}</label>
+                <input id="vendors-docs-file"
                   type="file"
                   onChange={e => setDocFile(e.target.files?.[0] || null)}
                   className="block w-full text-sm text-gray-500 dark:text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-300"
@@ -814,12 +819,12 @@ export const Vendors: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm dark:text-white truncate">{doc.original_name}</span>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                           {doc.category === 'dpa' ? t('vendors:docs.catDpaShort') : doc.category === 'contract' ? t('vendors:docs.catContractShort') : doc.category === 'certificate' ? t('vendors:docs.catCertificateShort') : t('vendors:docs.catOtherShort')}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{doc.description || t('vendors:docs.noDescription')}</p>
-                      <p className="text-[10px] text-gray-500 mt-0.5 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">
                         {t('vendors:docs.uploadedAt', {
                           date: format(new Date(doc.created_at || Date.now()), 'Pp', { locale: dateFnsLocale }),
                           uploader: doc.uploader?.name || 'Unknown',

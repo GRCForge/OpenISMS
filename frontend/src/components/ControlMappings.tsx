@@ -76,7 +76,7 @@ export const ControlMappings: React.FC<Props> = ({ framework, ref: controlRef, e
       <div className="flex flex-wrap gap-1">
         {visible.map((m, i) => (
           <Link key={i} to={FW_ROUTES[m.framework]} title={`${FW_LABELS[m.framework]}: ${m.title} (${statusLabel(m.status)})`}
-            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded cursor-pointer hover:opacity-80 transition-opacity border ${
+            className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded cursor-pointer hover:opacity-80 transition-opacity border ${
               m.status === 'implemented'
                 ? 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800/30'
                 : m.status === 'in_progress'
@@ -102,7 +102,7 @@ export const ControlMappings: React.FC<Props> = ({ framework, ref: controlRef, e
       {Object.entries(grouped).map(([fw, items]) => (
         <div key={fw}>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${FW_COLORS[fw as Framework]}`}>
+            <span className={`text-xs font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${FW_COLORS[fw as Framework]}`}>
               {FW_LABELS[fw as Framework] || fw}
             </span>
           </div>
@@ -111,7 +111,7 @@ export const ControlMappings: React.FC<Props> = ({ framework, ref: controlRef, e
               <div key={i} className="flex items-start gap-2">
                 <ArrowRight size={12} className="text-gray-500 mt-0.5 shrink-0 dark:text-gray-400" />
                 <div className="min-w-0">
-                  <span className={`text-[10px] font-semibold mr-1 ${TYPE_COLORS[m.type]}`}>{t(`mapping.typeLabels.${m.type}`)}</span>
+                  <span className={`text-xs font-semibold mr-1 ${TYPE_COLORS[m.type]}`}>{t(`mapping.typeLabels.${m.type}`)}</span>
                   <span className="text-xs font-mono text-gray-600 dark:text-slate-400 mr-1">{m.ref}</span>
                   <span className="text-xs text-gray-500 dark:text-slate-400 leading-tight">
                     {m.title}
@@ -304,7 +304,7 @@ export const CrossFrameworkOverview: React.FC<OverviewProps> = ({ source }) => {
                   <td className="px-3 py-2 max-w-xs">
                     <div className="flex items-center gap-2 justify-between flex-wrap">
                       <span className="text-gray-600 dark:text-slate-400 truncate" title={item.title}>{item.title}</span>
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase shrink-0 ${getStatusBadgeClass(item.status)}`}>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold uppercase shrink-0 ${getStatusBadgeClass(item.status)}`}>
                         {statusLabel(item.status)}
                       </span>
                     </div>
@@ -319,7 +319,7 @@ export const CrossFrameworkOverview: React.FC<OverviewProps> = ({ source }) => {
                               const isSourceImplemented = item.status === 'implemented';
                               return (
                                 <Link key={i} to={FW_ROUTES[fw]} title={`${m.title} (${statusLabel(m.status)})`}
-                                  className={`inline-block text-[9px] font-bold px-1.5 py-0.5 rounded border hover:opacity-70 transition-opacity whitespace-nowrap ${getTargetStatusClass(m.status, isSourceImplemented)}`}>
+                                  className={`inline-block text-xs font-bold px-1.5 py-0.5 rounded border hover:opacity-70 transition-opacity whitespace-nowrap ${getTargetStatusClass(m.status, isSourceImplemented)}`}>
                                   {getLinkText(m, isSourceImplemented)}
                                 </Link>
                               );

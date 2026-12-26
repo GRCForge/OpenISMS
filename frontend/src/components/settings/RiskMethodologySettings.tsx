@@ -14,6 +14,7 @@ import { usePermissions } from '../../contexts/PermissionsContext';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Risk, RiskLevel, RiskScale, RiskScaleStep, RiskMethodologyVersion, RiskLevelDef, RiskAcceptanceRule, RiskCategory, ImpactDimensionDef, ImpactDimensionKey } from '../../types';
 import { hasRole } from '../../lib/permissions';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 const LEVELS: RiskLevel[] = ['low', 'medium', 'high', 'critical'];
 const ROLES = ['admin', 'assessor', 'owner', 'it-staff', 'dpo', 'management', 'viewer', 'employee'];
@@ -65,6 +66,7 @@ const suggestThresholds = (levels: RiskLevelDef[], maxScore: number): RiskLevelD
 
 export const RiskMethodologySettings: React.FC = () => {
   const { t } = useTranslation(['admin', 'risks', 'common']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can('risks', 'manage_methodology', hasRole(user, 'admin'));
@@ -161,7 +163,7 @@ export const RiskMethodologySettings: React.FC = () => {
   const save = async () => {
     if (!payload) return;
     const confirmText = t('admin:riskMethodology.confirmSave', { count: check?.risks_to_reassess ?? 0 });
-    if (!window.confirm(confirmText)) return;
+    if (!(await confirm({ action: 'saveMethodology', message: confirmText }))) return;
     setSaving(true); setMsg(null);
     try {
       const r = await api.put('/risks/methodology', { profile: payload, change_note: note || null });
@@ -174,7 +176,7 @@ export const RiskMethodologySettings: React.FC = () => {
   };
 
   const carryOver = async () => {
-    if (!carrySel.length || !window.confirm(t('admin:riskMethodology.confirmCarry', { count: carrySel.length, version: active.version }))) return;
+    if (!carrySel.length || !(await confirm({ action: 'carryOver', message: t('admin:riskMethodology.confirmCarry', { count: carrySel.length, version: active.version }) }))) return;
     try {
       const r = await api.post('/risks/methodology/carry-over', { risk_ids: carrySel, confirm: true });
       setMsg({ ok: true, text: t('admin:riskMethodology.carried', { count: r.data.carried.length, skipped: r.data.skipped.length }) });

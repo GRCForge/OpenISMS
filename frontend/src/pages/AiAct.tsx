@@ -18,6 +18,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const riskCategoryColors: Record<AiRiskCategory, string> = {
   prohibited: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
@@ -57,6 +58,7 @@ const emptyForm = {
 
 export const AiAct: React.FC = () => {
   const { t } = useTranslation('aiact');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -144,7 +146,7 @@ export const AiAct: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedAiForDocs || !confirm(t('docs.deleteTitle'))) return;
+    if (!selectedAiForDocs || !(await confirm({ action: 'delete', message: t('common:confirmDialog.deleteDocument'), subject: aiDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/ai-act/${selectedAiForDocs.id}/documents/${docId}`);
       toast.success(t('toast.deleteSuccess'));
@@ -229,7 +231,7 @@ export const AiAct: React.FC = () => {
   };
 
   const remove = async (i: AiActItem) => {
-    if (!confirm(t('confirm.delete', { name: i.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: i.name }), effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/ai-act/${i.id}`);
       load();
@@ -323,7 +325,7 @@ export const AiAct: React.FC = () => {
                 >
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.name}</p>
-                    {i.use_case && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{i.use_case}</p>}
+                    {i.use_case && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{i.use_case}</p>}
                   </Td>
                   <Td>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${riskCategoryColors[i.risk_category]}`}>
@@ -416,8 +418,8 @@ export const AiAct: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.descriptionLabel')}</label>
-            <textarea
+            <label htmlFor="ai-act-modal-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.descriptionLabel')}</label>
+            <textarea id="ai-act-modal-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.description}
@@ -548,8 +550,8 @@ export const AiAct: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notesLabel')}</label>
-            <textarea
+            <label htmlFor="ai-act-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notesLabel')}</label>
+            <textarea id="ai-act-modal-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.notes}
@@ -587,7 +589,7 @@ export const AiAct: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900 dark:text-white truncate" title={doc.original_name}>{doc.original_name}</p>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500 dark:text-slate-400">
                           <span className="font-medium px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-slate-700 uppercase tracking-wider">{doc.category}</span>
                           <span>{(doc.size / 1024).toFixed(0)} KB</span>
                           <span>• {new Date(doc.created_at).toLocaleDateString()}</span>

@@ -15,6 +15,7 @@ import { RiskMethodologySettings } from '../components/settings/RiskMethodologyS
 import { useModules } from '../contexts/ModulesContext';
 import type { ModuleKey } from '../contexts/ModulesContext';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 type AdminTab = 'users' | 'groups' | 'audit' | 'settings' | 'security' | 'rbac' | 'risk' | 'api' | 'backup' | 'smtp' | 'modules' | 'llm';
 
@@ -346,6 +347,7 @@ interface SecurityState { auditLogRetentionMonths: number; passwordPolicy: Passw
 
 const SecuritySettings: React.FC = () => {
   const { t, i18n } = useTranslation('admin');
+  const confirm = useConfirm();
   const [s, setS] = useState<SecurityState | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -375,7 +377,7 @@ const SecuritySettings: React.FC = () => {
   };
 
   const purge = async () => {
-    if (!confirm(t('security.purge_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('security.purge_confirm') }))) return;
     setPurging(true); setPurgeResult(null);
     try {
       const r = await api.post('/admin/maintenance/purge-audit-log');
@@ -475,6 +477,7 @@ const BASE_ROLES = ['admin', 'assessor', 'dpo', 'employee', 'it-staff', 'managem
 
 const CustomRolesEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [roles, setRoles] = useState<CustomRoleItem[]>([]);
   const [form, setForm] = useState<Partial<CustomRoleItem>>({});
   const [editId, setEditId] = useState<number | null>(null);
@@ -524,7 +527,7 @@ const CustomRolesEditor: React.FC = () => {
   };
 
   const del = async (id: number) => {
-    if (!confirm(t('custom_roles.delete_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('custom_roles.delete_confirm'), subject: roles.find(r => r.id === id)?.name, effects: ['roleRevoked', 'permanent'] }))) return;
     try { await api.delete(`/admin/custom-roles/${id}`); await load(); }
     catch { /* ignore */ }
   };
@@ -572,7 +575,7 @@ const CustomRolesEditor: React.FC = () => {
                         <td className="px-4 py-2 font-medium dark:text-white">
                           {r.name}
                           {!!r.users_count && <span className="ml-2 text-xs font-normal text-gray-500 dark:text-slate-400">{t('custom_roles.users_count', { count: r.users_count })}</span>}
-                          <span className="block text-[11px] font-normal text-gray-500 dark:text-slate-400 mt-0.5">
+                          <span className="block text-xs font-normal text-gray-500 dark:text-slate-400 mt-0.5">
                             {r.groups && r.groups.length
                               ? t('custom_roles.carried_by', { groups: r.groups.map(g => g.name).join(', ') })
                               : t('custom_roles.no_groups')}
@@ -647,6 +650,7 @@ const CustomRolesEditor: React.FC = () => {
 // ---- OIDC Claim Mappings ----
 const OidcMappingsEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [mappings, setMappings] = useState<OidcMappingItem[]>([]);
   const [groups, setGroups] = useState<GroupOption[]>([]);
   const [form, setForm] = useState({ claim_path: '', claim_value: '', group_id: '', priority: '0' });
@@ -680,7 +684,8 @@ const OidcMappingsEditor: React.FC = () => {
   };
 
   const del = async (id: number) => {
-    if (!confirm(t('oidc_mappings.delete_confirm'))) return;
+    const target = mappings.find(m => m.id === id);
+    if (!(await confirm({ action: 'delete', message: t('oidc_mappings.delete_confirm'), subject: target && `${target.claim_path} = ${target.claim_value}`, effects: ['permanent'] }))) return;
     try { await api.delete(`/admin/oidc-mappings/${id}`); await load(); }
     catch { /* ignore */ }
   };
@@ -794,6 +799,7 @@ const OidcMappingsEditor: React.FC = () => {
 
 const RbacEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [data, setData] = useState<{ permissions: Record<string, Record<string, string[]>>; roles: string[] } | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>('assessor');
   const [saving, setSaving] = useState(false);
@@ -820,7 +826,7 @@ const RbacEditor: React.FC = () => {
   };
 
   const reset = async () => {
-    if (!confirm(t('rbac.reset_confirm'))) return;
+    if (!(await confirm({ action: 'resetPermissions', message: t('rbac.reset_confirm'), effects: ['permissionsDefault'] }))) return;
     try { const r = await api.post('/admin/permissions/reset'); setData(d => d ? { ...d, permissions: r.data.permissions } : d); setSaved(true); }
     catch { /* ignore */ }
   };
@@ -1171,8 +1177,8 @@ const BackupRestore: React.FC = () => {
             </div>
             <p className="text-sm text-gray-600 dark:text-slate-400">{t('backup.confirm_modal.warning')}</p>
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('backup.confirm_modal.input_label')}<span className="font-mono text-red-600">WIEDERHERSTELLEN</span></label>
-              <input
+              <label htmlFor="admin-confirm-modal-input" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('backup.confirm_modal.input_label')}<span className="font-mono text-red-600">WIEDERHERSTELLEN</span></label>
+              <input id="admin-confirm-modal-input"
                 type="text"
                 value={confirmText}
                 onChange={e => setConfirmText(e.target.value)}
@@ -1373,7 +1379,7 @@ const ModulesSettings: React.FC = () => {
                   }`}
                 >
                   {isSaved && (
-                    <span className="absolute top-2 right-2 text-[10px] text-green-600 dark:text-green-400 flex items-center gap-1 font-semibold">
+                    <span className="absolute top-2 right-2 text-xs text-green-600 dark:text-green-400 flex items-center gap-1 font-semibold">
                       <CheckCircle2 size={11} />{t('modules.saved')}
                     </span>
                   )}
@@ -1389,7 +1395,7 @@ const ModulesSettings: React.FC = () => {
                         <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 leading-relaxed">{t('modules_config.' + mod.key + '.description', { defaultValue: mod.description })}</p>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {mod.features.map((f, idx) => (
-                            <span key={f} className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                            <span key={f} className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                               enabled ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400'
                             }`}>{t('modules_config.' + mod.key + '.features.' + idx, { defaultValue: f })}</span>
                           ))}
@@ -1508,11 +1514,12 @@ const LlmSettings: React.FC = () => {
         <div className="border dark:border-slate-700 rounded-lg p-4 space-y-4">
           {cfg.provider !== 'ollama' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.api_key')}</label>
+              <label htmlFor="admin-llm-api-key" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.api_key')}</label>
               {activeCfg.hasApiKey && (
                 <p className="text-xs text-green-600 dark:text-green-400 mb-1 flex items-center gap-1"><CheckCircle2 size={12} />{t('llm.api_key_set')}</p>
               )}
               <Input
+                id="admin-llm-api-key"
                 type="password"
                 placeholder={activeCfg.hasApiKey ? '••••••••' : t('llm.api_key_placeholder')}
                 value={apiKeys[cfg.provider] || ''}
@@ -1522,8 +1529,8 @@ const LlmSettings: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.model')}</label>
-            <Input
+            <label htmlFor="admin-llm-model" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.model')}</label>
+            <Input id="admin-llm-model"
               value={activeCfg.model || ''}
               onChange={e => setCfg(c => ({ ...c, [cfg.provider]: { ...activeCfg, model: e.target.value } }))}
               list={`model-suggestions-${cfg.provider}`}

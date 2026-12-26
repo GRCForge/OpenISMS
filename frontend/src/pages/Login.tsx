@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
-import { KeyRound, Smartphone, Fingerprint } from 'lucide-react';
+import { ChevronDown, KeyRound, Smartphone, Fingerprint } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { IsmsLogo } from '../components/IsmsLogo';
 import { useAuth } from '../contexts/AuthContext';
@@ -8,6 +8,10 @@ import api from '../lib/api';
 import { startAuthentication, PasskeyCancelledError } from '../lib/webauthn';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+
+// The display name is free text, and the admin form suggests a whole button text
+// ("Log in with Authentik"). That must not be wrapped once more.
+const isButtonText = (name: string) => /\b(log[ -]?in|sign[ -]?in|anmelden|einloggen|iniciar sesi[oó]n|acceder)\b/i.test(name);
 
 export const Login: React.FC = () => {
   const { t } = useTranslation('auth');
@@ -20,6 +24,11 @@ export const Login: React.FC = () => {
   const [ssoEnabled, setSsoEnabled] = useState(false);
   const [ssoName, setSsoName] = useState('Single Sign-On');
   const [passkeySupported, setPasskeySupported] = useState(false);
+  // With SSO the password form is folded away; without SSO it is always shown.
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const ssoLinkRef = useRef<HTMLAnchorElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   // TOTP 2FA
   const [totpPending, setTotpPending] = useState(false);
@@ -27,8 +36,16 @@ export const Login: React.FC = () => {
   const [totpCode, setTotpCode] = useState('');
 
   useEffect(() => {
-    api.get('/auth/oidc/status').then(r => { setSsoEnabled(r.data.ssoEnabled); if (r.data.name) setSsoName(r.data.name); }).catch(() => {});
+    api.get('/auth/oidc/status').then(r => {
+      // The answer arrives after the form is on screen. Whoever has started to
+      // type, or was filled in by a password manager, keeps the open form.
+      const inputs = Array.from(formRef.current?.querySelectorAll('input') ?? []);
+      if (inputs.some(input => input.value)) setPasswordOpen(true);
+      setSsoEnabled(r.data.ssoEnabled);
+      if (r.data.name) setSsoName(r.data.name);
+    }).catch(() => {});
     const ssoErr = params.get('error');
+    if (ssoErr) setPasswordOpen(true);
     if (ssoErr === 'sso') setError(t('ssoError'));
     else if (ssoErr === 'sso_session') setError(t('ssoSessionError'));
     // Check browser passkey support
@@ -36,6 +53,11 @@ export const Login: React.FC = () => {
       PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(setPasskeySupported).catch(() => {});
     }
   }, [t]);
+
+  // Folding the form takes the focus away from the e-mail field.
+  useEffect(() => {
+    if (ssoEnabled && !passwordOpen) ssoLinkRef.current?.focus();
+  }, [ssoEnabled]);
 
   if (user) return <Navigate to="/" replace />;
 
@@ -91,6 +113,9 @@ export const Login: React.FC = () => {
     }
   };
 
+  // With SSO above the buttons, so it is visible while the form is folded.
+  const errorMessage = error && <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{error}</p>;
+
   if (totpPending) {
     return (
       <div className="min-h-screen bg-linear-to-br from-slate-900 to-slate-700 flex items-center justify-center p-4">
@@ -135,13 +160,17 @@ export const Login: React.FC = () => {
           <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">{t('subtitle')}</p>
         </div>
 
+        {ssoEnabled && errorMessage && <div className="mb-4">{errorMessage}</div>}
+
         {ssoEnabled && (
-          <>
-            <a href="/api/auth/oidc/login" className="flex items-center justify-center gap-3 w-full border border-gray-500 dark:border-slate-500 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors mb-2">
-              <KeyRound size={18} className="text-blue-600 dark:text-blue-400" />
-              {ssoName}
-            </a>
-          </>
+          <a
+            ref={ssoLinkRef}
+            href="/api/auth/oidc/login"
+            className="flex items-center justify-center gap-3 w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-4 py-3 text-base font-semibold shadow-xs transition-colors mb-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-900"
+          >
+            <KeyRound size={18} />
+            {isButtonText(ssoName) ? ssoName : t('ssoLogin', { name: ssoName })}
+          </a>
         )}
 
         {passkeySupported && (
@@ -155,7 +184,7 @@ export const Login: React.FC = () => {
           </button>
         )}
 
-        {(ssoEnabled || passkeySupported) && (
+        {!ssoEnabled && passkeySupported && (
           <div className="flex items-center gap-3 my-4">
             <div className="flex-1 h-px bg-gray-200 dark:bg-slate-700" />
             <span className="text-xs text-gray-500 dark:text-slate-400">{t('orWithPassword')}</span>
@@ -163,10 +192,27 @@ export const Login: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input label={t('email')} type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
-          <Input label={t('password')} type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-          {error && <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">{error}</p>}
+        {ssoEnabled && (
+          <button
+            type="button"
+            aria-expanded={passwordOpen}
+            aria-controls="password-login"
+            onClick={() => {
+              setPasswordOpen(!passwordOpen);
+              if (!passwordOpen) requestAnimationFrame(() => emailRef.current?.focus());
+            }}
+            className="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 dark:focus-visible:ring-blue-400"
+          >
+            {t('passwordLogin')}
+            <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${passwordOpen ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+
+        {/* Folded, not removed: the fields stay in the page for password managers. */}
+        <form id="password-login" ref={formRef} onSubmit={handleSubmit} hidden={ssoEnabled && !passwordOpen} className={`space-y-4 ${ssoEnabled ? 'mt-4' : ''}`}>
+          <Input ref={emailRef} label={t('email')} type="email" name="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
+          <Input label={t('password')} type="password" name="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
+          {!ssoEnabled && errorMessage}
           <Button type="submit" className="w-full justify-center" disabled={loading}>
             {loading ? t('loggingIn') : t('login')}
           </Button>

@@ -37,6 +37,9 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { Skeleton, SkeletonDetailHeader } from '../components/ui/Skeleton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
+import { commentExcerpt } from '../lib/confirmText';
 
 const catColors: Record<string, string> = { contract: 'bg-blue-100 text-blue-800', dpa: 'bg-purple-100 text-purple-800', policy: 'bg-green-100 text-green-800', guideline: 'bg-teal-100 text-teal-800', procedure: 'bg-indigo-100 text-indigo-800', certificate: 'bg-yellow-100 text-yellow-800', risk_report: 'bg-orange-100 text-orange-800', risk_acceptance: 'bg-red-100 text-red-800', other: 'bg-gray-100 text-gray-700' };
 
@@ -105,8 +108,11 @@ const isOnline = (lastSeen?: string) => {
   return (now.getTime() - lastSeenDate.getTime()) < 5 * 60 * 1000; // 5 minutes
 };
 
+const emptyAssessment = { confidentiality: '3', integrity: '3', availability: '3', notes: '', mitigation: '', risk_treatment: 'mitigate', treatment_justification: '', accepted_by: '', accepted_until: '' };
+
 export const AssetDetail: React.FC = () => {
   const { t } = useTranslation(['assets', 'common', 'documentanalysis']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const ratingLabels = t('detail.ratingLabels', { returnObjects: true }) as string[] || ['', 'Sehr Gering (1)', 'Gering (2)', 'Mittel (3)', 'Hoch (4)', 'Sehr Hoch (5)'];
@@ -159,7 +165,7 @@ export const AssetDetail: React.FC = () => {
   const [docModalOpen, setDocModalOpen] = useState(false);
   const [linkDocModalOpen, setLinkDocModalOpen] = useState(false);
   
-  const [assessForm, setAssessForm] = useState({ confidentiality: '3', integrity: '3', availability: '3', notes: '', mitigation: '', risk_treatment: 'mitigate', treatment_justification: '', accepted_by: '', accepted_until: '' });
+  const [assessForm, setAssessForm] = useState(emptyAssessment);
   const [raDocFile, setRaDocFile] = useState<File | null>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [editFrameworks, setEditFrameworks] = useState<string[]>([]);
@@ -171,6 +177,10 @@ export const AssetDetail: React.FC = () => {
   const [replyingTo, setReplyingTo] = useState<AssetComment | null>(null);
   const [saving, setSaving] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const unsavedEdit = useUnsavedChanges(!!editSection, { editForm, editFrameworks, editVvtIds });
+  const unsavedAssessment = useUnsavedChanges(assessModalOpen, { assessForm, file: raDocFile?.name });
+  // Not a dialog: the comment box counts as open all the time.
+  useUnsavedChanges(true, { comment, meetingDate });
   const [analysisDoc, setAnalysisDoc] = useState<{ id: number; original_name: string } | null>(null);
   const [assetRisks, setAssetRisks] = useState<any[]>([]);
   const [mentionSearch, setMentionSearch] = useState<string | null>(null);
@@ -201,6 +211,8 @@ export const AssetDetail: React.FC = () => {
     try {
       await api.post(`/assets/${id}/resolve-cpe`, { cpe, title });
       setEditForm((prev: any) => ({ ...prev, cpe, cpe_title: title }));
+      // Already saved by the request above.
+      unsavedEdit.patchBaseline(b => ({ ...b, editForm: { ...b.editForm, cpe, cpe_title: title } }));
       toast.success(t('toast.cpeSaved', { title }));
       loadAsset();
     } catch (err: any) { toast.error(err.response?.data?.error || t('toast.errorSaving')); }
@@ -461,6 +473,12 @@ export const AssetDetail: React.FC = () => {
     finally { setSaving(false); }
   };
 
+  const closeAssessment = () => {
+    setAssessModalOpen(false);
+    setAssessForm(emptyAssessment);
+    setRaDocFile(null);
+  };
+
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docFile) return;
@@ -685,19 +703,19 @@ export const AssetDetail: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 rounded-xl border dark:border-slate-800 p-3 flex items-center gap-3">
           <div className={`p-2 rounded-lg shrink-0 ${current ? riskColorMap[current.risk_level] : 'bg-gray-400'}`}><Shield className="text-white" size={16} /></div>
-          <div className="min-w-0"><p className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.risk')}</p><p className="text-sm font-bold dark:text-white truncate">{current ? (riskLabels[current.risk_level as RiskLevel] || current.risk_level) : t('detail.notAssessed')}</p></div>
+          <div className="min-w-0"><p className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.risk')}</p><p className="text-sm font-bold dark:text-white truncate">{current ? (riskLabels[current.risk_level as RiskLevel] || current.risk_level) : t('detail.notAssessed')}</p></div>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border dark:border-slate-800 p-3 flex items-center gap-3">
           <div className="p-2 rounded-lg shrink-0 bg-indigo-500"><Activity className="text-white" size={16} /></div>
-          <div className="min-w-0"><p className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.protectionNeed')}</p><p className="text-sm font-bold dark:text-white">{current?.risk_score != null ? `${current.risk_score.toFixed(1)} / 5` : '–'}</p></div>
+          <div className="min-w-0"><p className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.protectionNeed')}</p><p className="text-sm font-bold dark:text-white">{current?.risk_score != null ? `${current.risk_score.toFixed(1)} / 5` : '–'}</p></div>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border dark:border-slate-800 p-3 flex items-center gap-3">
           <div className="p-2 rounded-lg shrink-0 bg-orange-500"><Clock className="text-white" size={16} /></div>
-          <div className="min-w-0"><p className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.nextReview')}</p><p className="text-sm font-bold dark:text-white truncate">{current?.next_review_at ? format(new Date(current.next_review_at), 'dd.MM.yyyy', { locale: dateFnsLocale }) : t('detail.pendingReview')}</p></div>
+          <div className="min-w-0"><p className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.nextReview')}</p><p className="text-sm font-bold dark:text-white truncate">{current?.next_review_at ? format(new Date(current.next_review_at), 'dd.MM.yyyy', { locale: dateFnsLocale }) : t('detail.pendingReview')}</p></div>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border dark:border-slate-800 p-3 flex items-center gap-3">
           <div className="p-2 rounded-lg shrink-0 bg-blue-500"><User className="text-white" size={16} /></div>
-          <div className="min-w-0"><p className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.owner')}</p><p className="text-sm font-bold dark:text-white truncate">{asset.owner?.name || '–'}</p></div>
+          <div className="min-w-0"><p className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">{t('detail.owner')}</p><p className="text-sm font-bold dark:text-white truncate">{asset.owner?.name || '–'}</p></div>
         </div>
       </div>
 
@@ -754,7 +772,7 @@ export const AssetDetail: React.FC = () => {
                   <div className="flex items-center gap-4 p-4 bg-blue-50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-900/30">
                     <div className="p-2 bg-white dark:bg-slate-800 rounded-full shadow-xs"><User className="text-blue-600 dark:text-blue-400" size={24}/></div>
                     <div>
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider text-[10px]">{t('detail.assetOwnerBusiness')}</p>
+                      <p className="text-xs text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">{t('detail.assetOwnerBusiness')}</p>
                       <div className="flex items-center gap-2">
                         <p className="font-semibold dark:text-white">{asset.owner?.name}</p>
                         {asset.owner && (
@@ -767,7 +785,7 @@ export const AssetDetail: React.FC = () => {
                   <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-slate-800/20 rounded-xl border border-gray-200 dark:border-slate-800">
                     <div className="p-2 bg-white dark:bg-slate-800 rounded-full shadow-xs"><Server className="text-gray-600 dark:text-slate-400" size={24}/></div>
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">{t('detail.systemAssessor')}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">{t('detail.systemAssessor')}</p>
                       <div className="flex items-center gap-2">
                         <p className="font-semibold dark:text-white">{asset.assessor?.name}</p>
                         {asset.assessor && (
@@ -1043,7 +1061,7 @@ export const AssetDetail: React.FC = () => {
                              <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full" title={asset.cpe + (asset.version ? `:${asset.version}` : '')}>
                                <span className="font-bold">{asset.cpe_title || asset.cpe.split(':')[4]}</span>
                                {asset.version && <span className="opacity-70">v{asset.version}</span>}
-                               <span className="text-[10px] font-bold bg-blue-200 dark:bg-blue-800 px-1 py-0.5 rounded">CPE</span>
+                               <span className="text-xs font-bold bg-blue-200 dark:bg-blue-800 px-1 py-0.5 rounded">CPE</span>
                              </span>
                            )}
                            {!asset.cpe && !asset.package_name && (
@@ -1102,7 +1120,7 @@ export const AssetDetail: React.FC = () => {
                                           {cve.id}
                                           <ExternalLink size={11} className="inline-block shrink-0" />
                                         </a>
-                                        <div className={`mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded w-fit ${
+                                        <div className={`mt-1 text-xs font-bold px-1.5 py-0.5 rounded w-fit ${
                                           cve.severity === 'critical' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                                           cve.severity === 'high'     ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
                                           cve.severity === 'medium'   ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
@@ -1114,7 +1132,7 @@ export const AssetDetail: React.FC = () => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             title={t('detail.cveSourceOpen', { source: cve.source.toUpperCase() })}
-                                            className={`mt-1 text-[10px] px-1.5 py-0.5 rounded w-fit uppercase font-bold inline-flex items-center gap-0.5 transition-all ${
+                                            className={`mt-1 text-xs px-1.5 py-0.5 rounded w-fit uppercase font-bold inline-flex items-center gap-0.5 transition-all ${
                                               cve.source === 'osv'     ? 'bg-green-150 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' :
                                               cve.source === 'nvd-cpe' ? 'bg-blue-150 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50' :
                                               cve.source === 'shodan'  ? 'bg-purple-150 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 hover:bg-purple-200 dark:hover:bg-purple-900/50' :
@@ -1211,7 +1229,7 @@ export const AssetDetail: React.FC = () => {
                         <p className="text-sm font-bold dark:text-slate-200">{v.name}</p>
                         <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 truncate max-w-lg">{v.purpose}</p>
                         <div className="flex items-center gap-2 mt-2">
-                           <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">Ref: VVT-{String(v.id).padStart(3, '0')}</span>
+                           <span className="text-xs font-mono text-gray-500 dark:text-gray-400">Ref: VVT-{String(v.id).padStart(3, '0')}</span>
                            <Badge size="xs" value={v.status === 'active' ? 'active' : v.status === 'draft' ? 'evaluation' : 'archived'} label={v.status} />
                         </div>
                       </div>
@@ -1239,7 +1257,7 @@ export const AssetDetail: React.FC = () => {
                     <Link key={i.id} to="/incidents" className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold dark:text-slate-200 truncate">{i.title}</p>
-                        <p className="text-[10px] text-gray-500 mt-0.5 uppercase font-mono dark:text-gray-400">{i.ref} · {format(new Date(i.created_at), 'dd.MM.yyyy')}</p>
+                        <p className="text-xs text-gray-500 mt-0.5 uppercase font-mono dark:text-gray-400">{i.ref} · {format(new Date(i.created_at), 'dd.MM.yyyy')}</p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0 ml-4">
                         <Badge value={i.severity} label={i.severity} />
@@ -1281,15 +1299,15 @@ export const AssetDetail: React.FC = () => {
                 <CardBody className="space-y-6">
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-700 space-y-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">VVT-Status</span>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">VVT-Status</span>
                       <Badge value={asset.vvt_status === 'complete' ? 'active' : asset.vvt_status === 'pending' ? 'evaluation' : 'archived'} label={vvtLabels[asset.vvt_status as keyof typeof vvtLabels]} />
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">DSFA Erforderlich?</span>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">DSFA Erforderlich?</span>
                       <Badge value={asset.dsfa_required ? 'critical' : 'active'} label={asset.dsfa_required ? t('detail.dsfaYes') : t('detail.dsfaNo')} />
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">Daten-Kategorie</span>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase tracking-wider">Daten-Kategorie</span>
                       <Badge value={asset.data_category === 'special' ? 'high' : asset.data_category === 'normal' ? 'internal' : 'archived'} label={dataCatLabels[asset.data_category as keyof typeof dataCatLabels]} />
                     </div>
                   </div>
@@ -1328,7 +1346,7 @@ export const AssetDetail: React.FC = () => {
                         {safeFrameworks.includes(fw as any) ? (
                           <CheckCircle size={16} className="text-green-500" />
                         ) : (
-                          <span className="text-[10px] text-gray-500 uppercase font-bold dark:text-gray-400">Nicht relevant</span>
+                          <span className="text-xs text-gray-500 uppercase font-bold dark:text-gray-400">Nicht relevant</span>
                         )}
                       </div>
                     ))}
@@ -1362,17 +1380,17 @@ export const AssetDetail: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate dark:text-slate-200">{p.title}</p>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{p.code || t('detail.noFolderDoc')}</span>
+                              <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{p.code || t('detail.noFolderDoc')}</span>
                               <span className="text-gray-300">·</span>
                               <Badge value={p.category} label={catLabels[p.category] || p.category} />
                               <span className="text-gray-300">·</span>
-                              <span className="text-[10px] text-gray-500 dark:text-gray-400">v{p.version} {p.valid_from ? `(Ab ${format(new Date(p.valid_from), 'dd.MM.yy')})` : ''}</span>
+                              <span className="text-xs text-gray-500 dark:text-gray-400">v{p.version} {p.valid_from ? `(Ab ${format(new Date(p.valid_from), 'dd.MM.yy')})` : ''}</span>
                             </div>
                             {p.history && p.history.length > 0 && (
                                <div className="mt-2 pl-4 border-l-2 border-slate-200 dark:border-slate-800 space-y-1">
-                                  <p className="text-[9px] font-bold text-gray-500 uppercase tracking-tighter mb-1 dark:text-gray-400">Archivierte Versionen:</p>
+                                  <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter mb-1 dark:text-gray-400">Archivierte Versionen:</p>
                                   {p.history.map((h: any) => (
-                                    <div key={h.id} className="flex items-center gap-2 text-[10px] text-gray-500">
+                                    <div key={h.id} className="flex items-center gap-2 text-xs text-gray-500">
                                        <span className="font-bold">v{h.version}</span>
                                        <span className="text-gray-300">·</span>
                                        <span>{format(new Date(h.created_at), 'dd.MM.yy HH:mm')}</span>
@@ -1426,7 +1444,7 @@ export const AssetDetail: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate dark:text-slate-200">{doc.original_name}</p>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className={`text-[10px] px-1.5 py-0.5 rounded-sm ${catColors[doc.category as keyof typeof catColors] || 'bg-gray-100'}`}>{catLabels[doc.category] || doc.category}</span>
+                              <span className={`text-xs px-1.5 py-0.5 rounded-sm ${catColors[doc.category as keyof typeof catColors] || 'bg-gray-100'}`}>{catLabels[doc.category] || doc.category}</span>
                               <span className="text-gray-300">·</span>
                               <span className="text-xs text-gray-500 dark:text-slate-400">Uploader: {doc.uploader?.name}</span>
                             </div>
@@ -1440,7 +1458,7 @@ export const AssetDetail: React.FC = () => {
                               <Button size="sm" variant="secondary" onClick={() => setAnalysisDoc(doc)} title={t('documentanalysis:start_button')}><Bot size={14} /></Button>
                             )}
                             {!isViewer && (hasRole(user, 'admin') || user?.id === doc.uploader?.id) && (
-                              <Button size="sm" variant="danger" title={t('detail.deleteLabel')} onClick={async () => { if (confirm(t('detail.deleteFileConfirm'))) { await api.delete(`/assets/${id}/documents/${doc.id}`); loadDocs(); } }}><Trash2 size={14}/></Button>
+                              <Button size="sm" variant="danger" title={t('detail.deleteLabel')} onClick={async () => { if (await confirm({ action: 'delete', message: t('detail.deleteFileConfirm'), subject: doc.original_name, effects: ['fileRemoved', 'permanent'] })) { await api.delete(`/assets/${id}/documents/${doc.id}`); loadDocs(); } }}><Trash2 size={14}/></Button>
                             )}
                           </div>
                         </div>
@@ -1464,8 +1482,8 @@ export const AssetDetail: React.FC = () => {
                           <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center font-bold text-blue-700 dark:text-blue-400 shrink-0 shadow-xs">{c.author?.name?.charAt(0)}</div>
                           <div className="flex-1 min-w-0">
                              <p className="text-sm font-bold dark:text-slate-200 flex items-center justify-between">
-                               <span>{c.author?.name} <span className="text-[10px] font-normal text-gray-500 bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wider dark:text-gray-400">{c.author?.role}</span></span>
-                               <span className="text-[10px] font-normal text-gray-500 dark:text-slate-400">{format(new Date(c.created_at), 'dd.MM.yyyy HH:mm')}</span>
+                               <span>{c.author?.name} <span className="text-xs font-normal text-gray-500 bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wider dark:text-gray-400">{c.author?.role}</span></span>
+                               <span className="text-xs font-normal text-gray-500 dark:text-slate-400">{format(new Date(c.created_at), 'dd.MM.yyyy HH:mm')}</span>
                              </p>
                              <div className="text-sm text-gray-600 dark:text-slate-400 mt-2 leading-relaxed">
                                 <MarkdownText text={c.content} />
@@ -1485,9 +1503,9 @@ export const AssetDetail: React.FC = () => {
                                        <span className={task.status === 'done' ? 'line-through text-gray-500 dark:text-slate-600' : 'text-gray-700 dark:text-slate-300'}>
                                          {task.title}
                                        </span>
-                                       {task.assignee && <span className="text-blue-500 dark:text-blue-400 text-[10px] ml-auto shrink-0">@{task.assignee.name}</span>}
+                                       {task.assignee && <span className="text-blue-500 dark:text-blue-400 text-xs ml-auto shrink-0">@{task.assignee.name}</span>}
                                        {task.assignedGroup && (
-                                         <span className="text-[10px] ml-auto shrink-0 px-1.5 py-0.5 rounded-full text-white"
+                                         <span className="text-xs ml-auto shrink-0 px-1.5 py-0.5 rounded-full text-white"
                                            style={{ backgroundColor: task.assignedGroup.color || '#8b5cf6' }}>
                                            @{task.assignedGroup.name}
                                          </span>
@@ -1502,7 +1520,7 @@ export const AssetDetail: React.FC = () => {
                              </div>
                           </div>
                           {!isViewer && (hasRole(user, 'admin') || user?.id === c.user_id) && (
-                            <button onClick={async () => { if(confirm(t('detail.deleteCommentConfirm'))) { await api.delete(`/assets/${id}/comments/${c.id}`); loadComments(); } }} className="text-gray-500 hover:text-red-500 transition-colors self-start dark:text-gray-400"><Trash2 size={14}/></button>
+                            <button onClick={async () => { if(await confirm({ action: 'delete', message: t('detail.deleteCommentConfirm'), subject: commentExcerpt(c), effects: ['permanent'] })) { await api.delete(`/assets/${id}/comments/${c.id}`); loadComments(); } }} className="text-gray-500 hover:text-red-500 transition-colors self-start dark:text-gray-400"><Trash2 size={14}/></button>
                           )}
                        </div>
 
@@ -1516,14 +1534,14 @@ export const AssetDetail: React.FC = () => {
                                <div className="flex-1 min-w-0">
                                  <p className="text-xs font-bold dark:text-slate-200 flex items-center justify-between">
                                    <span>{reply.author?.name}</span>
-                                   <span className="text-[10px] font-normal text-gray-500 dark:text-slate-400">{format(new Date(reply.created_at), 'dd.MM.yyyy HH:mm')}</span>
+                                   <span className="text-xs font-normal text-gray-500 dark:text-slate-400">{format(new Date(reply.created_at), 'dd.MM.yyyy HH:mm')}</span>
                                  </p>
                                  <div className="text-xs text-gray-600 dark:text-slate-400 mt-1 leading-relaxed">
                                     <MarkdownText text={reply.content} />
                                  </div>
                                </div>
                                {!isViewer && (hasRole(user, 'admin') || user?.id === reply.user_id) && (
-                                  <button onClick={async () => { if(confirm(t('detail.deleteReplyConfirm'))) { await api.delete(`/assets/${id}/comments/${reply.id}`); loadComments(); } }} className="text-gray-300 hover:text-red-500 transition-colors self-start"><Trash2 size={12}/></button>
+                                  <button onClick={async () => { if(await confirm({ action: 'delete', message: t('detail.deleteReplyConfirm'), subject: commentExcerpt(reply), effects: ['permanent'] })) { await api.delete(`/assets/${id}/comments/${reply.id}`); loadComments(); } }} className="text-gray-300 hover:text-red-500 transition-colors self-start"><Trash2 size={12}/></button>
                                )}
                              </div>
                            ))}
@@ -1659,7 +1677,7 @@ export const AssetDetail: React.FC = () => {
                         ];
                         return (
                         <div className="absolute left-4 bottom-full mb-1 w-64 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg shadow-xl z-50 p-2 max-h-48 overflow-y-auto animate-fade-in">
-                          <p className="text-[10px] font-bold text-gray-500 uppercase px-2 mb-1 dark:text-gray-400">{t('detail.mentionTitle')}</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase px-2 mb-1 dark:text-gray-400">{t('detail.mentionTitle')}</p>
                           {mentionCandidates.map((item, i) => (
                             <button
                               key={`${item.type}-${item.id}`}
@@ -1672,7 +1690,7 @@ export const AssetDetail: React.FC = () => {
                               }`}
                             >
                               <span
-                                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${i === mentionHighlightIndex ? 'bg-white/20 text-white' : 'text-white'}`}
+                                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs ${i === mentionHighlightIndex ? 'bg-white/20 text-white' : 'text-white'}`}
                                 style={i !== mentionHighlightIndex && item.type === 'group' && (item as any).color
                                   ? { backgroundColor: (item as any).color }
                                   : i !== mentionHighlightIndex
@@ -1682,7 +1700,7 @@ export const AssetDetail: React.FC = () => {
                                 {item.type === 'group' ? <Users size={10} /> : item.name.charAt(0)}
                               </span>
                               <span className="flex-1 truncate">{item.name}</span>
-                              <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded ${
+                              <span className={`text-xs uppercase px-1.5 py-0.5 rounded ${
                                 i === mentionHighlightIndex
                                   ? 'bg-white/20 text-white'
                                   : 'bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400'
@@ -1696,11 +1714,11 @@ export const AssetDetail: React.FC = () => {
                         );
                       })()}
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1 mb-2 dark:text-gray-400">{t('detail.comments.toolbar.pasteHint')}</p>
+                    <p className="text-xs text-gray-500 mt-1 mb-2 dark:text-gray-400">{t('detail.comments.toolbar.pasteHint')}</p>
                     <div className="flex flex-col sm:flex-row justify-between items-center mt-1 gap-3">
                        <div className="flex items-center gap-3 w-full sm:w-auto">
                           <Input type="date" label={t('detail.comments.meetingDate')} value={meetingDate} onChange={e => setMeetingDate(e.target.value)} className="!py-1" />
-                          <p className="text-[10px] text-gray-500 italic hidden sm:block dark:text-gray-400">{t('detail.comments.mentionHint')}</p>
+                          <p className="text-xs text-gray-500 italic hidden sm:block dark:text-gray-400">{t('detail.comments.mentionHint')}</p>
                        </div>
                        <Button type="submit" disabled={!comment.trim() || saving} className="w-full sm:w-auto">{saving ? t('detail.comments.saving') : t('detail.comments.postButton')}</Button>
                     </div>
@@ -1726,7 +1744,7 @@ export const AssetDetail: React.FC = () => {
       </Modal>
 
       {/* Modal 1: Stammdaten & Governance */}
-      <Modal open={editSection === 'basics'} onClose={() => setEditSection(null)} title={t('detail.editBasicsTitle')} size="xl">
+      <Modal open={editSection === 'basics'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editBasicsTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
@@ -1736,8 +1754,8 @@ export const AssetDetail: React.FC = () => {
           </div>
           
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.descriptionUsage')}</label>
-            <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={editForm.description || ''} onChange={e => setEditForm({ ...editForm, description: e.target.value })} placeholder={t('detail.descriptionPlaceholder')} />
+            <label htmlFor="asset-detail-detail-description-usage" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.descriptionUsage')}</label>
+            <textarea id="asset-detail-detail-description-usage" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={editForm.description || ''} onChange={e => setEditForm({ ...editForm, description: e.target.value })} placeholder={t('detail.descriptionPlaceholder')} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1770,50 +1788,50 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('common:status.saving') : t('common:actions.save')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Modal 2: Compliance & Datenschutz */}
-      <Modal open={editSection === 'compliance'} onClose={() => setEditSection(null)} title={t('detail.editComplianceTitle')} size="xl">
+      <Modal open={editSection === 'compliance'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editComplianceTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <Input label={t('detail.rto')} value={editForm.rto || ''} onChange={e => setEditForm({ ...editForm, rto: e.target.value })} placeholder={t('detail.rtoPlaceholder')} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.rtoSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.rtoSub')}</p>
             </div>
             <div>
               <Input label={t('detail.rpo')} value={editForm.rpo || ''} onChange={e => setEditForm({ ...editForm, rpo: e.target.value })} placeholder={t('detail.rpoPlaceholder')} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.rpoSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.rpoSub')}</p>
             </div>
             <div>
               <Input label={t('detail.sdo')} value={editForm.sdo || ''} onChange={e => setEditForm({ ...editForm, sdo: e.target.value })} placeholder={t('detail.sdoPlaceholder')} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.sdoSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.sdoSub')}</p>
             </div>
             <div>
               <Input label={t('detail.mto')} value={editForm.mto || ''} onChange={e => setEditForm({ ...editForm, mto: e.target.value })} placeholder={t('detail.mtoPlaceholder')} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.mtoSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.mtoSub')}</p>
             </div>
             <div>
               <Input label={t('detail.ioa')} value={editForm.ioa || ''} onChange={e => setEditForm({ ...editForm, ioa: e.target.value })} placeholder={t('detail.ioaPlaceholder')} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.ioaSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.ioaSub')}</p>
             </div>
             <div>
               <Select label={t('detail.dataCategory')} value={editForm.data_category || 'none'} onChange={e => setEditForm({ ...editForm, data_category: e.target.value })} options={Object.entries(dataCatLabels).map(([v, l]) => ({ value: v, label: l }))} />
-              <p className="text-[10px] text-gray-500 mt-1 dark:text-gray-400">{t('detail.dataCatSub')}</p>
+              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">{t('detail.dataCatSub')}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.statusDuties')}</label>
+            <div role="group" aria-labelledby="asset-detail-detail-status-duties" className="space-y-3">
+              <span id="asset-detail-detail-status-duties" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.statusDuties')}</span>
               <div className="space-y-3">
                 <Select label={t('detail.vvtStatus')} value={editForm.vvt_status || 'none'} onChange={e => setEditForm({ ...editForm, vvt_status: e.target.value })} options={Object.entries(vvtLabels).map(([v, l]) => ({ value: v, label: l }))} />
                 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.linkedVvtEntries')}</label>
+                <div role="group" aria-labelledby="asset-detail-detail-linked-vvt-entries" className="space-y-1.5">
+                  <span id="asset-detail-detail-linked-vvt-entries" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.linkedVvtEntries')}</span>
                   <div className="max-h-40 overflow-y-auto bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg p-2 space-y-1 custom-scrollbar">
                     {vvtEntriesList.length === 0 ? (
                       <p className="text-xs text-gray-500 p-2 dark:text-gray-400">{t('detail.noVvtEntries')}</p>
@@ -1849,14 +1867,14 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveFile')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Modal 3: Security Status */}
-      <Modal open={editSection === 'security'} onClose={() => setEditSection(null)} title={t('detail.editSecurityTitle')} size="xl">
+      <Modal open={editSection === 'security'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editSecurityTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select label={t('detail.patchStatus')} value={editForm.patch_status || 'up-to-date'} onChange={e => setEditForm({ ...editForm, patch_status: e.target.value })} options={Object.entries(patchStatusLabels).map(([v, l]) => ({ value: v, label: l }))} />
@@ -1945,13 +1963,13 @@ export const AssetDetail: React.FC = () => {
                           >
                             <div className="flex items-center gap-2">
                               {i === 0 && (
-                                <span className="flex-shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500 text-white">{t('detail.bestMatch')}</span>
+                                <span className="flex-shrink-0 text-xs font-bold px-1.5 py-0.5 rounded bg-blue-500 text-white">{t('detail.bestMatch')}</span>
                               )}
                               <span className="font-medium text-sm text-gray-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-300">
                                 {s.title}
                               </span>
                             </div>
-                            <span className="block text-[11px] text-gray-500 dark:text-slate-400 font-mono mt-0.5">{s.cpe}</span>
+                            <span className="block text-xs text-gray-500 dark:text-slate-400 font-mono mt-0.5">{s.cpe}</span>
                           </button>
                         </li>
                       ))}
@@ -2004,7 +2022,7 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveFile')}</Button>
           </div>
         </form>
@@ -2046,7 +2064,7 @@ export const AssetDetail: React.FC = () => {
          </div>
       </Modal>
 
-      <Modal open={assessModalOpen} onClose={() => setAssessModalOpen(false)} title={t('detail.ciaRatingTitle')} size="md">
+      <Modal open={assessModalOpen} onClose={() => unsavedAssessment.guardClose(() => closeAssessment())} title={t('detail.ciaRatingTitle')} size="md">
         <form onSubmit={handleAssess} className="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
           <section className="p-3 rounded-xl border dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/20 space-y-3">
             <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">{t('detail.ciaAssessment')}</h3>
@@ -2056,16 +2074,16 @@ export const AssetDetail: React.FC = () => {
           </section>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.findingsJustification')}</label>
-            <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.findingsPlaceholder')} value={assessForm.notes} onChange={e => setAssessForm(f => ({ ...f, notes: e.target.value }))} />
+            <label htmlFor="asset-detail-detail-findings-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.findingsJustification')}</label>
+            <textarea id="asset-detail-detail-findings-justification" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.findingsPlaceholder')} value={assessForm.notes} onChange={e => setAssessForm(f => ({ ...f, notes: e.target.value }))} />
           </div>
 
           <section className="p-3 rounded-xl border dark:border-slate-800 space-y-3">
             <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">{t('detail.riskTreatment')}</h3>
             <Select label={t('detail.mitigationAction')} value={assessForm.risk_treatment} onChange={e => setAssessForm(f => ({ ...f, risk_treatment: e.target.value }))} options={Object.entries(treatmentLabels).map(([v, l]) => ({ value: v, label: l }))} />
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.mitigationNotesLabel')}</label>
-              <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.mitigationPlaceholder')} value={assessForm.mitigation} onChange={e => setAssessForm(f => ({ ...f, mitigation: e.target.value }))} />
+              <label htmlFor="asset-detail-detail-mitigation-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.mitigationNotesLabel')}</label>
+              <textarea id="asset-detail-detail-mitigation-notes" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.mitigationPlaceholder')} value={assessForm.mitigation} onChange={e => setAssessForm(f => ({ ...f, mitigation: e.target.value }))} />
             </div>
           </section>
 
@@ -2073,21 +2091,21 @@ export const AssetDetail: React.FC = () => {
             <section className="p-3 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-900/10 space-y-3">
               <h3 className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400 flex items-center gap-1.5"><AlertTriangle size={13} /> {t('detail.riskAcceptanceFields')}</h3>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.acceptanceJustificationLabel')} <span className="text-red-500 font-bold ml-1">*</span></label>
-                <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} required placeholder={t('detail.acceptanceJustificationPlaceholder')} value={assessForm.treatment_justification} onChange={e => setAssessForm(f => ({ ...f, treatment_justification: e.target.value }))} />
+                <label htmlFor="asset-detail-detail-acceptance-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.acceptanceJustificationLabel')} <span className="text-red-500 font-bold ml-1">*</span></label>
+                <textarea id="asset-detail-detail-acceptance-justification" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} required placeholder={t('detail.acceptanceJustificationPlaceholder')} value={assessForm.treatment_justification} onChange={e => setAssessForm(f => ({ ...f, treatment_justification: e.target.value }))} />
               </div>
               <Input label={t('detail.acceptedByNameRole')} value={assessForm.accepted_by} onChange={e => setAssessForm(f => ({ ...f, accepted_by: e.target.value }))} placeholder={t('detail.acceptedByPlaceholder')} required={assessForm.risk_treatment === 'accept'} />
               <Input label={t('detail.validUntilLabel')} type="date" value={assessForm.accepted_until} onChange={e => setAssessForm(f => ({ ...f, accepted_until: e.target.value }))} />
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.signedAcceptanceDoc')} <span className="text-red-500 font-bold ml-1">*</span> <span className="text-xs text-red-500">{t('detail.requiredField')}</span></label>
-                <input type="file" accept=".pdf,.docx,.doc" onChange={e => setRaDocFile(e.target.files?.[0] ?? null)} className="text-sm text-gray-600 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 dark:file:bg-blue-900/30 dark:file:text-blue-300 hover:file:bg-blue-100" />
+                <label htmlFor="asset-detail-detail-signed-acceptance-doc" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.signedAcceptanceDoc')} <span className="text-red-500 font-bold ml-1">*</span> <span className="text-xs text-red-500">{t('detail.requiredField')}</span></label>
+                <input id="asset-detail-detail-signed-acceptance-doc" type="file" accept=".pdf,.docx,.doc" onChange={e => setRaDocFile(e.target.files?.[0] ?? null)} className="text-sm text-gray-600 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 dark:file:bg-blue-900/30 dark:file:text-blue-300 hover:file:bg-blue-100" />
                 {raDocFile && <p className="text-xs text-green-600 dark:text-green-400">{raDocFile.name} ausgewählt</p>}
               </div>
             </section>
           )}
 
           <div className="flex gap-3 pt-2 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => { setAssessModalOpen(false); setRaDocFile(null); }} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedAssessment.guardClose(() => closeAssessment())} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveAssessment')}</Button>
           </div>
         </form>
@@ -2125,7 +2143,7 @@ export const AssetDetail: React.FC = () => {
                     <p className="font-bold text-sm dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400">{v.name}</p>
                     <Badge size="xs" value={v.status === 'active' ? 'active' : 'evaluation'} label={v.status} />
                   </div>
-                  <p className="text-[11px] text-gray-500 line-clamp-2 dark:text-gray-400">{v.purpose}</p>
+                  <p className="text-xs text-gray-500 line-clamp-2 dark:text-gray-400">{v.purpose}</p>
                 </button>
               ))}
               {vvtEntriesList.filter(v => !asset.vvtEntries?.some((ex: any) => ex.id === v.id)).length === 0 && (
@@ -2143,19 +2161,19 @@ export const AssetDetail: React.FC = () => {
                 <Input label={t('detail.vvtNameLabel')} value={vvtForm.name} onChange={v => setVvtForm({ ...vvtForm, name: v.target.value })} required placeholder={t('detail.vvtNamePlaceholder')} />
               </div>
               <div className="md:col-span-2 flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtPurposeLabel')}</label>
-                <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.purpose} onChange={e => setVvtForm({ ...vvtForm, purpose: e.target.value })} />
+                <label htmlFor="asset-detail-detail-vvt-purpose" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtPurposeLabel')}</label>
+                <textarea id="asset-detail-detail-vvt-purpose" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.purpose} onChange={e => setVvtForm({ ...vvtForm, purpose: e.target.value })} />
               </div>
               <Input label={t('detail.vvtLegalBasisLabel')} value={vvtForm.legal_basis} onChange={v => setVvtForm({ ...vvtForm, legal_basis: v.target.value })} />
               <Select label="Status" value={vvtForm.status} onChange={v => setVvtForm({ ...vvtForm, status: v.target.value as any })} options={[{value: 'draft', label: t('detail.vvtDraft')}, {value: 'active', label: t('detail.vvtActive')}, {value: 'archived', label: t('detail.vvtArchived')}]} />
               <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataCategoriesLabel')}</label>
-                  <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_categories} onChange={e => setVvtForm({ ...vvtForm, data_categories: e.target.value })} placeholder={t('detail.vvtDataCategoriesPlaceholder')} />
+                  <label htmlFor="asset-detail-detail-vvt-data-categories" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataCategoriesLabel')}</label>
+                  <textarea id="asset-detail-detail-vvt-data-categories" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_categories} onChange={e => setVvtForm({ ...vvtForm, data_categories: e.target.value })} placeholder={t('detail.vvtDataCategoriesPlaceholder')} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataSubjectsLabel')}</label>
-                  <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_subjects} onChange={e => setVvtForm({ ...vvtForm, data_subjects: e.target.value })} placeholder={t('detail.vvtDataSubjectsPlaceholder')} />
+                  <label htmlFor="asset-detail-detail-vvt-data-subjects" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataSubjectsLabel')}</label>
+                  <textarea id="asset-detail-detail-vvt-data-subjects" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_subjects} onChange={e => setVvtForm({ ...vvtForm, data_subjects: e.target.value })} placeholder={t('detail.vvtDataSubjectsPlaceholder')} />
                 </div>
               </div>
               <Select label={t('detail.vvtResponsibleLabel')} value={vvtForm.responsible_id} onChange={v => setVvtForm({ ...vvtForm, responsible_id: v.target.value })} options={[{ value: '', label: t('form.placeholders.pleaseSelect') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} />
@@ -2175,44 +2193,44 @@ export const AssetDetail: React.FC = () => {
           <div className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-gray-50 dark:bg-slate-800/30 rounded-xl border dark:border-slate-800">
-                <p className="text-[10px] font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('detail.vvtNameLabelClean')}</p>
+                <p className="text-xs font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('detail.vvtNameLabelClean')}</p>
                 <p className="text-sm font-bold dark:text-slate-200">{vvtViewEntry.name}</p>
               </div>
               <div className="p-4 bg-gray-50 dark:bg-slate-800/30 rounded-xl border dark:border-slate-800">
-                <p className="text-[10px] font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('common:fields.status')}</p>
+                <p className="text-xs font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('common:fields.status')}</p>
                 <Badge value={vvtViewEntry.status === 'active' ? 'active' : 'evaluation'} label={vvtViewEntry.status} />
               </div>
             </div>
 
             <div className="p-4 bg-gray-50 dark:bg-slate-800/30 rounded-xl border dark:border-slate-800">
-              <p className="text-[10px] font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('detail.vvtPurposeLabelClean')}</p>
+              <p className="text-xs font-bold text-gray-500 uppercase mb-1 dark:text-gray-400">{t('detail.vvtPurposeLabelClean')}</p>
               <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">{vvtViewEntry.purpose || '–'}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 border dark:border-slate-800 rounded-xl space-y-1">
-                <p className="text-[10px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtLegalBasisLabel')}</p>
+                <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtLegalBasisLabel')}</p>
                 <p className="text-xs dark:text-slate-300">{vvtViewEntry.legal_basis || '–'}</p>
               </div>
               <div className="p-4 border dark:border-slate-800 rounded-xl space-y-1">
-                <p className="text-[10px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtRetentionLabel')}</p>
+                <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtRetentionLabel')}</p>
                 <p className="text-xs dark:text-slate-300">{vvtViewEntry.retention_period || '–'}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                <div className="p-4 border dark:border-slate-800 rounded-xl space-y-1">
-                  <p className="text-[10px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtDataCategoriesLabel')}</p>
+                  <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtDataCategoriesLabel')}</p>
                   <p className="text-xs dark:text-slate-300">{vvtViewEntry.data_categories || '–'}</p>
                </div>
                <div className="p-4 border dark:border-slate-800 rounded-xl space-y-1">
-                  <p className="text-[10px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtDataSubjectsLabel')}</p>
+                  <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('detail.vvtDataSubjectsLabel')}</p>
                   <p className="text-xs dark:text-slate-300">{vvtViewEntry.data_subjects || '–'}</p>
                </div>
             </div>
 
             <div className="p-4 bg-blue-50/50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-900/30">
-               <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase mb-2">{t('detail.vvtTomsLabel')}</p>
+               <p className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-2">{t('detail.vvtTomsLabel')}</p>
                <p className="text-xs text-gray-700 dark:text-slate-300 whitespace-pre-wrap">{vvtViewEntry.security_measures || t('detail.vvtTomsDefault')}</p>
             </div>
 

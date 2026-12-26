@@ -125,7 +125,7 @@ export const BsiGrundschutz: React.FC = () => {
     erhoeht: t('level.erhoeht'),
   };
   const levelBadge = (level: RequirementLevel | null) => level
-    ? <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${levelColors[level]}`}>{levelLabels[level]}</span>
+    ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${levelColors[level]}`}>{levelLabels[level]}</span>
     : <span className="text-xs text-gray-400 dark:text-slate-500">–</span>;
 
   const [requirements, setRequirements] = useState<BsiRequirement[]>([]);
@@ -354,7 +354,7 @@ export const BsiGrundschutz: React.FC = () => {
                               <Td><span className="font-mono text-xs text-gray-600 dark:text-slate-400">{req.req_id}</span></Td>
                               <Td><p className="font-medium text-sm dark:text-slate-200">{req.title}</p>{req.responsible && <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{req.responsible.name}</p>}</Td>
                               <Td>{levelBadge(req.requirement_level)}</Td>
-                              <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColors[req.implementation_status]}`}>{statusLabels[req.implementation_status]}</span></Td>
+                              <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[req.implementation_status]}`}>{statusLabels[req.implementation_status]}</span></Td>
                               <Td className="text-gray-500 dark:text-slate-400 text-xs">{req.last_review_date ? format(new Date(req.last_review_date), 'dd.MM.yyyy') : '–'}</Td>
                               <Td>{canWrite && <IconButton label={t('editTitle')} onClick={() => openEdit(req)}><Pencil size={14} /></IconButton>}</Td>
                             </tr>
@@ -380,7 +380,7 @@ export const BsiGrundschutz: React.FC = () => {
           {editReq && (
             <div className="flex gap-2 flex-wrap">
               {levelBadge(editReq.requirement_level)}
-              <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-400">{editReq.baustein_id} · {editReq.baustein_name}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-400">{editReq.baustein_id} · {editReq.baustein_name}</span>
             </div>
           )}
           <Select label={t('modal.status')} value={editForm.implementation_status} onChange={e => setEditForm({ ...editForm, implementation_status: e.target.value as ImplStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite} />
@@ -394,12 +394,12 @@ export const BsiGrundschutz: React.FC = () => {
           )}
           <SearchableSelect label={t('modal.responsible')} value={editForm.responsible_id} onChange={val => setEditForm({ ...editForm, responsible_id: val })} options={[{ value: '', label: t('modal.nobody') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} disabled={!canWrite} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.lastReview')}</label>
-            <input type="date" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" value={editForm.last_review_date} onChange={e => setEditForm({ ...editForm, last_review_date: e.target.value })} disabled={!canWrite} />
+            <label htmlFor="bsi-grundschutz-modal-last-review" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.lastReview')}</label>
+            <input id="bsi-grundschutz-modal-last-review" type="date" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" value={editForm.last_review_date} onChange={e => setEditForm({ ...editForm, last_review_date: e.target.value })} disabled={!canWrite} />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} disabled={!canWrite} />
+            <label htmlFor="bsi-grundschutz-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('modal.notes')}</label>
+            <textarea id="bsi-grundschutz-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} disabled={!canWrite} />
           </div>
           {editReq && (
             <div className="pt-2 border-t border-gray-100 dark:border-slate-800">

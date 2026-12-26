@@ -33,8 +33,8 @@
     "error": "Fehler"
   },
   "confirm": {
-    "deleteVendor": "Sind Sie sicher, dass Sie \"{{name}} \" löschen möchten?",
-    "deleteTest": "Sind Sie sicher, dass Sie \"{{title}} \" löschen möchten?"
+    "deleteVendor": "„{{name}}“ wirklich löschen?",
+    "deleteTest": "„{{title}}“ wirklich löschen?"
   },
   "title": {
     "register": "DORA ICT Drittpartei Register",

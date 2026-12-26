@@ -3,6 +3,7 @@ import React from 'react';
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  ref?: React.Ref<HTMLInputElement>;
 }
 
 const parseLabel = (label?: string, required?: boolean) => {

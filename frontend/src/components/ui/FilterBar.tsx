@@ -31,7 +31,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className="flex-1" />
       {activeCount > 0 && onReset && (
         <button type="button" onClick={onReset}
-          className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2 py-2 transition-colors whitespace-nowrap shrink-0 border border-transparent hover:border-red-500/20 rounded-lg"
+          className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2 py-2 transition-colors whitespace-nowrap shrink-0 border border-transparent hover:border-red-500/20 rounded-lg"
           title={t('actions.reset')}>
           <X size={12} /> {activeCount}
         </button>

@@ -222,6 +222,9 @@ Keep the subject line under **72 characters**. The body explains *why*, not *wha
 
 - Strict TypeScript — avoid `any` unless genuinely necessary.
 - Tailwind CSS utility classes only; no inline styles.
+- No text below 12px (`text-xs`), no browser `confirm()`/`alert()`: use
+  `useConfirm()` and toasts. `node scripts/check-ui.js` checks both.
+- Forms in dialogs use `useUnsavedChanges()`, so closing them asks first.
 - Components live in `src/components/`, pages in `src/pages/`.
 - Keep comments to a minimum: only document non-obvious *why*, not *what*.
 - Do not add bundle dependencies without considering the size impact

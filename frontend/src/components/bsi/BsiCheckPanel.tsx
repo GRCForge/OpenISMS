@@ -256,7 +256,7 @@ export const BsiCheckPanel: React.FC<Props> = ({ domain, canEdit }) => {
                         <Td><span className="font-mono text-xs text-gray-600 dark:text-slate-400">{e.req_id}</span></Td>
                         <Td><p className="text-sm dark:text-slate-200">{e.title}</p>{e.justification && <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{e.justification}</p>}</Td>
                         <Td className="text-xs dark:text-slate-300">{e.requirement_level ? t(`level.${e.requirement_level}`) : '–'}</Td>
-                        <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColors[e.implementation_status]}`}>{statusLabel(e.implementation_status)}</span></Td>
+                        <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[e.implementation_status]}`}>{statusLabel(e.implementation_status)}</span></Td>
                         <Td className="text-xs dark:text-slate-300">{[e.responsible?.name, e.responsible_group?.name].filter(Boolean).join(' / ') || '–'}</Td>
                         <Td className="text-xs dark:text-slate-300">{e.due_date || '–'}</Td>
                         <Td><IconButton label={t('check.edit')} onClick={() => openEdit(e)}><Pencil size={14} /></IconButton></Td>
@@ -374,7 +374,7 @@ export const BsiCheckPanel: React.FC<Props> = ({ domain, canEdit }) => {
               {form.control_ids.map(id => {
                 const c = controls.find(x => x.id === id) || edit?.controls.find(x => x.id === id);
                 return (
-                  <span key={id} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 dark:text-slate-300">
+                  <span key={id} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 dark:text-slate-300">
                     {c ? `${c.code} ${c.title}` : `#${id}`}
                     {canEdit && <button type="button" aria-label={t('check.removeControl')} onClick={() => setForm({ ...form, control_ids: form.control_ids.filter(x => x !== id) })}>×</button>}
                   </span>

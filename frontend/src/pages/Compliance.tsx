@@ -23,6 +23,7 @@ import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { CrossFrameworkOverview } from '../components/ControlMappings';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 
 
@@ -95,6 +96,7 @@ interface UserTraining {
 
 export const Compliance: React.FC = () => {
   const { t } = useTranslation(['compliance', 'common']);
+  const confirm = useConfirm();
   const { isEnabled } = useModules();
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -267,7 +269,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedAuditForDocs || !confirm(t('confirms.deleteDoc'))) return;
+    if (!selectedAuditForDocs || !(await confirm({ action: 'delete', message: t('confirms.deleteDoc'), subject: auditDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/compliance/audits/${selectedAuditForDocs.id}/documents/${docId}`);
       toast.success(t('toasts.docDeleteSuccess'));
@@ -340,7 +342,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteKpi = async (id: number) => {
-    if (!confirm(t('confirms.deleteKpi'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteKpi'), subject: kpis.find(k => k.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/kpis/${id}`);
       loadKpis();
@@ -379,7 +381,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteAudit = async (id: number) => {
-    if (!confirm(t('confirms.deleteAudit'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteAudit'), subject: audits.find(a => a.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/audits/${id}`);
       loadAudits();
@@ -476,8 +478,15 @@ export const Compliance: React.FC = () => {
     }
   };
 
+  // "Course · employee" of a training record, for the confirmation dialog.
+  const trainingSubject = (id: number) => {
+    const course = trainingsList.find(c => c.assignments?.some((x: any) => x.id === id));
+    const record = course?.assignments.find((x: any) => x.id === id) ?? trainings.find(x => x.id === id);
+    return record && [course?.title ?? record.training_title, record.user?.name].filter(Boolean).join(' · ');
+  };
+
   const handleDeleteTraining = async (id: number) => {
-    if (!confirm(t('confirms.deleteTrainingRecord'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteTrainingRecord'), subject: trainingSubject(id), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings/${id}`);
       loadTrainings();
@@ -529,7 +538,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteMasterTraining = async (id: number) => {
-    if (!confirm(t('confirms.deleteMasterTraining'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteMasterTraining'), subject: trainingsList.find(c => c.id === id)?.title, effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings-list/${id}`);
       if (selectedTrainingId === id) setSelectedTrainingId(null);
@@ -612,7 +621,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteAssignment = async (id: number) => {
-    if (!confirm(t('confirms.deleteAssignment'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteAssignment'), subject: trainingSubject(id), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings/${id}`);
       loadTrainings();
@@ -901,7 +910,7 @@ export const Compliance: React.FC = () => {
                         <Td className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{kpi.target}</Td>
                         <Td className="font-mono text-xs font-bold">{kpi.current_value || '–'}</Td>
                         <Td>
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-bold uppercase ${
                             kpi.status === 'on_target' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                             kpi.status === 'warning' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
                             'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
@@ -911,7 +920,7 @@ export const Compliance: React.FC = () => {
                         <Td>
                           <div className="flex items-center gap-1">
                             {sortedMeasurements.length > 0 ? (
-                              <span className="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-gray-500">
+                              <span className="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-gray-500">
                                 {sortedMeasurements.map(m => m.value).join(' → ')}
                               </span>
                             ) : <span className="text-xs text-gray-300 italic">{t('kpiSection.noValues')}</span>}
@@ -956,12 +965,12 @@ export const Compliance: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-sm ${
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-sm ${
                         audit.audit_type === 'certification' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
                         audit.audit_type === 'external' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
                         'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                       }`}>{audit.audit_type === 'certification' ? t('auditSection.types.certification') : audit.audit_type === 'external' ? t('auditSection.types.external') : t('auditSection.types.internal')}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-sm ${
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-sm ${
                         audit.status === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                         audit.status === 'in_progress' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
                         'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-400'
@@ -1005,20 +1014,20 @@ export const Compliance: React.FC = () => {
                       <tr key={finding.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30">
                         <Td>
                           <p className="font-semibold text-xs text-gray-900 dark:text-white">{finding.title}</p>
-                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1 dark:text-gray-400">{finding.description}</p>
+                          <p className="text-xs text-gray-500 mt-0.5 line-clamp-1 dark:text-gray-400">{finding.description}</p>
                           {(finding.risks || []).length > 0 && (
-                            <p className="text-[10px] text-blue-700 dark:text-blue-300 mt-0.5">{t('findingModal.linkedRisks')}: {(finding.risks || []).map(r => r.ref || `#${r.id}`).join(', ')}</p>
+                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">{t('findingModal.linkedRisks')}: {(finding.risks || []).map(r => r.ref || `#${r.id}`).join(', ')}</p>
                           )}
                         </Td>
                         <Td>
-                          <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                          <span className={`text-xs px-2 py-0.5 rounded font-bold uppercase ${
                             finding.severity === 'major' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                             finding.severity === 'minor' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
                             'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                           }`}>{finding.severity === 'major' ? t('auditSection.severity.major') : finding.severity === 'minor' ? t('auditSection.severity.minor') : t('auditSection.severity.observation')}</span>
                         </Td>
                         <Td>
-                          <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                          <span className={`text-xs px-2 py-0.5 rounded font-bold uppercase ${
                             finding.status === 'resolved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                             finding.status === 'wont_fix' ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' :
                             'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
@@ -1155,15 +1164,15 @@ export const Compliance: React.FC = () => {
                         </div>
                         <div className="flex flex-col items-end gap-1.5 shrink-0">
                           {course.mandatory ? (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-sm font-bold bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 uppercase tracking-wider">
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm font-bold bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 uppercase tracking-wider">
                               {t('trainingSection.mandatory')}
                             </span>
                           ) : (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-sm font-bold bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-400 uppercase tracking-wider">
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm font-bold bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-400 uppercase tracking-wider">
                               {t('trainingSection.optional')}
                             </span>
                           )}
-                          <span className="text-[10px] text-gray-500 font-medium">
+                          <span className="text-xs text-gray-500 font-medium">
                             {t('trainingSection.completedOfAssigned', { completed: course.total_completed, assigned: course.total_assigned })}
                           </span>
                         </div>
@@ -1207,7 +1216,7 @@ export const Compliance: React.FC = () => {
                             {selectedCourse.title}
                           </h3>
                           {selectedCourse.mandatory && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-sm font-bold bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 uppercase tracking-wider">
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm font-bold bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 uppercase tracking-wider">
                               Pflicht
                             </span>
                           )}
@@ -1242,7 +1251,7 @@ export const Compliance: React.FC = () => {
                                 <div>{a.user?.name || a.employee_name || '—'}</div>
                                 {a.contested && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-[10px] font-semibold" title={a.contestation_comment || ''}>
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-semibold" title={a.contestation_comment || ''}>
                                       {t('trainingSection.contestedPrefix')} "{a.contestation_comment}"
                                     </span>
                                   </div>
@@ -1258,7 +1267,7 @@ export const Compliance: React.FC = () => {
                                 {a.expires_at ? new Date(a.expires_at).toLocaleDateString('de') : <span className="text-gray-300 italic">—</span>}
                               </Td>
                               <Td>
-                                <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                                <span className={`text-xs px-2 py-0.5 rounded font-bold uppercase ${
                                   a.completed_at === null ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
                                   a.status === 'valid' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                                   a.status === 'warning' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
@@ -1322,8 +1331,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleCreateKpi} className="space-y-4">
           <Input label={t('kpiModal.titleLabel')} value={kpiForm.title} onChange={e => setKpiForm({ ...kpiForm, title: e.target.value })} required placeholder={t('kpiModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={kpiForm.description} onChange={e => setKpiForm({ ...kpiForm, description: e.target.value })} placeholder={t('kpiModal.descriptionPlaceholder')} />
+            <label htmlFor="compliance-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
+            <textarea id="compliance-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={kpiForm.description} onChange={e => setKpiForm({ ...kpiForm, description: e.target.value })} placeholder={t('kpiModal.descriptionPlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label={t('kpiModal.targetLabel')} value={kpiForm.target} onChange={e => setKpiForm({ ...kpiForm, target: e.target.value })} required placeholder={t('kpiModal.targetPlaceholder')} />
@@ -1342,8 +1351,8 @@ export const Compliance: React.FC = () => {
           <Input label={t('measureModal.valueLabel')} value={measureForm.value} onChange={e => setMeasureForm({ ...measureForm, value: e.target.value })} required placeholder={t('measureModal.valuePlaceholder')} />
           <Input label={t('measureModal.dateLabel')} type="date" value={measureForm.measured_at} onChange={e => setMeasureForm({ ...measureForm, measured_at: e.target.value })} required />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('remarks')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={measureForm.notes} onChange={e => setMeasureForm({ ...measureForm, notes: e.target.value })} placeholder={t('measureModal.notesPlaceholder')} />
+            <label htmlFor="compliance-remarks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('remarks')}</label>
+            <textarea id="compliance-remarks" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={measureForm.notes} onChange={e => setMeasureForm({ ...measureForm, notes: e.target.value })} placeholder={t('measureModal.notesPlaceholder')} />
           </div>
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setMeasureModal(null)} className="flex-1 justify-center">{t('cancel')}</Button>
@@ -1357,8 +1366,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleCreateAudit} className="space-y-4">
           <Input label={t('auditModal.titleLabel')} value={auditForm.title} onChange={e => setAuditForm({ ...auditForm, title: e.target.value })} required placeholder={t('auditModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('auditModal.scopeLabel')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={auditForm.scope} onChange={e => setAuditForm({ ...auditForm, scope: e.target.value })} placeholder={t('auditModal.scopePlaceholder')} />
+            <label htmlFor="compliance-audit-modal-scope" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('auditModal.scopeLabel')}</label>
+            <textarea id="compliance-audit-modal-scope" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={auditForm.scope} onChange={e => setAuditForm({ ...auditForm, scope: e.target.value })} placeholder={t('auditModal.scopePlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select label={t('table.type')} value={auditForm.audit_type} onChange={e => setAuditForm({ ...auditForm, audit_type: e.target.value as any })} options={[{ value: 'internal', label: t('auditSection.types.internal') }, { value: 'external', label: t('auditSection.types.external') }, { value: 'certification', label: t('auditSection.types.certification') }]} />
@@ -1382,8 +1391,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleAddFinding} className="space-y-4">
           <Input label={t('findingModal.titleLabel')} value={findingForm.title} onChange={e => setFindingForm({ ...findingForm, title: e.target.value })} required placeholder={t('findingModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('findingModal.descriptionLabel')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={findingForm.description} onChange={e => setFindingForm({ ...findingForm, description: e.target.value })} placeholder={t('findingModal.descriptionPlaceholder')} />
+            <label htmlFor="compliance-finding-modal-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('findingModal.descriptionLabel')}</label>
+            <textarea id="compliance-finding-modal-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={findingForm.description} onChange={e => setFindingForm({ ...findingForm, description: e.target.value })} placeholder={t('findingModal.descriptionPlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select label={t('table.severity')} value={findingForm.severity} onChange={e => setFindingForm({ ...findingForm, severity: e.target.value as any })} options={[{ value: 'major', label: t('findingModal.severityOptions.major') }, { value: 'minor', label: t('findingModal.severityOptions.minor') }, { value: 'observation', label: t('findingModal.severityOptions.observation') }]} />
@@ -1401,7 +1410,7 @@ export const Compliance: React.FC = () => {
                   </label>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('findingModal.risksHint')}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400">{t('findingModal.risksHint')}</p>
             </div>
           )}
           <Select label={t('findingModal.capaTaskLabel')} value={findingForm.capa_task_id} onChange={e => setFindingForm({ ...findingForm, capa_task_id: e.target.value })} options={[{ value: '', label: t('findingModal.noTaskLabel') }, ...tasks.filter(t => t.status !== 'done').map(t => ({ value: String(t.id), label: t.title }))]} />
@@ -1428,8 +1437,8 @@ export const Compliance: React.FC = () => {
             placeholder={t('masterTrainingModal.titlePlaceholder')}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
-            <textarea
+            <label htmlFor="compliance-description-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
+            <textarea id="compliance-description-2"
               className="bg-white dark:bg-slate-800 border border-gray-500 dark:border-slate-500 rounded-xl p-3 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={3}
               value={masterTrainingForm.description}
@@ -1568,7 +1577,7 @@ export const Compliance: React.FC = () => {
                         />
                         <div>
                           <p className="text-xs font-semibold dark:text-slate-200">{u.name}</p>
-                          <p className="text-[10px] text-gray-500 truncate max-w-[180px] dark:text-gray-400">{u.email} {u.department ? `· ${u.department}` : ''}</p>
+                          <p className="text-xs text-gray-500 truncate max-w-[180px] dark:text-gray-400">{u.email} {u.department ? `· ${u.department}` : ''}</p>
                         </div>
                       </label>
                     );
@@ -1602,12 +1611,12 @@ export const Compliance: React.FC = () => {
                   )}
                 </div>
                 <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 px-3 py-2 space-y-1">
-                  <p className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">{t('assignModal.uploadFormatTitle')}</p>
-                  <ul className="text-[10px] text-blue-800 dark:text-blue-300 space-y-0.5 list-disc list-inside">
+                  <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{t('assignModal.uploadFormatTitle')}</p>
+                  <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-0.5 list-disc list-inside">
                     <li><span className="font-medium">{t('assignModal.uploadFormatName')}</span></li>
                     <li><span className="font-medium">{t('assignModal.uploadFormatEmail')}</span></li>
                   </ul>
-                  <p className="text-[10px] text-blue-700/70 dark:text-blue-400/70">{t('assignModal.uploadFormatDesc')}</p>
+                  <p className="text-xs text-blue-700/70 dark:text-blue-400/70">{t('assignModal.uploadFormatDesc')}</p>
                 </div>
               </div>
             </div>
@@ -1672,7 +1681,7 @@ export const Compliance: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900 dark:text-white truncate" title={doc.original_name}>{doc.original_name}</p>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500 dark:text-slate-400">
                           <span className="font-medium px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-slate-700 uppercase tracking-wider">{t(`docsModal.categories.${doc.category}`, { defaultValue: doc.category })}</span>
                           <span>{(doc.size / 1024).toFixed(0)} KB</span>
                           <span>• {new Date(doc.created_at).toLocaleDateString('de')}</span>

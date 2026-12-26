@@ -17,6 +17,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 
 type BcmCriticality = 'critical' | 'important' | 'normal';
@@ -112,6 +113,7 @@ const emptyForm = {
 
 export const Bcm: React.FC = () => {
   const { t } = useTranslation('bcm');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -234,7 +236,7 @@ export const Bcm: React.FC = () => {
   };
 
   const remove = async (i: BcmItem) => {
-    if (!confirm(t('confirm.deleteProcess', { name: i.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteProcess', { name: i.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bcm/${i.id}`);
       load();
@@ -290,7 +292,7 @@ export const Bcm: React.FC = () => {
   };
 
   const removeExercise = async (ex: BcmExercise) => {
-    if (!confirm(t('confirm.deleteExercise', { title: ex.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteExercise', { title: ex.title }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bcm/exercises/${ex.id}`);
       loadExercises();
@@ -405,7 +407,7 @@ export const Bcm: React.FC = () => {
                 >
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.name}</p>
-                    {i.description && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
+                    {i.description && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
                   </Td>
                   <Td>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${criticalityColors[i.criticality]}`}>
@@ -518,7 +520,7 @@ export const Bcm: React.FC = () => {
                 >
                   <Td>
                     <p className="font-medium dark:text-slate-200">{ex.title}</p>
-                    {ex.participants && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{ex.participants}</p>}
+                    {ex.participants && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{ex.participants}</p>}
                   </Td>
                   <Td className="text-gray-600 dark:text-slate-300">{exerciseTypeLabels[ex.exercise_type]}</Td>
                   <Td className="text-gray-500">{ex.process?.name || '—'}</Td>
@@ -623,8 +625,8 @@ export const Bcm: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.findings')}</label>
-            <textarea
+            <label htmlFor="bcm-form-findings" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.findings')}</label>
+            <textarea id="bcm-form-findings"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={exerciseForm.findings}
@@ -634,8 +636,8 @@ export const Bcm: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.actions')}</label>
-            <textarea
+            <label htmlFor="bcm-form-actions" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.actions')}</label>
+            <textarea id="bcm-form-actions"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={exerciseForm.actions}
@@ -645,8 +647,8 @@ export const Bcm: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="bcm-form-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="bcm-form-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={exerciseForm.notes}
@@ -683,8 +685,8 @@ export const Bcm: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-            <textarea
+            <label htmlFor="bcm-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+            <textarea id="bcm-form-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.description}
@@ -737,8 +739,8 @@ export const Bcm: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.dependencies')}</label>
-            <textarea
+            <label htmlFor="bcm-form-dependencies" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.dependencies')}</label>
+            <textarea id="bcm-form-dependencies"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.dependencies}
@@ -748,8 +750,8 @@ export const Bcm: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.recoveryStrategy')}</label>
-            <textarea
+            <label htmlFor="bcm-form-recovery-strategy" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.recoveryStrategy')}</label>
+            <textarea id="bcm-form-recovery-strategy"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.recovery_strategy}
@@ -775,8 +777,8 @@ export const Bcm: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="bcm-form-notes-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="bcm-form-notes-2"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.notes}
