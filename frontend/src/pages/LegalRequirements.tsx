@@ -180,7 +180,7 @@ export const LegalRequirements: React.FC = () => {
                 <tr key={i.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 cursor-pointer" onClick={() => openEdit(i)}>
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.title}</p>
-                    {i.description && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
+                    {i.description && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{i.description}</p>}
                   </Td>
                   <Td><span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400">{categoryLabels[i.category]}</span></Td>
                   <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[i.status]}`}>{statusLabels[i.status]}</span></Td>

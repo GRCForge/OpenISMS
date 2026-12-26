@@ -256,7 +256,7 @@ export const Cves: React.FC = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             title={t('sourceTitle', { source: c.source.toUpperCase() })}
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] uppercase font-bold transition-all border ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs uppercase font-bold transition-all border ${
                               c.source === 'osv'     ? 'bg-green-50/50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border-green-200/50 dark:border-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/40' :
                               c.source === 'nvd-cpe' || c.source === 'nvd' ? 'bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 border-blue-200/50 dark:border-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/40' :
                               c.source === 'shodan'  ? 'bg-purple-50/50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 border-purple-200/50 dark:border-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/40' :

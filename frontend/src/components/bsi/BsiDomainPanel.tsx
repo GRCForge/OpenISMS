@@ -221,7 +221,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
     <div className="flex flex-wrap gap-1.5">
       {modelingFor(targetId).map(mo => (
         <span key={mo.id} title={mo.module?.title || t('domain.notInCatalog')}
-          className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-mono ${mo.in_active_catalog ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'}`}>
+          className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-mono ${mo.in_active_catalog ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'}`}>
           {mo.module_id}
           {canManage && <button type="button" aria-label={t('domain.removeModeling')} onClick={() => removeModeling(mo)} className="hover:text-red-600"><Trash2 size={11} /></button>}
         </span>
@@ -283,7 +283,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
                           options={(meta?.target_types || [to.target_type]).map(tt => ({ value: tt, label: targetTypeLabel(tt) }))} />
                       ) : <span className="text-sm dark:text-slate-200">{targetTypeLabel(to.target_type)}</span>}
                       {to.suggested_target_type && to.suggested_target_type !== to.target_type && (
-                        <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1">{t('domain.suggestedType', { type: targetTypeLabel(to.suggested_target_type) })}</p>
+                        <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{t('domain.suggestedType', { type: targetTypeLabel(to.suggested_target_type) })}</p>
                       )}
                     </Td>
                     <Td>{moduleChips(to.id)}</Td>

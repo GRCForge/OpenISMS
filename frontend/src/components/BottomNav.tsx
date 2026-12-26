@@ -26,7 +26,7 @@ export const BottomNav: React.FC = () => {
             key={path}
             to={path}
             aria-current={active ? 'page' : undefined}
-            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-xs font-medium transition-colors ${
               active
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-gray-500 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-300'

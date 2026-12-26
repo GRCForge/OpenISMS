@@ -100,7 +100,7 @@ export const TreatmentItems: React.FC<Props> = ({ risk, canEdit, users, groups, 
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider flex items-center gap-1.5"><ListChecks size={13} />{t('items.title', { count: items.length })}</h3>
-          <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('items.hint')}</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{t('items.hint')}</p>
         </div>
         {canEdit && !form && <Button type="button" size="sm" variant="secondary" onClick={() => setForm({ ...emptyForm })}><Plus size={12} />{t('items.add')}</Button>}
       </div>
@@ -110,13 +110,13 @@ export const TreatmentItems: React.FC<Props> = ({ risk, canEdit, users, groups, 
           <div className="h-2 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden" role="progressbar" aria-valuenow={progress.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-emerald-500" style={{ width: `${progress.percent ?? 0}%` }} />
           </div>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">
+          <p className="text-xs text-gray-600 dark:text-slate-400">
             {t('items.progress', { implemented: progress.implemented, active, percent: progress.percent ?? 0 })}
             {progress.overdue > 0 && <span className="ml-2 text-red-600 dark:text-red-400">{progress.overdue} {t('items.overdue')}</span>}
             {progress.cost_once_total !== undefined && <span className="ml-2">{t('items.costs', { once: eur(progress.cost_once_total, i18n.language), recurring: eur(progress.cost_recurring_total || 0, i18n.language) })}</span>}
           </p>
           {progress.complete_above_appetite && (
-            <p className="flex items-start gap-1.5 text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-900/50 rounded-lg p-2">
+            <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-900/50 rounded-lg p-2">
               <AlertTriangle size={12} className="mt-0.5 shrink-0" />{t('items.completeAboveAppetite', { level: levelLabel(risk.appetite_max_level) })}
             </p>
           )}

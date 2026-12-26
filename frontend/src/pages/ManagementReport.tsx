@@ -80,7 +80,7 @@ const RADIAN = Math.PI / 180;
 const PieLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
   if (percent < 0.06) return null;
   const rad = innerRadius + (outerRadius - innerRadius) * 0.5;
-  return <text x={cx + rad * Math.cos(-midAngle * RADIAN)} y={cy + rad * Math.sin(-midAngle * RADIAN)} fill="white" textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight="bold">{`${(percent * 100).toFixed(0)}%`}</text>;
+  return <text x={cx + rad * Math.cos(-midAngle * RADIAN)} y={cy + rad * Math.sin(-midAngle * RADIAN)} fill="white" textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight="bold">{`${(percent * 100).toFixed(0)}%`}</text>;
 };
 
 // Module-level snapshot cache. The report aggregates 9 heavy endpoints; without
@@ -357,7 +357,7 @@ export const ManagementReport: React.FC = () => {
         <div className="flex-1 min-w-0">
           <p className="text-2xl font-bold dark:text-white leading-tight">{value}</p>
           <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">{label}</p>
-          {sub && <p className="text-[10px] text-gray-500 dark:text-slate-400">{sub}</p>}
+          {sub && <p className="text-xs text-gray-500 dark:text-slate-400">{sub}</p>}
           {sparkline && sparkline.some(v => v > 0) && <div className="mt-1.5"><Sparkline data={sparkline} /></div>}
         </div>
       </CardBody>
@@ -565,7 +565,7 @@ export const ManagementReport: React.FC = () => {
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <Badge value={a.risk_level} label={riskLabels[a.risk_level] || a.risk_level} />
                           {a.risk_treatment && (
-                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400">
+                            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400">
                               {treatmentLabels[a.risk_treatment]}
                             </span>
                           )}
@@ -597,12 +597,12 @@ export const ManagementReport: React.FC = () => {
                       <div key={k.id} className="p-3 rounded-xl border dark:border-slate-700 bg-gray-50 dark:bg-slate-800/40 flex flex-col gap-2">
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-sm font-semibold dark:text-slate-200">{k.title}</p>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${sc}`}>{sl}</span>
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${sc}`}>{sl}</span>
                         </div>
                         <div className="flex items-end justify-between gap-2">
                           <div>
                             <p className="text-xl font-bold dark:text-white">{k.current_value ?? '–'}</p>
-                            <p className="text-[10px] text-gray-500 dark:text-slate-400">{t('kpis.target', { target: k.target, defaultValue: 'Ziel: {{target}}' })}</p>
+                            <p className="text-xs text-gray-500 dark:text-slate-400">{t('kpis.target', { target: k.target, defaultValue: 'Ziel: {{target}}' })}</p>
                           </div>
                           {sd.length >= 2 && <Sparkline data={sd} />}
                         </div>
@@ -639,8 +639,8 @@ export const ManagementReport: React.FC = () => {
                   <ResponsiveContainer width="100%" height={260}>
                     <ComposedChart data={monthlyData} margin={{ top: 5, right: 16, left: -10, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                       <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Area type="monotone" dataKey="incidents" name={t('trendCharts.incidents', 'Vorfälle')} fill="#fee2e2" stroke="#ef4444" strokeWidth={2} dot={false} />
@@ -659,8 +659,8 @@ export const ManagementReport: React.FC = () => {
                     <ResponsiveContainer width="100%" height={200}>
                       <BarChart data={monthlyData} margin={{ top: 5, right: 16, left: -10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                        <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                        <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                         <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                         <Bar dataKey="assets_new" name={t('trendCharts.newAssets', 'Neue Assets')} fill="#3b82f6" radius={[3, 3, 0, 0]} />
                       </BarChart>
@@ -673,8 +673,8 @@ export const ManagementReport: React.FC = () => {
                     <ResponsiveContainer width="100%" height={200}>
                       <BarChart data={monthlyData} margin={{ top: 5, right: 16, left: -10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                        <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                        <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                         <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                         <Bar dataKey="tasks_done" name={t('trendCharts.completedTasks', 'Erledigt')} fill="#10b981" radius={[3, 3, 0, 0]} />
                       </BarChart>
@@ -695,7 +695,7 @@ export const ManagementReport: React.FC = () => {
                     <CardHeader>
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold dark:text-white text-sm">{k.title}</h3>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.status === 'on_target' ? 'bg-green-100 text-green-700' : k.status === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${k.status === 'on_target' ? 'bg-green-100 text-green-700' : k.status === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
                           {t('trendCharts.current', { value: k.current_value ?? '–', defaultValue: 'Aktuell: {{value}}' })}
                         </span>
                         <span className="text-xs text-gray-500 dark:text-slate-400 ml-auto">{t('trendCharts.targetLabel', { target: k.target, defaultValue: 'Ziel: {{target}}' })}</span>
@@ -705,12 +705,12 @@ export const ManagementReport: React.FC = () => {
                       <ResponsiveContainer width="100%" height={180}>
                         <LineChart data={chartData} margin={{ top: 5, right: 16, left: -10, bottom: 5 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                          <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                          <YAxis tick={{ fontSize: 10 }} />
+                          <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                          <YAxis tick={{ fontSize: 12 }} />
                           <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                           {!isNaN(targetNum) && (
                             <ReferenceLine y={targetNum} stroke="#10b981" strokeDasharray="4 2"
-                              label={{ value: t('trendCharts.targetRefLine', { target: k.target, defaultValue: 'Ziel {{target}}' }), fontSize: 10, fill: '#10b981', position: 'right' }} />
+                              label={{ value: t('trendCharts.targetRefLine', { target: k.target, defaultValue: 'Ziel {{target}}' }), fontSize: 12, fill: '#10b981', position: 'right' }} />
                           )}
                           <Line type="monotone" dataKey="value" name={k.title} stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                         </LineChart>
@@ -759,7 +759,7 @@ export const ManagementReport: React.FC = () => {
                   ].map(item => (
                     <div key={item.label} className="flex items-start gap-2 p-3 bg-gray-50 dark:bg-slate-800/50 rounded-xl">
                       <item.icon size={15} className={`${item.color} mt-0.5 shrink-0`} />
-                      <div><p className="text-xl font-bold dark:text-white">{item.value}</p><p className="text-xs font-medium text-gray-500 dark:text-slate-400">{item.label}</p><p className="text-[10px] text-gray-500 dark:text-gray-400">{item.sub}</p></div>
+                      <div><p className="text-xl font-bold dark:text-white">{item.value}</p><p className="text-xs font-medium text-gray-500 dark:text-slate-400">{item.label}</p><p className="text-xs text-gray-500 dark:text-gray-400">{item.sub}</p></div>
                     </div>
                   ))}
                 </div>

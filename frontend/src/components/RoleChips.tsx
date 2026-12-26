@@ -17,7 +17,7 @@ export const RoleChip: React.FC<{ role: RoleRef; customRoles?: CustomRole[] }> =
     : role.name || customRoles?.find(c => c.id === role.custom_role_id)?.name || `#${role.custom_role_id}`;
   const custom = !role.system_role;
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${custom
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${custom
       ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
       : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'}`}>
       <ShieldCheck size={11} />{label}
@@ -52,7 +52,7 @@ export const RolePicker: React.FC<{
       <input type="checkbox" className="mt-0.5" disabled={disabled} checked={selected.has(roleKey(r))} onChange={() => toggle(r)} />
       <span>
         <span className="block text-sm font-medium text-gray-800 dark:text-slate-200">{label}</span>
-        {hint && <span className="block text-[11px] text-gray-500 dark:text-slate-400">{hint}</span>}
+        {hint && <span className="block text-xs text-gray-500 dark:text-slate-400">{hint}</span>}
       </span>
     </label>
   );

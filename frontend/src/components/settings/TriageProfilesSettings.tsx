@@ -95,7 +95,7 @@ export const TriageProfilesSettings: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <Input value={r.requirement} onChange={e => updateReq(key, idx, { requirement: e.target.value })} placeholder={t('triageProfiles.requirementPlaceholder')} />
                           </div>
-                          <label className="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-slate-400 whitespace-nowrap" title={t('triageProfiles.mandatoryHint')}>
+                          <label className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap" title={t('triageProfiles.mandatoryHint')}>
                             <input type="checkbox" checked={r.mandatory} onChange={e => updateReq(key, idx, { mandatory: e.target.checked })} className="w-3.5 h-3.5 rounded accent-blue-600" />
                             {t('triageProfiles.mandatory')}
                           </label>
@@ -107,7 +107,7 @@ export const TriageProfilesSettings: React.FC = () => {
 
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('triageProfiles.reference')}</label>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">{t('triageProfiles.referenceHint')}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{t('triageProfiles.referenceHint')}</p>
                       <textarea
                         value={p.reference}
                         onChange={e => update(key, { reference: e.target.value })}

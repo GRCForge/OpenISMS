@@ -167,13 +167,13 @@ export const Users: React.FC = () => {
                         {(u.groups || []).length === 0
                           ? <span className="text-xs text-gray-500 dark:text-slate-500">{t('users:noGroups')}</span>
                           : (u.groups || []).map(g => (
-                            <span key={g.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300" title={g.source === 'sso' ? t('users:groupFromSso') : undefined}>
+                            <span key={g.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300" title={g.source === 'sso' ? t('users:groupFromSso') : undefined}>
                               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: g.color || '#9ca3af' }} />{g.name}{g.source === 'sso' ? ' · SSO' : ''}
                             </span>
                           ))}
                       </div>
                       <RoleChips roles={u.access_roles} customRoles={customRoles}
-                        empty={<span className="text-[11px] font-medium text-red-600 dark:text-red-400">{t('users:noRole')}</span>} />
+                        empty={<span className="text-xs font-medium text-red-600 dark:text-red-400">{t('users:noRole')}</span>} />
                     </div>
                   </Td>
                   <Td className="text-sm dark:text-slate-400">{u.department || '–'}</Td>
@@ -240,7 +240,7 @@ export const Users: React.FC = () => {
                           <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: g.color }} />{g.name}
                         </span>
                         <RoleChips roles={g.roles} customRoles={customRoles}
-                          empty={<span className="text-[11px] text-gray-500 dark:text-slate-500">{t('users:form.groupWithoutRoles')}</span>} />
+                          empty={<span className="text-xs text-gray-500 dark:text-slate-500">{t('users:form.groupWithoutRoles')}</span>} />
                       </span>
                     </label>
                   ))}

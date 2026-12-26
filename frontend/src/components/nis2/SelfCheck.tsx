@@ -308,29 +308,29 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
         <Card><CardBody className="py-3">
           <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.stats.completion')}</p>
           <p className="text-2xl font-bold dark:text-white">{stats?.completion ?? 0}%</p>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('selfCheck.stats.answeredOf', { answered: stats?.answered ?? 0, total: stats?.applicable ?? 0 })}</p>
+          <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.stats.answeredOf', { answered: stats?.answered ?? 0, total: stats?.applicable ?? 0 })}</p>
         </CardBody></Card>
         <Card><CardBody className="py-3">
           <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.stats.rate')}</p>
           <p className="text-2xl font-bold dark:text-white">{stats?.answered ? `${stats.rate}%` : '—'}</p>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">
+          <p className="text-xs text-gray-600 dark:text-slate-400">
             {stats?.maturity ? t('stats.maturity', { level: stats.maturity }) : t('selfCheck.stats.noAnswers')}
           </p>
         </CardBody></Card>
         <Card><CardBody className="py-3">
           <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.open')}</p>
           <p className="text-2xl font-bold text-red-700 dark:text-red-400">{stats?.gap_counts.open ?? 0}</p>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('selfCheck.gap.openHint')}</p>
+          <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.openHint')}</p>
         </CardBody></Card>
         <Card><CardBody className="py-3">
           <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.partial')}</p>
           <p className="text-2xl font-bold text-orange-700 dark:text-orange-400">{stats?.gap_counts.partial ?? 0}</p>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('selfCheck.gap.partialHint')}</p>
+          <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.partialHint')}</p>
         </CardBody></Card>
         <Card><CardBody className="py-3">
           <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.undocumented')}</p>
           <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{stats?.gap_counts.undocumented ?? 0}</p>
-          <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('selfCheck.gap.undocumentedHint')}</p>
+          <p className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.gap.undocumentedHint')}</p>
         </CardBody></Card>
       </div>
 
@@ -371,10 +371,10 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
               {stat && (
                 <span className="ml-auto flex items-center gap-2">
                   {stat.unanswered > 0 && (
-                    <span className="text-[11px] text-gray-600 dark:text-slate-400">{t('selfCheck.openQuestions', { count: stat.unanswered })}</span>
+                    <span className="text-xs text-gray-600 dark:text-slate-400">{t('selfCheck.openQuestions', { count: stat.unanswered })}</span>
                   )}
                   <span className="text-xs font-bold text-gray-700 dark:text-slate-300">{stat.answered ? `${stat.rate}%` : '—'}</span>
-                  <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[stat.status]}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[stat.status]}`}>
                     {t(`selfCheck.status.${stat.status}`)}
                   </span>
                 </span>
@@ -385,18 +385,18 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
                 {list.map(item => (
                   <div key={item.id} className="p-4 space-y-3">
                     <div className="flex flex-wrap items-start gap-2">
-                      <span className="font-mono text-[11px] text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{item.question_ref}</span>
+                      <span className="font-mono text-xs text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{item.question_ref}</span>
                       <p className="text-sm dark:text-slate-200 flex-1 min-w-[16rem]">{item.question}</p>
-                      <span className="font-mono text-[11px] text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{item.article_ref}</span>
+                      <span className="font-mono text-xs text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{item.article_ref}</span>
                       {item.obligation === 'recommended' && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">
                           {t('obligation.recommended')}
                         </span>
                       )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
                           {t('selfCheck.axis.implementation')}
                         </p>
                         <div className="flex gap-1.5" role="group" aria-label={`${item.question_ref} ${t('selfCheck.axis.implementation')}`}>
@@ -414,7 +414,7 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
                         </div>
                       </div>
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
                           {t('selfCheck.axis.evidence')}
                         </p>
                         <div className="flex gap-1.5" role="group" aria-label={`${item.question_ref} ${t('selfCheck.axis.evidence')}`}>
@@ -435,7 +435,7 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
                     {canEdit && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor={`ev-${item.id}`} className="block text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
+                          <label htmlFor={`ev-${item.id}`} className="block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
                             {t('selfCheck.evidenceSource')}
                           </label>
                           <input id={`ev-${item.id}`} defaultValue={item.evidence_source ?? ''}
@@ -444,7 +444,7 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
                             className="w-full bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" />
                         </div>
                         <div>
-                          <label htmlFor={`no-${item.id}`} className="block text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
+                          <label htmlFor={`no-${item.id}`} className="block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
                             {t('modal.notes')}
                           </label>
                           <input id={`no-${item.id}`} defaultValue={item.notes ?? ''}
@@ -474,10 +474,10 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
               <Card key={gap.id}>
                 <CardBody className="py-3">
                   <div className="flex flex-wrap items-start gap-2">
-                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0 ${GAP_STYLE[gap.kind]}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${GAP_STYLE[gap.kind]}`}>
                       {t(`selfCheck.gapKind.${gap.kind}`)}
                     </span>
-                    <span className="font-mono text-[11px] text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{gap.article_ref}</span>
+                    <span className="font-mono text-xs text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{gap.article_ref}</span>
                     <span className="text-xs text-gray-600 dark:text-slate-400 shrink-0 mt-0.5">{gap.category}</span>
                     <div className="flex-1 min-w-[18rem]">
                       <p className="text-sm dark:text-slate-200">{gap.question}</p>
@@ -531,12 +531,12 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
                       </>
                     )}
                     <span className="flex gap-1">
-                      {open > 0 && <span className={`text-[11px] px-1.5 py-0.5 rounded ${GAP_STYLE.open}`} title={t('selfCheck.gapKind.open')}><AlertTriangle size={10} className="inline mr-0.5" aria-hidden="true" />{open}</span>}
-                      {partial > 0 && <span className={`text-[11px] px-1.5 py-0.5 rounded ${GAP_STYLE.partial}`} title={t('selfCheck.gapKind.partial')}>{partial}</span>}
-                      {undoc > 0 && <span className={`text-[11px] px-1.5 py-0.5 rounded ${GAP_STYLE.undocumented}`} title={t('selfCheck.gapKind.undocumented')}><FileWarning size={10} className="inline mr-0.5" aria-hidden="true" />{undoc}</span>}
+                      {open > 0 && <span className={`text-xs px-1.5 py-0.5 rounded ${GAP_STYLE.open}`} title={t('selfCheck.gapKind.open')}><AlertTriangle size={10} className="inline mr-0.5" aria-hidden="true" />{open}</span>}
+                      {partial > 0 && <span className={`text-xs px-1.5 py-0.5 rounded ${GAP_STYLE.partial}`} title={t('selfCheck.gapKind.partial')}>{partial}</span>}
+                      {undoc > 0 && <span className={`text-xs px-1.5 py-0.5 rounded ${GAP_STYLE.undocumented}`} title={t('selfCheck.gapKind.undocumented')}><FileWarning size={10} className="inline mr-0.5" aria-hidden="true" />{undoc}</span>}
                     </span>
                     {a.measure_status && (
-                      <span className="text-[11px] text-gray-600 dark:text-slate-400 w-32 text-right">
+                      <span className="text-xs text-gray-600 dark:text-slate-400 w-32 text-right">
                         {t('selfCheck.measureStatus')}: {t(`status.${a.measure_status}`)}
                       </span>
                     )}
@@ -551,7 +551,7 @@ export const SelfCheck: React.FC<Props> = ({ canEdit, canManage, onAnswered }) =
       <Modal open={importOpen} onClose={() => setImportOpen(false)} title={t('selfCheck.import.title')} size="lg">
         <div className="space-y-3">
           <p className="text-sm text-gray-700 dark:text-slate-300">{t('selfCheck.import.intro')}</p>
-          <pre className="text-[11px] bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-2 overflow-x-auto text-gray-700 dark:text-slate-300">{'q1;Ja;Ja\nq2;Teilweise;Ja\nq3;Ja;Ja;Schulungsnachweis 2026'}</pre>
+          <pre className="text-xs bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-2 overflow-x-auto text-gray-700 dark:text-slate-300">{'q1;Ja;Ja\nq2;Teilweise;Ja\nq3;Ja;Ja;Schulungsnachweis 2026'}</pre>
           <div>
             <label htmlFor="sc-import" className="block text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">{t('selfCheck.import.label')}</label>
             <textarea id="sc-import" rows={10} value={importText} onChange={e => setImportText(e.target.value)}

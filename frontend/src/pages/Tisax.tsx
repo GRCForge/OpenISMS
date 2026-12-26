@@ -241,7 +241,7 @@ const RequirementsTab: React.FC = () => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs text-gray-500 dark:text-slate-400">{r.ref}</span>
                           <span className="font-medium text-sm dark:text-slate-200">{r.title}</span>
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${reqStatusColors[r.status]}`}>
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${reqStatusColors[r.status]}`}>
                             {reqStatusLabels[r.status]}
                           </span>
                         </div>
@@ -273,7 +273,7 @@ const RequirementsTab: React.FC = () => {
                             );
                           })}
                         </div>
-                        <span className="text-[11px] text-gray-500 dark:text-slate-400 w-11">{t('requirementsTab.maturity.target', { target: r.target_level })}</span>
+                        <span className="text-xs text-gray-500 dark:text-slate-400 w-11">{t('requirementsTab.maturity.target', { target: r.target_level })}</span>
                         {canWrite && (
                           <div className="flex gap-1">
                             <IconButton label={t('common:actions.edit')} onClick={() => openEdit(r)}><Pencil size={14} /></IconButton>
@@ -555,7 +555,7 @@ export const Tisax: React.FC = () => {
                   <Td>
                     <p className="font-medium dark:text-slate-200 line-clamp-2">{i.scope_description}</p>
                     {i.auditor_company && (
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">{i.auditor_company}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{i.auditor_company}</p>
                     )}
                   </Td>
                   <Td>

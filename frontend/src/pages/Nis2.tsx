@@ -471,7 +471,7 @@ export const Nis2: React.FC = () => {
             <div>
               <p className="text-2xl font-bold dark:text-white">{s.value}</p>
               <p className="text-xs text-gray-600 dark:text-slate-400">{s.label}</p>
-              {'hint' in s && s.hint ? <p className="text-[11px] text-gray-600 dark:text-slate-400">{s.hint}</p> : null}
+              {'hint' in s && s.hint ? <p className="text-xs text-gray-600 dark:text-slate-400">{s.hint}</p> : null}
             </div>
           </CardBody></Card>
         ))}
@@ -526,7 +526,7 @@ export const Nis2: React.FC = () => {
                             <Td className={m.parent_ref ? 'pl-8 sm:pl-10' : ''}>
                               <span className={`font-mono text-xs whitespace-nowrap ${isContainer ? 'font-semibold text-gray-700 dark:text-slate-300' : 'text-gray-600 dark:text-slate-400'}`}>{m.article_ref}</span>
                               {m.bsig_ref && !m.parent_ref && (
-                                <span className="block font-mono text-[10px] text-gray-600 dark:text-slate-400 whitespace-nowrap">{m.bsig_ref}</span>
+                                <span className="block font-mono text-xs text-gray-600 dark:text-slate-400 whitespace-nowrap">{m.bsig_ref}</span>
                               )}
                             </Td>
                             <Td className={m.parent_ref ? 'pl-4' : ''}>
@@ -541,7 +541,7 @@ export const Nis2: React.FC = () => {
                                     // fehlte. Wen sie nicht betrifft, sieht
                                     // hier, warum, und setzt sie auf "nicht
                                     // anwendbar".
-                                    <p className="inline-flex items-start gap-1 text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded px-1.5 py-0.5 mt-1">
+                                    <p className="inline-flex items-start gap-1 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded px-1.5 py-0.5 mt-1">
                                       <Info size={11} aria-hidden="true" className="mt-px shrink-0" />
                                       <span>{m.scope_note}</span>
                                     </p>
@@ -554,7 +554,7 @@ export const Nis2: React.FC = () => {
                                 </div>
                               </div>
                             </Td>
-                            <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${OBLIGATION_COLORS[m.obligation] ?? OBLIGATION_COLORS.required}`}>{t(`obligation.${m.obligation ?? 'required'}`)}</span></Td>
+                            <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${OBLIGATION_COLORS[m.obligation] ?? OBLIGATION_COLORS.required}`}>{t(`obligation.${m.obligation ?? 'required'}`)}</span></Td>
                             <Td>
                               {isContainer ? (
                                 // Abgeleitet statt gesetzt: Die Klammer ist
@@ -563,10 +563,10 @@ export const Nis2: React.FC = () => {
                                   <span className="w-14 bg-gray-200 dark:bg-slate-700 rounded-full h-1.5 shrink-0">
                                     <span className="bg-blue-500 h-1.5 rounded-full block transition-all" style={{ width: `${childPct}%` }} />
                                   </span>
-                                  <span className="text-[11px] text-gray-700 dark:text-slate-300 whitespace-nowrap">{t('subCriteria.progress', { done: doneCount, total: counted.length })}</span>
+                                  <span className="text-xs text-gray-700 dark:text-slate-300 whitespace-nowrap">{t('subCriteria.progress', { done: doneCount, total: counted.length })}</span>
                                 </span>
                               ) : (
-                                <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColors[m.implementation_status]}`}>{statusLabels[m.implementation_status]}</span>
+                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[m.implementation_status]}`}>{statusLabels[m.implementation_status]}</span>
                               )}
                             </Td>
                             <Td>{m.deadline ? <span className={`text-xs font-medium ${overdue ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'}`}>{format(new Date(m.deadline), 'dd.MM.yyyy')}{overdue && ' ⚠'}</span> : <span className="text-gray-300 dark:text-slate-600">–</span>}</Td>
@@ -578,14 +578,14 @@ export const Nis2: React.FC = () => {
                               <td />
                               <td colSpan={6} className="px-4 py-3">
                                 <p className="text-xs text-gray-600 dark:text-slate-400 leading-relaxed">{t('measures.' + m.article_ref + '.description', { defaultValue: m.description })}</p>
-                                {m.evidence && <div className="mt-2"><span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('description.evidence')}</span><span className="text-xs text-gray-600 dark:text-slate-400">{m.evidence}</span></div>}
+                                {m.evidence && <div className="mt-2"><span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('description.evidence')}</span><span className="text-xs text-gray-600 dark:text-slate-400">{m.evidence}</span></div>}
                                 {!!m.references?.length && (
                                   // Der Katalog sagt, was geschuldet ist; die
                                   // Quelle sagt, wie. Sie gehoert an das
                                   // Kriterium und nicht in eine Linksammlung,
                                   // die niemand oeffnet.
                                   <div className="mt-2">
-                                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('description.references')}</span>
+                                    <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('description.references')}</span>
                                     <ul className="mt-0.5 space-y-0.5">
                                       {m.references.map((ref, i) => (
                                         <li key={i} className="text-xs text-gray-600 dark:text-slate-400">
@@ -657,7 +657,7 @@ export const Nis2: React.FC = () => {
 
       <Modal open={!!editMeasure} onClose={() => setEditMeasure(null)} title={editMeasure ? `${editMeasure.article_ref} – ${t('measures.' + editMeasure.article_ref + '.title', { defaultValue: editMeasure.title })}` : ''} size="lg">
         <form onSubmit={saveEdit} className="space-y-4">
-          {editMeasure && <div className="flex gap-2 flex-wrap"><span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{getCategoryLabel(editMeasure.category)}</span></div>}
+          {editMeasure && <div className="flex gap-2 flex-wrap"><span className="text-xs px-2 py-0.5 rounded-full font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{getCategoryLabel(editMeasure.category)}</span></div>}
           <Select label={t('modal.status')} value={editForm.implementation_status} onChange={e => setEditForm({ ...editForm, implementation_status: e.target.value as ImplStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite} />
           <SearchableSelect label={t('modal.responsible')} value={editForm.responsible_id} onChange={val => setEditForm({ ...editForm, responsible_id: val })} options={[{ value: '', label: t('modal.nobody') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} disabled={!canWrite} />
           <div className="flex flex-col gap-1">

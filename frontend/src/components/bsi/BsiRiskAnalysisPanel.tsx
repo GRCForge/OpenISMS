@@ -103,7 +103,7 @@ export const BsiRiskAnalysisPanel: React.FC<Props> = ({ domain, canEdit }) => {
 
   const reload = async () => { await loadOverview(); if (selected != null) await loadDetail(selected); };
   const protectionBadge = (p: Protection | null | undefined) => p
-    ? <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${protectionColors[p]}`}>{t(`riskAnalysis.protection.${p}`)}</span>
+    ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${protectionColors[p]}`}>{t(`riskAnalysis.protection.${p}`)}</span>
     : <span className="text-xs text-gray-500 dark:text-slate-400">{t('riskAnalysis.noProtectionNeed')}</span>;
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
@@ -302,7 +302,7 @@ export const BsiRiskAnalysisPanel: React.FC<Props> = ({ domain, canEdit }) => {
               <tr key={r.threat.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 align-top">
                 <Td>
                   <p className="text-sm dark:text-slate-200"><span className="font-mono text-xs text-gray-600 dark:text-slate-400">{r.threat.code}</span> {r.threat.title}</p>
-                  {r.additional && <span className="text-[11px] text-blue-700 dark:text-blue-300">{t('riskAnalysis.additional')}</span>}
+                  {r.additional && <span className="text-xs text-blue-700 dark:text-blue-300">{t('riskAnalysis.additional')}</span>}
                   {r.relevance_note && <p className="text-xs text-gray-500 dark:text-slate-400">{r.relevance_note}</p>}
                 </Td>
                 <Td className="text-xs dark:text-slate-300">{r.relevant == null ? t('riskAnalysis.notAssessed') : r.relevant ? t('riskAnalysis.yes') : t('riskAnalysis.no')}</Td>

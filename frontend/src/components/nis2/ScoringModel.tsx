@@ -124,7 +124,7 @@ export const ScoringModelEditor: React.FC<Props> = ({ canEdit, onChanged }) => {
                 value={pct(model.implementation_weight)}
                 onChange={e => set('implementation_weight', Number(e.target.value) / 100)}
                 className="w-full accent-blue-600 disabled:opacity-60" />
-              <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('scoring.weightHint')}</p>
+              <p className="text-xs text-gray-600 dark:text-slate-400">{t('scoring.weightHint')}</p>
             </div>
             <div>
               <label htmlFor="sc-partly" className="block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400 mb-1">
@@ -134,7 +134,7 @@ export const ScoringModelEditor: React.FC<Props> = ({ canEdit, onChanged }) => {
                 value={pct(model.partly_value)}
                 onChange={e => set('partly_value', Number(e.target.value) / 100)}
                 className="w-full accent-blue-600 disabled:opacity-60" />
-              <p className="text-[11px] text-gray-600 dark:text-slate-400">{t('scoring.partlyHint')}</p>
+              <p className="text-xs text-gray-600 dark:text-slate-400">{t('scoring.partlyHint')}</p>
             </div>
           </div>
 
@@ -152,7 +152,7 @@ export const ScoringModelEditor: React.FC<Props> = ({ canEdit, onChanged }) => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(['l5', 'l4', 'l3', 'l2'] as const).map(key => (
                 <div key={key}>
-                  <label htmlFor={`sc-${key}`} className="block text-[11px] text-gray-600 dark:text-slate-400 mb-0.5">
+                  <label htmlFor={`sc-${key}`} className="block text-xs text-gray-600 dark:text-slate-400 mb-0.5">
                     {t(`scoring.level.${key}`)}
                   </label>
                   <div className="flex items-center gap-1">
@@ -165,7 +165,7 @@ export const ScoringModelEditor: React.FC<Props> = ({ canEdit, onChanged }) => {
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-gray-600 dark:text-slate-400 mt-1">{t('scoring.maturityHint')}</p>
+            <p className="text-xs text-gray-600 dark:text-slate-400 mt-1">{t('scoring.maturityHint')}</p>
           </div>
 
           {/* Das Beispiel rechnet mit, waehrend geschoben wird. Ohne das bleibt

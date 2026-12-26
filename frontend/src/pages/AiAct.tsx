@@ -325,7 +325,7 @@ export const AiAct: React.FC = () => {
                 >
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.name}</p>
-                    {i.use_case && <p className="text-[11px] text-gray-500 line-clamp-1 dark:text-gray-400">{i.use_case}</p>}
+                    {i.use_case && <p className="text-xs text-gray-500 line-clamp-1 dark:text-gray-400">{i.use_case}</p>}
                   </Td>
                   <Td>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${riskCategoryColors[i.risk_category]}`}>
@@ -589,7 +589,7 @@ export const AiAct: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900 dark:text-white truncate" title={doc.original_name}>{doc.original_name}</p>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500 dark:text-slate-400">
                           <span className="font-medium px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-slate-700 uppercase tracking-wider">{doc.category}</span>
                           <span>{(doc.size / 1024).toFixed(0)} KB</span>
                           <span>• {new Date(doc.created_at).toLocaleDateString()}</span>

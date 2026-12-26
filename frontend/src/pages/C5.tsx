@@ -319,9 +319,9 @@ export const C5: React.FC = () => {
                       <span className="text-xs font-mono text-gray-500 dark:text-slate-400 w-16 shrink-0">{item.criterion_id}</span>
                       <span className="flex-1 text-sm dark:text-slate-200 min-w-0">{item.title}</span>
                       <div className="flex items-center gap-1 shrink-0">
-                        {item.pqc_relevant && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300" title="Post-Quantum Cryptography relevant">PQC</span>}
-                        {item.cc_relevant && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300" title="Confidential Computing relevant">CC</span>}
-                        {item.has_sharpen && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300" title={t('kpi.sharpenTooltip')}>⬆</span>}
+                        {item.pqc_relevant && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300" title="Post-Quantum Cryptography relevant">PQC</span>}
+                        {item.cc_relevant && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300" title="Confidential Computing relevant">CC</span>}
+                        {item.has_sharpen && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300" title={t('kpi.sharpenTooltip')}>⬆</span>}
                       </div>
                       <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded shrink-0 ${STATUS_COLORS[item.implementation_status]}`}>
                         {STATUS_ICON[item.implementation_status]}

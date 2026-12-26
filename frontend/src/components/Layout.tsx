@@ -265,7 +265,7 @@ export const Layout: React.FC = () => {
           {!sidebarCollapsed && overdueCount > 0 && (
             <div className="flex items-center gap-2 px-3 py-2 mb-3 bg-red-500/10 border border-red-500/20 rounded-xl animate-pulse">
               <AlertTriangle size={13} className="text-red-400 shrink-0" />
-              <p className="text-[10px] font-bold text-red-300 uppercase tracking-tight">
+              <p className="text-xs font-semibold text-red-600 dark:text-red-300">
                 {t('nav:overdueReviews', { count: overdueCount })}
               </p>
             </div>
@@ -306,7 +306,7 @@ export const Layout: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold leading-none truncate text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{user?.name}</p>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-400 font-bold uppercase tracking-wider mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">
                       {t(`common:roles.${user?.role ?? 'viewer'}`)}
                     </p>
                   </div>
@@ -320,7 +320,7 @@ export const Layout: React.FC = () => {
                 </button>
                 <LanguageSwitcher />
               </div>
-              {version && <p className="text-center text-[10px] text-slate-500 dark:text-slate-400 mt-2 font-mono">OpenISMS v{version} · © 2026 Maximilian Herz</p>}
+              {version && <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2 font-mono">OpenISMS v{version} · © 2026 Maximilian Herz</p>}
             </>
           )}
         </div>
@@ -338,7 +338,7 @@ export const Layout: React.FC = () => {
               <div>
                 <h3 className="text-xl font-bold dark:text-white">{user?.name}</h3>
                 <p className="text-sm text-gray-500 dark:text-slate-400">{user?.email}</p>
-                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">
+                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">
                   <Shield size={10} />
                   {t(`common:roles.${user?.role ?? 'viewer'}`)}
                 </div>
@@ -347,11 +347,11 @@ export const Layout: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border dark:border-slate-800 bg-white dark:bg-slate-900/50">
-                <p className="text-[10px] font-bold uppercase text-gray-500 mb-1 dark:text-gray-400">{t('profile:department')}</p>
+                <p className="text-xs font-bold uppercase text-gray-500 mb-1 dark:text-gray-400">{t('profile:department')}</p>
                 <p className="text-sm font-medium dark:text-slate-200">{user?.department || t('profile:noDepartment')}</p>
               </div>
               <div className="p-4 rounded-xl border dark:border-slate-800 bg-white dark:bg-slate-900/50">
-                <p className="text-[10px] font-bold uppercase text-gray-500 mb-1 dark:text-gray-400">{t('profile:loginMethod')}</p>
+                <p className="text-xs font-bold uppercase text-gray-500 mb-1 dark:text-gray-400">{t('profile:loginMethod')}</p>
                 <p className="text-sm font-medium dark:text-slate-200 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]" />
                   {user?.email.includes('.local') || user?.id.toString().startsWith('local-') || !user?.email.includes('@')
@@ -477,7 +477,7 @@ export const Layout: React.FC = () => {
                         <Fingerprint size={16} className="text-green-500 shrink-0" />
                         <div>
                           <p className="text-sm font-medium dark:text-slate-200">{pk.name}</p>
-                          <p className="text-[10px] text-gray-500 dark:text-slate-400">
+                          <p className="text-xs text-gray-500 dark:text-slate-400">
                             {pk.device_type === 'singleDevice' ? t('profile:passkeys.deviceBound') : t('profile:passkeys.synced')}
                             {pk.backed_up ? ` · ${t('profile:passkeys.cloudBackup')}` : ''}
                             {' · '}{t('profile:passkeys.registered')} {new Date(pk.created_at).toLocaleDateString()}
@@ -515,7 +515,7 @@ export const Layout: React.FC = () => {
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-xs font-bold dark:text-slate-200 truncate">{token.name}</p>
-                            <p className="text-[10px] text-gray-500 dark:text-slate-400">
+                            <p className="text-xs text-gray-500 dark:text-slate-400">
                               {t('profile:apiTokens.created')} {new Date(token.created_at).toLocaleDateString()}
                               {token.expires_at ? (
                                 <span className={isExpired ? ' text-red-500 ml-1.5' : ' ml-1.5'}>
@@ -531,7 +531,7 @@ export const Layout: React.FC = () => {
                         {createdToken?.id === token.id ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <div className="flex-1 px-2.5 py-1.5 rounded bg-white dark:bg-slate-950 border dark:border-slate-850 font-mono text-[10px] break-all text-gray-600 dark:text-slate-300 select-all">
+                              <div className="flex-1 px-2.5 py-1.5 rounded bg-white dark:bg-slate-950 border dark:border-slate-850 font-mono text-xs break-all text-gray-600 dark:text-slate-300 select-all">
                                 {createdToken.token}
                               </div>
                               <button
@@ -543,10 +543,10 @@ export const Layout: React.FC = () => {
                                 {copiedTokens[token.id] ? <Check size={13} className="text-green-500" /> : <Copy size={13} />}
                               </button>
                             </div>
-                            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">{t('profile:apiTokens.copyNow')}</p>
+                            <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">{t('profile:apiTokens.copyNow')}</p>
                           </div>
                         ) : (
-                          <div className="px-2.5 py-1.5 rounded bg-white dark:bg-slate-950 border dark:border-slate-850 font-mono text-[10px] text-gray-500 dark:text-slate-400 select-all">
+                          <div className="px-2.5 py-1.5 rounded bg-white dark:bg-slate-950 border dark:border-slate-850 font-mono text-xs text-gray-500 dark:text-slate-400 select-all">
                             {token.token_prefix ? `${token.token_prefix}…` : '••••••••'}
                           </div>
                         )}
@@ -611,7 +611,7 @@ export const Layout: React.FC = () => {
           >
             <Search size={14} />
             <span className="text-xs">{t('common:filters.searchPlaceholder')}</span>
-            <kbd className="font-mono text-[10px] px-1 py-0.5 bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded ml-1">⌘K</kbd>
+            <kbd className="font-mono text-xs px-1 py-0.5 bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded ml-1">⌘K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1">
             <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors" title={t(`nav:theme.${theme === 'light' ? 'dark' : 'light'}`)}

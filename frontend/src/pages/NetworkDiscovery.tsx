@@ -696,7 +696,7 @@ export const NetworkDiscovery: React.FC = () => {
                       <p className="text-sm font-medium dark:text-slate-200">{s.title}</p>
                       <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{s.desc}</p>
                       {s.n === 3 && (
-                        <code className="block mt-1 text-[11px] bg-gray-900 dark:bg-black text-green-400 px-3 py-1.5 rounded font-mono">
+                        <code className="block mt-1 text-xs bg-gray-900 dark:bg-black text-green-400 px-3 py-1.5 rounded font-mono">
                           {platform === 'windows'
                             ? 'powershell -ExecutionPolicy Bypass -File .\\isms-discovery-agent.ps1'
                             : 'chmod +x isms-discovery-agent.sh && ./isms-discovery-agent.sh'}
@@ -901,10 +901,10 @@ export const NetworkDiscovery: React.FC = () => {
                             <div className="space-y-1">
                               <div className="font-semibold text-gray-900 dark:text-slate-100 text-sm">{item.name}</div>
                               <div className="flex gap-1 flex-wrap">
-                                <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${quellenFarbe(item.source)}`}>
+                                <span className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded ${quellenFarbe(item.source)}`}>
                                   {quellenName(item.source)}
                                 </span>
-                                <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                                <span className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded ${
                                   item.asset_type === 'hardware'
                                     ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                                     : 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400'
@@ -913,7 +913,7 @@ export const NetworkDiscovery: React.FC = () => {
                                 </span>
                                 {item.matched_asset_id && (
                                   <span
-                                    className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                    className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                                     title={t('staged.matchedBadgeTitle', { version: item.matched_asset_version || '—' })}
                                   >
                                     {t('staged.matchedBadge')}
@@ -937,12 +937,12 @@ export const NetworkDiscovery: React.FC = () => {
                               {item.source === 'network-scan' && item.open_ports ? (
                                 <div className="flex flex-wrap gap-1">
                                   {(JSON.parse(item.open_ports) as {port: number; service: string}[]).slice(0, 4).map(p => (
-                                    <span key={p.port} className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getServiceColor(p.service)}`}>
+                                    <span key={p.port} className={`px-1.5 py-0.5 rounded text-xs font-medium ${getServiceColor(p.service)}`}>
                                       {p.service}
                                     </span>
                                   ))}
                                   {JSON.parse(item.open_ports).length > 4 && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] text-gray-500 dark:text-slate-400">
+                                    <span className="px-1.5 py-0.5 rounded text-xs text-gray-500 dark:text-slate-400">
                                       +{JSON.parse(item.open_ports).length - 4}
                                     </span>
                                   )}
@@ -955,7 +955,7 @@ export const NetworkDiscovery: React.FC = () => {
                             </div>
                           </Td>
                           <Td>
-                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                            <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
                               item.status === 'pending'
                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400'
                                 : item.status === 'approved'

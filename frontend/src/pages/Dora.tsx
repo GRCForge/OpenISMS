@@ -411,7 +411,7 @@ export const Dora: React.FC = () => {
                 >
                   <Td>
                     <p className="font-medium dark:text-slate-200">{i.name}</p>
-                    {i.contact_name && <p className="text-[11px] text-gray-500 dark:text-gray-400">{i.contact_name}</p>}
+                    {i.contact_name && <p className="text-xs text-gray-500 dark:text-gray-400">{i.contact_name}</p>}
                   </Td>
                   <Td className="text-gray-600 dark:text-slate-300">{i.ict_service}</Td>
                   <Td>

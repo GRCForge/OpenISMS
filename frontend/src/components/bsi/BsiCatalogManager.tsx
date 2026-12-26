@@ -165,7 +165,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
                 <Td><p className="font-medium text-sm dark:text-slate-200">{c.name}</p>{c.edition && <p className="text-xs text-gray-500 dark:text-slate-400">{c.edition}</p>}</Td>
                 <Td className="text-xs dark:text-slate-300">{t(`catalogs.format.${c.format}`)}</Td>
                 <Td className="text-xs dark:text-slate-300">{c.requirement_count}</Td>
-                <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusClass[c.status]}`}>{t(`catalogs.status.${c.status}`)}</span></Td>
+                <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusClass[c.status]}`}>{t(`catalogs.status.${c.status}`)}</span></Td>
                 <Td className="text-xs text-gray-500 dark:text-slate-400">{formatDate(new Date(c.created_at), 'dd.MM.yyyy HH:mm')}{c.importedBy ? ` · ${c.importedBy.name}` : ''}</Td>
                 <Td>
                   <div className="flex gap-1 justify-end">
@@ -184,7 +184,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
             <p className="text-sm font-semibold dark:text-white">
               {t('catalogs.diff.title', { name: selected.name, against: diff?.against ? diff.against.name : t('catalogs.diff.none') })}
             </p>
-            {selected.source_sha256 && <p className="text-[11px] font-mono text-gray-500 dark:text-slate-400 break-all">SHA-256 {selected.source_sha256}</p>}
+            {selected.source_sha256 && <p className="text-xs font-mono text-gray-500 dark:text-slate-400 break-all">SHA-256 {selected.source_sha256}</p>}
             {!diff ? <p className="text-sm text-gray-500 dark:text-slate-400">…</p> : (
               <>
                 <div className="flex gap-4 text-sm dark:text-slate-300">

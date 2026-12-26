@@ -118,7 +118,7 @@ export const InputSelect: React.FC<InputSelectProps> = ({
           className="w-full text-left px-2.5 py-1.5 text-xs rounded-md transition-colors cursor-pointer text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 font-semibold border-b border-gray-100 dark:border-slate-700/50 flex items-center justify-between"
         >
           <span>{t('ui.addEntry', { value: value.trim() })}</span>
-          <span className="text-[10px] text-gray-500 font-normal px-1 py-0.5 bg-gray-100 dark:bg-slate-700 rounded-xs dark:text-gray-400">{t('ui.new')}</span>
+          <span className="text-xs text-gray-500 font-normal px-1 py-0.5 bg-gray-100 dark:bg-slate-700 rounded-xs dark:text-gray-400">{t('ui.new')}</span>
         </button>
       )}
 

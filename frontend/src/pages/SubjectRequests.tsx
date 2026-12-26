@@ -235,7 +235,7 @@ export const SubjectRequests: React.FC = () => {
         {canWrite && (
           <Button onClick={() => { setEditId(null); setForm({ ...emptyForm }); setModalOpen(true); }} className="gap-2 shrink-0">
             <Plus size={16} />{t('newButton')}
-            <kbd className="ml-1 font-mono text-[10px] px-1.5 py-0.5 bg-blue-500/20 rounded hidden sm:inline">N</kbd>
+            <kbd className="ml-1 font-mono text-xs px-1.5 py-0.5 bg-blue-500/20 rounded hidden sm:inline">N</kbd>
           </Button>
         )}
       </div>

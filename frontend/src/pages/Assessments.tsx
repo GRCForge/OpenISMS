@@ -197,7 +197,7 @@ export const Assessments: React.FC = () => {
                       <Link to={`/assets/${a.asset_id}`} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">{a.Asset?.name || t('unknown')}</Link>
                       <div className="flex sm:hidden gap-1 mt-1">
                         <Badge size="xs" value={a.risk_level} label={riskLabels[a.risk_level] || a.risk_level} />
-                        <span className={`text-[10px] font-bold ${isOverdue ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}`}>
+                        <span className={`text-xs font-bold ${isOverdue ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}`}>
                           {a.next_review_at ? format(new Date(a.next_review_at), 'P', { locale: dateFnsLocale }) : '-'}
                         </span>
                       </div>
@@ -258,8 +258,8 @@ export const Assessments: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold dark:text-white truncate" title={tmpl.title}>{tmpl.title}</p>
-                      <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate" title={tmpl.original_name}>{tmpl.original_name}</p>
-                      {tmpl.description && <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1 line-clamp-2">{tmpl.description}</p>}
+                      <p className="text-xs text-gray-500 dark:text-slate-400 truncate" title={tmpl.original_name}>{tmpl.original_name}</p>
+                      {tmpl.description && <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 line-clamp-2">{tmpl.description}</p>}
                     </div>
                   </div>
                   <IconButton label={t('templates.download')} onClick={() => handleDownload(tmpl.id, tmpl.original_name)}><Download size={15} /></IconButton>

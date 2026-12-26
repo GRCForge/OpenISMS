@@ -71,47 +71,47 @@ const RiskFlags: React.FC<{ r: Risk }> = ({ r }) => {
   return (
     <span className="flex flex-wrap gap-1 mt-1">
       {showProgress && (
-        <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium ${progress!.overdue > 0 ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium ${progress!.overdue > 0 ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'}`}>
           <ListChecks size={9} />{progress!.percent ?? 0} %{progress!.overdue > 0 ? ` · ${progress!.overdue} ${t('items.overdue')}` : ''}
         </span>
       )}
       {r.acceptance_pending_request_id && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
           <Hourglass size={9} />{t('acceptanceFlow.pendingBadge')}
         </span>
       )}
       {r.appetite_exceeded && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" title={t('methodology.appetiteTitle', { level: r.appetite_max_level })}>
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" title={t('methodology.appetiteTitle', { level: r.appetite_max_level })}>
           <Flag size={9} />{t('methodology.appetiteExceeded')}
         </span>
       )}
       {r.needs_reassessment && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
           <RefreshCcw size={9} />{t('methodology.needsReassessmentShort', { version: r.methodology_version })}
         </span>
       )}
       {r.needs_review && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={(r.review_flag_types || []).map(x => t(`monitoring.trigger.${x}`)).join(', ')}>
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={(r.review_flag_types || []).map(x => t(`monitoring.trigger.${x}`)).join(', ')}>
           <Activity size={9} />{t('monitoring.badgeReview')}
         </span>
       )}
       {r.review_overdue && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
           <CalendarClock size={9} />{t('monitoring.badgeOverdue')}
         </span>
       )}
       {!!r.kri_breached && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
           <Gauge size={9} />{t('monitoring.badgeKri', { count: r.kri_breached })}
         </span>
       )}
       {r.acceptance_expiring && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
           <Hourglass size={9} />{t('monitoring.badgeAcceptanceExpiring', { days: r.acceptance_days_left })}
         </span>
       )}
       {r.acceptance_expired && (
-        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-[10px] font-medium bg-red-600 text-white">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0 text-xs font-medium bg-red-600 text-white">
           <Hourglass size={9} />{t('monitoring.badgeAcceptanceExpired')}
         </span>
       )}
@@ -556,9 +556,9 @@ export const Risks: React.FC = () => {
                           onClick={() => openEdit(r)}>
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
-                              <p className="font-mono text-[10px] text-gray-500 dark:text-slate-400">{r.ref}</p>
+                              <p className="font-mono text-xs text-gray-500 dark:text-slate-400">{r.ref}</p>
                               <p className="text-sm font-medium dark:text-slate-200 mt-0.5 leading-snug">{r.title}</p>
-                              <p className="text-[11px] text-gray-500 mt-0.5 dark:text-gray-400">{categoryLabels[r.category!] || r.category}</p>
+                              <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">{categoryLabels[r.category!] || r.category}</p>
                               <RiskFlags r={r} />
                             </div>
                             {canWrite && (
@@ -573,7 +573,7 @@ export const Risks: React.FC = () => {
                                 <Badge value={r.residual_level} label={levelLabels[r.residual_level]} />
                               </>
                             )}
-                            <span className="text-[10px] text-gray-500 dark:text-slate-400 ml-auto">{statusLabels[r.status]}</span>
+                            <span className="text-xs text-gray-500 dark:text-slate-400 ml-auto">{statusLabels[r.status]}</span>
                           </div>
                         </div>
                       ))}
@@ -591,7 +591,7 @@ export const Risks: React.FC = () => {
                           <Td className="font-mono text-xs text-gray-500">{r.ref}</Td>
                           <Td>
                             <p className="text-sm font-medium dark:text-slate-200">{r.title}</p>
-                            <p className="text-[11px] text-gray-500 flex items-center gap-1.5 dark:text-gray-400">
+                            <p className="text-xs text-gray-500 flex items-center gap-1.5 dark:text-gray-400">
                                <span>{categoryLabels[r.category!] || r.category}</span>
                                {(r.assets?.length || 0) > 0 && <span className="flex items-center gap-0.5"><Shield size={10} />{r.assets!.length}</span>}
                             </p>
@@ -603,8 +603,8 @@ export const Risks: React.FC = () => {
                               {r.residual_level ? (
                                 <>
                                   <Badge value={r.residual_level} label={levelLabels[r.residual_level]} />
-                                  {r.residual_override && <span title={r.residual_override_reason || ''} className="text-[10px] text-purple-700 dark:text-purple-300 font-semibold">{t('risks:levels3.overriddenShort')}</span>}
-                                  {(r.inherent_level !== r.residual_level) && <span className="text-[10px] text-green-600 font-bold">-{Math.round((r.likelihood * r.impact - (r.residual_likelihood || 0) * (r.residual_impact || 0)) / (r.likelihood * r.impact || 1) * 100)}%</span>}
+                                  {r.residual_override && <span title={r.residual_override_reason || ''} className="text-xs text-purple-700 dark:text-purple-300 font-semibold">{t('risks:levels3.overriddenShort')}</span>}
+                                  {(r.inherent_level !== r.residual_level) && <span className="text-xs text-green-600 font-bold">-{Math.round((r.likelihood * r.impact - (r.residual_likelihood || 0) * (r.residual_impact || 0)) / (r.likelihood * r.impact || 1) * 100)}%</span>}
                                 </>
                               ) : <span className="text-xs text-gray-300 italic">{t('risks:notTreated')}</span>}
                             </div>
@@ -614,7 +614,7 @@ export const Risks: React.FC = () => {
                             <div className="flex flex-col gap-1">
                               <span className="text-xs font-medium dark:text-slate-400">{statusLabels[r.status]}</span>
                               {r.status === 'accepted' && r.accepted_until && (
-                                <span className={`text-[10px] flex items-center gap-1 ${r.acceptance_expired ? 'text-red-600 dark:text-red-400 font-semibold' : r.acceptance_expiring ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}><ShieldCheck size={10} />{t('risks:acceptedUntil')} {format(new Date(r.accepted_until), 'dd.MM.yy', { locale: dateFnsLocale })}</span>
+                                <span className={`text-xs flex items-center gap-1 ${r.acceptance_expired ? 'text-red-600 dark:text-red-400 font-semibold' : r.acceptance_expiring ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}><ShieldCheck size={10} />{t('risks:acceptedUntil')} {format(new Date(r.accepted_until), 'dd.MM.yy', { locale: dateFnsLocale })}</span>
                               )}
                             </div>
                           </Td>
@@ -664,12 +664,12 @@ export const Risks: React.FC = () => {
                   <Grid3x3 className="text-blue-500" size={18} />
                   <div className="min-w-0">
                     <h2 className="text-sm font-semibold dark:text-white">{t('risks:heatmap.title')}</h2>
-                    <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate">{t('risks:methodology.versionLabel', { version: scale.version, name: scale.name })}</p>
+                    <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{t('risks:methodology.versionLabel', { version: scale.version, name: scale.name })}</p>
                   </div>
                 </div>
               </CardHeader>
               <CardBody className="pt-3 space-y-2">
-                <div className="flex rounded-lg border dark:border-slate-700 overflow-hidden text-[11px]" role="group" aria-label={t('risks:levels3.basis')}>
+                <div className="flex rounded-lg border dark:border-slate-700 overflow-hidden text-xs" role="group" aria-label={t('risks:levels3.basis')}>
                   {(['gross', 'net', 'target'] as LevelBasis[]).map(b => (
                     <button key={b} type="button" aria-pressed={heatBasis === b} onClick={() => { setHeatBasis(b); setHeatCell(null); }}
                       className={`flex-1 px-2 py-1 ${heatBasis === b ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-900 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'}`}>
@@ -678,9 +678,9 @@ export const Risks: React.FC = () => {
                   ))}
                 </div>
                 <RiskHeatmap scale={scale} counts={heatCounts} selected={heatCell} onSelect={setHeatCell} compact />
-                <p className="text-[10px] text-gray-500 dark:text-slate-400">{t('risks:heatmap.hint')}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:heatmap.hint')}</p>
                 {reassessCount > 0 && (
-                  <button type="button" onClick={() => setFlagFilter('reassess')} className="text-[11px] text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
+                  <button type="button" onClick={() => setFlagFilter('reassess')} className="text-xs text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
                     <RefreshCcw size={11} />{t('risks:heatmap.reassessPending', { count: reassessCount })}
                   </button>
                 )}
@@ -710,8 +710,8 @@ export const Risks: React.FC = () => {
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-semibold dark:text-white truncate" title={t.title}>{t.title}</p>
-                          <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate" title={t.original_name}>{t.original_name}</p>
-                          {t.description && <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-0.5 line-clamp-2">{t.description}</p>}
+                          <p className="text-xs text-gray-500 dark:text-slate-400 truncate" title={t.original_name}>{t.original_name}</p>
+                          {t.description && <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 line-clamp-2">{t.description}</p>}
                         </div>
                       </div>
                       <IconButton label="Download" onClick={() => handleDownload(t.id, t.original_name)}><Download size={14} /></IconButton>
@@ -742,7 +742,7 @@ export const Risks: React.FC = () => {
             <section className="md:col-span-2 p-4 rounded-xl border dark:border-slate-800 bg-gray-50/30 dark:bg-slate-800/20 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('risks:form.inherentSection')}</h3>
-                {formScale && <span className="text-[10px] text-gray-500 dark:text-slate-400">{t('risks:methodology.versionLabel', { version: formScale.version, name: formScale.name })}</span>}
+                {formScale && <span className="text-xs text-gray-500 dark:text-slate-400">{t('risks:methodology.versionLabel', { version: formScale.version, name: formScale.name })}</span>}
               </div>
               {editingRisk?.needs_reassessment && !form.reassess && (
                 <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-900/10 text-xs text-amber-800 dark:text-amber-300">
@@ -766,14 +766,14 @@ export const Risks: React.FC = () => {
                           ? t('risks:assessment.impactFromDimensions', { value: maxDimension(form.impact_dimensions) })
                           : t('risks:assessment.impactSingle', { value: form.impact })}
                       </p>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:assessment.maxPrinciple')}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:assessment.maxPrinciple')}</p>
                     </div>
                   )}
                 </div>
               ) : <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('risks:methodology.loading')}</p>}
               {formScale && (formScale.impact_dimensions || []).length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('risks:assessment.dimensions')}</h4>
+                  <h4 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('risks:assessment.dimensions')}</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {formScale.impact_dimensions.map(d => (
                       <Select key={d.key} label={dimensionLabel(d)} title={d.description || undefined}
@@ -805,13 +805,13 @@ export const Risks: React.FC = () => {
                       <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:assessment.impactRationale')}{iNeeded ? ' *' : ''}</label>
                       <textarea className={area} rows={2} required={iNeeded} value={form.impact_rationale} onChange={e => setForm({ ...form, impact_rationale: e.target.value })} placeholder={t('risks:assessment.impactRationalePlaceholder')} />
                     </div>
-                    {(lNeeded || iNeeded) && origValues && <p className="md:col-span-2 text-[11px] text-amber-700 dark:text-amber-400">{t('risks:assessment.rationaleHint')}</p>}
+                    {(lNeeded || iNeeded) && origValues && <p className="md:col-span-2 text-xs text-amber-700 dark:text-amber-400">{t('risks:assessment.rationaleHint')}</p>}
                   </div>
                 );
               })()}
               {formScale && (() => {
                 const desc = [formScale.likelihood_levels[form.likelihood - 1], formScale.impact_levels[form.impact - 1]].filter(s => s?.description);
-                return desc.length > 0 ? <ul className="text-[11px] text-gray-500 dark:text-slate-400 list-disc pl-4">{desc.map((s, i) => <li key={i}>{s!.description}</li>)}</ul> : null;
+                return desc.length > 0 ? <ul className="text-xs text-gray-500 dark:text-slate-400 list-disc pl-4">{desc.map((s, i) => <li key={i}>{s!.description}</li>)}</ul> : null;
               })()}
             </section>
 
@@ -859,7 +859,7 @@ export const Risks: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400 tracking-wider">{t('risks:scenarios.title', { count: form.scenarios.length })}</h3>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:scenarios.hint')}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:scenarios.hint')}</p>
                 </div>
                 {canWrite && <Button type="button" size="sm" variant="secondary" onClick={addScenario}><Plus size={12} />{t('risks:scenarios.add')}</Button>}
               </div>
@@ -867,7 +867,7 @@ export const Risks: React.FC = () => {
               {form.scenarios.map((sc, idx) => (
                 <div key={idx} className="p-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-900/50 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-gray-600 dark:text-slate-300">{t('risks:scenarios.number', { n: idx + 1 })}</span>
+                    <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('risks:scenarios.number', { n: idx + 1 })}</span>
                     {canWrite && <IconButton label={t('common:actions.delete')} variant="danger" onClick={() => removeScenario(idx)}><Trash2 size={13} /></IconButton>}
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -911,7 +911,7 @@ export const Risks: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:treatmentOptions.hint')}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:treatmentOptions.hint')}</p>
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
@@ -936,9 +936,9 @@ export const Risks: React.FC = () => {
                     <div key={c.id} className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">
                       <input type="checkbox" checked={!!sel} onChange={() => toggleControl(c.id)} className="w-4 h-4 rounded text-blue-600" />
                       <span className="text-sm dark:text-slate-300 flex-1 truncate">
-                        <span className="text-[10px] font-bold uppercase text-gray-500 mr-1 dark:text-gray-400">{fwLabels[c.framework]}</span>
+                        <span className="text-xs font-bold uppercase text-gray-500 mr-1 dark:text-gray-400">{fwLabels[c.framework]}</span>
                         {c.code ? <span className="font-mono text-xs text-gray-500 mr-1 dark:text-gray-400">{c.code}</span> : null}{c.title}
-                        <span className={`ml-1 text-[10px] ${c.status === 'implemented' ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'}`}>({c.status === 'implemented' ? t('risks:controlStatus.implemented') : c.status === 'planned' ? t('risks:controlStatus.planned') : t('risks:controlStatus.na')})</span>
+                        <span className={`ml-1 text-xs ${c.status === 'implemented' ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'}`}>({c.status === 'implemented' ? t('risks:controlStatus.implemented') : c.status === 'planned' ? t('risks:controlStatus.planned') : t('risks:controlStatus.na')})</span>
                       </span>
                       {sel && (
                         <select value={sel.effectiveness} onChange={e => setControlEff(c.id, parseInt(e.target.value))} title={t('risks:form.controlEffectiveness')} className="text-xs border dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 dark:text-slate-200 px-1 py-0.5">
@@ -949,21 +949,21 @@ export const Risks: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400" dangerouslySetInnerHTML={{ __html: t('risks:form.controlHint') }} />
+              <p className="text-xs text-gray-500 dark:text-gray-400" dangerouslySetInnerHTML={{ __html: t('risks:form.controlHint') }} />
             </div>
 
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               <section className="p-4 rounded-xl border dark:border-slate-800 bg-blue-50/30 dark:bg-blue-900/10 space-y-2">
-                <h3 className="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400 tracking-wider">{t('risks:form.residualSection')}</h3>
+                <h3 className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 tracking-wider">{t('risks:form.residualSection')}</h3>
                 {editingRisk?.residual_level ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge value={editingRisk.residual_level} label={levelLabels[editingRisk.residual_level]} />
                     <span className="text-xs text-gray-500">W{editingRisk.residual_likelihood} × A{editingRisk.residual_impact}</span>
-                    {editingRisk.residual_override && <span className="rounded-full px-1.5 text-[10px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">{t('risks:levels3.overridden')}</span>}
+                    {editingRisk.residual_override && <span className="rounded-full px-1.5 text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">{t('risks:levels3.overridden')}</span>}
                   </div>
                 ) : <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('risks:form.residualPending')}</p>}
                 {editingRisk?.residual_override && (
-                  <div className="text-[11px] text-gray-600 dark:text-slate-400 space-y-0.5">
+                  <div className="text-xs text-gray-600 dark:text-slate-400 space-y-0.5">
                     <p>{t('risks:levels3.overrideReason')}: {editingRisk.residual_override_reason}</p>
                     <p>{t('risks:levels3.overrideBy', { name: editingRisk.residualOverrideBy?.name || '–', date: editingRisk.residual_override_at ? new Date(editingRisk.residual_override_at).toLocaleDateString(i18n.language === 'de' ? 'de-DE' : 'en-GB') : '–' })}</p>
                     {editingRisk.residual_calculated && <p>{t('risks:levels3.calculated', { l: editingRisk.residual_calculated.residual_likelihood, i: editingRisk.residual_calculated.residual_impact, level: editingRisk.residual_calculated.residual_level ? levelLabels[editingRisk.residual_calculated.residual_level] : '–' })}</p>}
@@ -984,14 +984,14 @@ export const Risks: React.FC = () => {
                     </div>
                   ) : (
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <button type="button" className="text-[11px] text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setOverrideForm({ ...overrideForm, open: true })}>{editingRisk?.residual_override ? t('risks:levels3.overrideChange') : t('risks:levels3.override')}</button>
-                      {editingRisk?.residual_override && <button type="button" className="text-[11px] text-red-600 dark:text-red-400 hover:underline" onClick={() => saveOverride(false)}>{t('risks:levels3.overrideRemove')}</button>}
+                      <button type="button" className="text-xs text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setOverrideForm({ ...overrideForm, open: true })}>{editingRisk?.residual_override ? t('risks:levels3.overrideChange') : t('risks:levels3.override')}</button>
+                      {editingRisk?.residual_override && <button type="button" className="text-xs text-red-600 dark:text-red-400 hover:underline" onClick={() => saveOverride(false)}>{t('risks:levels3.overrideRemove')}</button>}
                     </div>
                   )
                 )}
               </section>
               <section className="p-4 rounded-xl border dark:border-slate-800 bg-emerald-50/30 dark:bg-emerald-900/10 space-y-2">
-                <h3 className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider">{t('risks:levels3.targetSection')}</h3>
+                <h3 className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider">{t('risks:levels3.targetSection')}</h3>
                 {formScale && (
                   <div className="grid grid-cols-2 gap-2">
                     <Select label={t('risks:form.likelihood')} value={form.target_likelihood === '' ? '' : String(form.target_likelihood)} onChange={e => setForm({ ...form, target_likelihood: e.target.value ? parseInt(e.target.value) : '' })} options={[{ value: '', label: t('risks:assessment.notRated') }, ...stepOptions(formScale.likelihood_levels, formScale.likelihood_unit)]} />
@@ -999,7 +999,7 @@ export const Risks: React.FC = () => {
                   </div>
                 )}
                 {editingRisk?.target_level && <Badge value={editingRisk.target_level} label={levelLabels[editingRisk.target_level]} />}
-                <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:levels3.targetHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:levels3.targetHint')}</p>
               </section>
               <Input label={t('risks:form.nextReview')} type="date" value={form.review_date} onChange={e => setForm({ ...form, review_date: e.target.value })} />
             </div>

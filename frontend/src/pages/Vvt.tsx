@@ -473,33 +473,33 @@ export const Vvt: React.FC = () => {
                   <Td className="font-mono text-xs text-gray-500 hidden md:table-cell">VVT-{String(e.id).padStart(3, '0')}</Td>
                   <Td>
                     <p className="text-sm font-medium dark:text-slate-200">{e.name}</p>
-                    <p className="text-[11px] text-gray-500 truncate max-w-xs dark:text-gray-400">{e.purpose}</p>
+                    <p className="text-xs text-gray-500 truncate max-w-xs dark:text-gray-400">{e.purpose}</p>
                   </Td>
                   <Td className="text-sm dark:text-slate-400 hidden sm:table-cell">{(e as any).responsible?.name || '–'}</Td>
                   <Td className="hidden sm:table-cell">
                     <div className="flex items-center flex-wrap gap-1.5">
                        {e.special_categories && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400" title={t('tooltips.specialCategories', 'Besondere Kategorien gem. Art. 9 DSGVO')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400" title={t('tooltips.specialCategories', 'Besondere Kategorien gem. Art. 9 DSGVO')}>
                             <ShieldAlert size={10} /> {t('labels.specialCategories', 'Art. 9')}
                           </span>
                        )}
                        {e.third_country_transfers && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400" title={t('tooltips.thirdCountry', 'Drittlandübermittlung gem. Art. 44 DSGVO')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400" title={t('tooltips.thirdCountry', 'Drittlandübermittlung gem. Art. 44 DSGVO')}>
                             <Globe size={10} /> {t('labels.thirdCountry', 'Drittland')}
                           </span>
                        )}
                        {(e as any).dsfa_required && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400" title={t('tooltips.dsfa', 'Datenschutz-Folgenabschätzung erforderlich (Art. 35 DSGVO)')}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400" title={t('tooltips.dsfa', 'Datenschutz-Folgenabschätzung erforderlich (Art. 35 DSGVO)')}>
                             <AlertOctagon size={10} /> {t('labels.dsfa', 'DSFA')}
                           </span>
                        )}
                        {((e as any).last_review_date) && (
-                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-950/30 dark:text-teal-400" title={t('tooltips.lastReview', 'Letzte Überprüfung: {{date}}', { date: (e as any).last_review_date })}>
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-950/30 dark:text-teal-400" title={t('tooltips.lastReview', 'Letzte Überprüfung: {{date}}', { date: (e as any).last_review_date })}>
                             <CalendarCheck size={10} /> {format(new Date((e as any).last_review_date), 'MM/yy')}
                           </span>
                        )}
-                       {((e as any).assets?.length > 0) && <span className="flex items-center gap-1 text-[10px] text-gray-500" title={t('tooltips.linkedAssets', 'Verknüpfte Assets')}><Server size={10}/> {(e as any).assets.length}</span>}
-                       {((e as any).vendors?.length > 0) && <span className="flex items-center gap-1 text-[10px] text-gray-500" title={t('tooltips.linkedVendors', 'Verknüpfte Dienstleister')}><Building2 size={10}/> {(e as any).vendors.length}</span>}
+                       {((e as any).assets?.length > 0) && <span className="flex items-center gap-1 text-xs text-gray-500" title={t('tooltips.linkedAssets', 'Verknüpfte Assets')}><Server size={10}/> {(e as any).assets.length}</span>}
+                       {((e as any).vendors?.length > 0) && <span className="flex items-center gap-1 text-xs text-gray-500" title={t('tooltips.linkedVendors', 'Verknüpfte Dienstleister')}><Building2 size={10}/> {(e as any).vendors.length}</span>}
                     </div>
                   </Td>
                   <Td><Badge value={e.status === 'active' ? 'active' : e.status === 'draft' ? 'evaluation' : 'archived'} label={statusLabels[e.status]} /></Td>
@@ -508,7 +508,7 @@ export const Vvt: React.FC = () => {
                        {(e as any).dsfa_required && (
                         <button
                           onClick={(ev) => { ev.stopPropagation(); openDsfa(e); }}
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-800/50 transition-colors"
+                          className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-800/50 transition-colors"
                           title={t('tooltips.openDsfa', 'Datenschutz-Folgenabschätzung (Art. 35 DSGVO) öffnen')}
                         >
                           {t('labels.dsfa', 'DSFA')}
@@ -625,7 +625,7 @@ export const Vvt: React.FC = () => {
               <input type="date" value={form.last_review_date} onChange={e => setForm({ ...form, last_review_date: e.target.value })}
                 className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl px-3 py-2 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 disabled={!canWrite} />
-              <p className="text-[10px] text-gray-500 dark:text-slate-400">{t('modal.lastReviewDateHelp', 'Wann wurde dieser Eintrag zuletzt inhaltlich geprüft?')}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400">{t('modal.lastReviewDateHelp', 'Wann wurde dieser Eintrag zuletzt inhaltlich geprüft?')}</p>
             </div>
             <div />
  

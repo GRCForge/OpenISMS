@@ -480,10 +480,10 @@ export const Tasks: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`font-medium text-gray-900 dark:text-white ${t2.status === 'done' ? 'line-through' : ''}`}>{t2.title}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${s.color}`}>{statusLabels[t2.status]}</span>
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${s.color}`}>{statusLabels[t2.status]}</span>
                       <span className={`text-xs font-semibold ${p.color}`}>{priorityLabels[t2.priority]}</span>
                       {typeLabel && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
                           {typeLabel}
                         </span>
                       )}
@@ -493,7 +493,7 @@ export const Tasks: React.FC = () => {
                       {t2.assignee && <span>→ {t2.assignee.name}</span>}
                       {t2.assignedGroup && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-[10px] font-semibold"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-xs font-semibold"
                           style={{ backgroundColor: t2.assignedGroup.color }}
                         >
                           <Users size={10} />

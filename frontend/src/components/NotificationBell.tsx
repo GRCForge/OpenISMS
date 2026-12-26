@@ -75,9 +75,9 @@ export const NotificationBell: React.FC = () => {
       <button onClick={() => setOpen(!open)} className="relative p-2 text-slate-400 hover:text-white transition-colors">
         <Bell size={20} />
         {data.total > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 w-4">
+          <span className="absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px]">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[10px] font-bold text-white items-center justify-center">
+            <span className="relative inline-flex rounded-full h-[18px] min-w-[18px] px-1 bg-red-600 text-xs font-bold text-white items-center justify-center">
               {data.total}
             </span>
           </span>
@@ -89,7 +89,7 @@ export const NotificationBell: React.FC = () => {
           <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gray-50/50 dark:bg-slate-800/50">
             <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
               {t('title')}
-              {data.total > 0 && <span className="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] px-1.5 py-0.5 rounded-full">{data.total}</span>}
+              {data.total > 0 && <span className="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs px-1.5 py-0.5 rounded-full">{data.total}</span>}
             </h3>
             <div className="flex items-center gap-2">
               {push.supported && push.permission !== 'denied' && (
@@ -121,7 +121,7 @@ export const NotificationBell: React.FC = () => {
                       <div className="flex-1 min-w-0">
                          <div className="flex justify-between items-start">
                             <p className="text-sm font-bold text-gray-900 dark:text-white">{n.title}</p>
-                            <span className="text-[10px] text-gray-500 dark:text-gray-400">{n.created_at ? format(new Date(n.created_at), 'HH:mm') : ''}</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{n.created_at ? format(new Date(n.created_at), 'HH:mm') : ''}</span>
                          </div>
                          <p className="text-xs text-gray-600 dark:text-slate-400 mt-0.5 line-clamp-2">{n.content}</p>
                       </div>

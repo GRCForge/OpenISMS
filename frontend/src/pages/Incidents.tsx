@@ -345,15 +345,15 @@ export const Incidents: React.FC = () => {
                     <Td className="font-mono text-xs text-gray-500">{i.ref || `#${i.id}`}</Td>
                     <Td>
                       <p className="font-medium dark:text-slate-200">{i.title}</p>
-                      <p className="text-[11px] text-gray-500 flex items-center gap-2 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 flex items-center gap-2 dark:text-gray-400">
                         <span>{catLabels[i.category]}</span>
                         {(i.assets?.length || 0) > 0 && <span className="flex items-center gap-0.5"><Link2 size={10} />{i.assets!.length}</span>}
                       </p>
                     </Td>
                     <Td>
                       <div className="flex flex-wrap gap-1">
-                        {i.is_security_incident && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Security</span>}
-                        {i.is_gdpr_incident && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">GDPR</span>}
+                        {i.is_security_incident && <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Security</span>}
+                        {i.is_gdpr_incident && <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">GDPR</span>}
                       </div>
                     </Td>
                     <Td><Badge value={i.severity} label={sevLabels[i.severity]} /></Td>
@@ -361,8 +361,8 @@ export const Incidents: React.FC = () => {
                     <Td className="whitespace-nowrap">{i.detected_at ? format(new Date(i.detected_at), 'dd.MM.yy HH:mm') : '–'}</Td>
                     <Td>
                       <div className="flex flex-col gap-0.5">
-                        {dl && <span className={`text-[11px] font-medium flex items-center gap-1 ${dl.overdue ? 'text-red-600 dark:text-red-400' : 'text-orange-500'}`}><Clock size={11} />{dl.label}</span>}
-                        {gdprDl && <span className={`text-[11px] font-medium flex items-center gap-1 ${gdprDl.overdue ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}><ShieldAlert size={11} />{gdprDl.label}</span>}
+                        {dl && <span className={`text-xs font-medium flex items-center gap-1 ${dl.overdue ? 'text-red-600 dark:text-red-400' : 'text-orange-500'}`}><Clock size={11} />{dl.label}</span>}
+                        {gdprDl && <span className={`text-xs font-medium flex items-center gap-1 ${gdprDl.overdue ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}><ShieldAlert size={11} />{gdprDl.label}</span>}
                         {!dl && !gdprDl && <span className="text-xs text-gray-300">–</span>}
                       </div>
                     </Td>
@@ -606,12 +606,12 @@ export const Incidents: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm dark:text-white truncate">{doc.original_name}</span>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                           {doc.category === 'risk_report' ? t('incidents:docs.catReport') : doc.category === 'risk_acceptance' ? t('incidents:docs.catAcceptance') : t('incidents:docs.catOther')}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{doc.description || t('incidents:docs.noDescription')}</p>
-                      <p className="text-[10px] text-gray-500 mt-0.5 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">
                         {t('incidents:docs.uploadedAt', {
                           date: format(new Date(doc.created_at || Date.now()), 'dd.MM.yyyy HH:mm'),
                           uploader: doc.uploader?.name || t('incidents:docs.unknownUploader'),

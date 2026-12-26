@@ -185,8 +185,8 @@ export const VendorContacts: React.FC = () => {
                   <div className="flex flex-col">
                     <span className="font-medium dark:text-slate-200">{c.name}</span>
                     <div className="flex sm:hidden flex-col gap-0.5 mt-1">
-                       <span className="text-[10px] text-gray-500">{c.role || '–'}</span>
-                       {c.email && <span className="text-[10px] text-blue-500 truncate">{c.email}</span>}
+                       <span className="text-xs text-gray-500">{c.role || '–'}</span>
+                       {c.email && <span className="text-xs text-blue-500 truncate">{c.email}</span>}
                     </div>
                   </div>
                 </Td>
@@ -226,7 +226,7 @@ export const VendorContacts: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-2xl border dark:border-slate-800">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-bold dark:text-slate-200 uppercase tracking-wider text-[10px]">{t('form.company')}</label>
+              <label className="text-xs font-bold dark:text-slate-200 uppercase tracking-wider">{t('form.company')}</label>
               {!editContact && (
                 <button type="button" onClick={() => setIsNewVendor(!isNewVendor)} className="text-xs text-blue-600 dark:text-blue-400 font-bold hover:underline flex items-center gap-1">
                   {isNewVendor ? t('form.switchToExisting') : t('form.switchToNew')}

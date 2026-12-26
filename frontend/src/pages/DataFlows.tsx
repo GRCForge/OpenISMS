@@ -243,7 +243,7 @@ export const DataFlows: React.FC = () => {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-bold text-gray-900 dark:text-white">{f.name}</h3>
-                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusColors[f.status]}`}>
+                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusColors[f.status]}`}>
                             {t(`status.${f.status}`)}
                           </span>
                         </div>

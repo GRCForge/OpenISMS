@@ -274,17 +274,17 @@ export const Controls: React.FC = () => {
                   <Td className="font-mono text-xs text-gray-500 whitespace-nowrap">{c.code || '–'}</Td>
                   <Td className="cursor-pointer" onClick={() => setEditing({ ...c, policy_ids: (c as any).policies?.map((p: any) => p.id) || [] })}>
                     <p className="text-sm dark:text-slate-200">{c.title}</p>
-                    {c.applicability_justification && <p className="text-[11px] text-gray-500 truncate max-w-md dark:text-gray-400">{c.applicability_justification}</p>}
+                    {c.applicability_justification && <p className="text-xs text-gray-500 truncate max-w-md dark:text-gray-400">{c.applicability_justification}</p>}
                   </Td>
-                  <Td><span className="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">{fwLabels[c.framework]}</span></Td>
+                  <Td><span className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">{fwLabels[c.framework]}</span></Td>
                   <Td>
                     <div className="flex flex-wrap gap-1">
                       {(c as any).policies?.map((p: any) => (
-                        <div key={p.id} className="flex items-center gap-1 text-[10px] bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded" title={p.title}>
+                        <div key={p.id} className="flex items-center gap-1 text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded" title={p.title}>
                           <FileText size={10} /> {p.code || 'Doc'}
                         </div>
                       ))}
-                      {(!(c as any).policies || (c as any).policies.length === 0) && <span className="text-[10px] text-gray-300">–</span>}
+                      {(!(c as any).policies || (c as any).policies.length === 0) && <span className="text-xs text-gray-300">–</span>}
                     </div>
                   </Td>
                   <Td>
@@ -318,7 +318,7 @@ export const Controls: React.FC = () => {
                 </>
               ) : (
                 <div className="p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800 text-sm text-gray-600 dark:text-slate-300 leading-relaxed">
-                  <div className="flex items-center gap-2 mb-2"><span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{fwLabels[editing.framework]}</span><span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-400">{typeLabels[editing.type]}</span></div>
+                  <div className="flex items-center gap-2 mb-2"><span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{fwLabels[editing.framework]}</span><span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-400">{typeLabels[editing.type]}</span></div>
                   {editing.description}
                 </div>
               )}
@@ -342,7 +342,7 @@ export const Controls: React.FC = () => {
                       className="w-4 h-4 rounded text-blue-600" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium dark:text-slate-200 truncate">{p.title}</p>
-                      <p className="text-[10px] text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
+                      <p className="text-xs text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
                     </div>
                   </label>
                 ))}
@@ -390,7 +390,7 @@ export const Controls: React.FC = () => {
                     className="w-4 h-4 rounded text-blue-600" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium dark:text-slate-200 truncate">{p.title}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
+                    <p className="text-xs text-gray-500 uppercase font-mono dark:text-gray-400">{p.code || t('form.noCode')}</p>
                   </div>
                 </label>
               ))}

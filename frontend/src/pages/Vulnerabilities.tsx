@@ -128,7 +128,7 @@ export const Vulnerabilities: React.FC = () => {
   };
 
   const sevBadge = (s: VulnerabilitySeverity | null) => s
-    ? <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${SEV_CLASS[s]}`}>{t(`risks:vulns.severity.${s}`)}</span>
+    ? <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${SEV_CLASS[s]}`}>{t(`risks:vulns.severity.${s}`)}</span>
     : <span className="text-xs text-gray-300">–</span>;
 
   const visibleAssets = assets.filter(a => a.name.toLowerCase().includes(assetFilter.toLowerCase()));
@@ -165,7 +165,7 @@ export const Vulnerabilities: React.FC = () => {
                 <Td className="font-mono text-xs text-gray-500">{v.ref}</Td>
                 <Td>
                   <p className="text-sm font-medium dark:text-slate-200">{v.title}</p>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400">{v.source === 'cve' ? `${t('risks:vulns.source.cve')} · ${v.cve_id}` : t('risks:vulns.source.manual')}{v.cvss_score != null ? ` · CVSS ${v.cvss_score}` : ''}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{v.source === 'cve' ? `${t('risks:vulns.source.cve')} · ${v.cve_id}` : t('risks:vulns.source.manual')}{v.cvss_score != null ? ` · CVSS ${v.cvss_score}` : ''}</p>
                 </Td>
                 <Td>{sevBadge(v.severity)}</Td>
                 <Td className="text-xs dark:text-slate-300">{(v.assets || []).map(a => a.name).join(', ') || '–'}</Td>
@@ -244,7 +244,7 @@ export const Vulnerabilities: React.FC = () => {
                       <span className="text-xs dark:text-slate-300">
                         <span className="font-mono font-semibold">{c.cve_id}</span> {sevBadge(c.severity)} {c.cvss_score != null && <span>CVSS {c.cvss_score}</span>}
                         {c.description && <span className="block text-gray-500 dark:text-slate-400 line-clamp-2">{c.description}</span>}
-                        {c.vulnerability && <span className="block text-[10px] text-blue-700 dark:text-blue-300">{done ? t('risks:vulns.alreadyLinked', { ref: c.vulnerability.ref }) : t('risks:vulns.willLink', { ref: c.vulnerability.ref })}</span>}
+                        {c.vulnerability && <span className="block text-xs text-blue-700 dark:text-blue-300">{done ? t('risks:vulns.alreadyLinked', { ref: c.vulnerability.ref }) : t('risks:vulns.willLink', { ref: c.vulnerability.ref })}</span>}
                       </span>
                     </label>
                   );

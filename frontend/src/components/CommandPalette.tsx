@@ -146,7 +146,7 @@ export const CommandPalette: React.FC = () => {
               <X size={15} />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-mono text-gray-500 dark:text-slate-600 border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono text-gray-500 dark:text-slate-600 border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800">
               ESC
             </kbd>
           )}
@@ -183,7 +183,7 @@ export const CommandPalette: React.FC = () => {
                     <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{r.subtitle}</p>
                   )}
                 </div>
-                <span className="text-[10px] text-gray-300 dark:text-slate-600 shrink-0 font-medium uppercase tracking-wider">
+                <span className="text-xs text-gray-300 dark:text-slate-600 shrink-0 font-medium uppercase tracking-wider">
                   {t(`cmdPalette.types.${r.type}`)}
                 </span>
               </button>
@@ -192,7 +192,7 @@ export const CommandPalette: React.FC = () => {
         </div>
 
         {/* Footer hints */}
-        <div className="px-4 py-2.5 border-t border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 flex items-center gap-4 text-[11px] text-gray-500 dark:text-slate-400">
+        <div className="px-4 py-2.5 border-t border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
           <span className="flex items-center gap-1">
             <kbd className="font-mono border border-gray-200 dark:border-slate-700 px-1 py-0.5 rounded bg-white dark:bg-slate-700 text-gray-500 dark:text-slate-400">⇕</kbd>
             {t('cmdPalette.navigate')}

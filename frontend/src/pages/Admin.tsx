@@ -575,7 +575,7 @@ const CustomRolesEditor: React.FC = () => {
                         <td className="px-4 py-2 font-medium dark:text-white">
                           {r.name}
                           {!!r.users_count && <span className="ml-2 text-xs font-normal text-gray-500 dark:text-slate-400">{t('custom_roles.users_count', { count: r.users_count })}</span>}
-                          <span className="block text-[11px] font-normal text-gray-500 dark:text-slate-400 mt-0.5">
+                          <span className="block text-xs font-normal text-gray-500 dark:text-slate-400 mt-0.5">
                             {r.groups && r.groups.length
                               ? t('custom_roles.carried_by', { groups: r.groups.map(g => g.name).join(', ') })
                               : t('custom_roles.no_groups')}
@@ -1379,7 +1379,7 @@ const ModulesSettings: React.FC = () => {
                   }`}
                 >
                   {isSaved && (
-                    <span className="absolute top-2 right-2 text-[10px] text-green-600 dark:text-green-400 flex items-center gap-1 font-semibold">
+                    <span className="absolute top-2 right-2 text-xs text-green-600 dark:text-green-400 flex items-center gap-1 font-semibold">
                       <CheckCircle2 size={11} />{t('modules.saved')}
                     </span>
                   )}
@@ -1395,7 +1395,7 @@ const ModulesSettings: React.FC = () => {
                         <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 leading-relaxed">{t('modules_config.' + mod.key + '.description', { defaultValue: mod.description })}</p>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {mod.features.map((f, idx) => (
-                            <span key={f} className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                            <span key={f} className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                               enabled ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400'
                             }`}>{t('modules_config.' + mod.key + '.features.' + idx, { defaultValue: f })}</span>
                           ))}

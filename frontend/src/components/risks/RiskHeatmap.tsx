@@ -18,19 +18,19 @@ interface Props {
 // in der Groesse der Methodik (3 bis 6 Stufen je Achse).
 export const RiskHeatmap: React.FC<Props> = ({ scale, counts, selected, onSelect, compact }) => {
   const { t } = useTranslation('risks');
-  const cellSize = compact ? 'h-8 text-[10px]' : 'h-10 text-xs';
+  const cellSize = compact ? 'h-8 text-xs' : 'h-10 text-xs';
   return (
     <div className="space-y-2">
       <div className="flex gap-1">
         <div className="flex items-center justify-center w-4 shrink-0">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400 -rotate-90 whitespace-nowrap">{t('heatmap.likelihood')}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400 -rotate-90 whitespace-nowrap">{t('heatmap.likelihood')}</span>
         </div>
         <div className="flex-1 min-w-0">
           <table className="w-full border-separate" style={{ borderSpacing: 3 }}>
             <tbody>
               {scale.matrix.map(row => (
                 <tr key={row[0].likelihood}>
-                  <th scope="row" className="text-[10px] font-medium text-gray-500 dark:text-slate-400 text-right pr-1 w-6" title={stepLabel(scale.likelihood_levels[row[0].likelihood - 1])}>{row[0].likelihood}</th>
+                  <th scope="row" className="text-xs font-medium text-gray-500 dark:text-slate-400 text-right pr-1 w-6" title={stepLabel(scale.likelihood_levels[row[0].likelihood - 1])}>{row[0].likelihood}</th>
                   {row.map(cell => {
                     const color = levelColor(scale, cell.level);
                     const n = counts?.get(`${cell.likelihood}-${cell.impact}`) || 0;
@@ -57,17 +57,17 @@ export const RiskHeatmap: React.FC<Props> = ({ scale, counts, selected, onSelect
               <tr>
                 <td />
                 {scale.impact_levels.map(s => (
-                  <td key={s.value} className="text-center text-[10px] font-medium text-gray-500 dark:text-slate-400" title={stepLabel(s)}>{s.value}</td>
+                  <td key={s.value} className="text-center text-xs font-medium text-gray-500 dark:text-slate-400" title={stepLabel(s)}>{s.value}</td>
                 ))}
               </tr>
             </tbody>
           </table>
-          <p className="text-center text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('heatmap.impact')}</p>
+          <p className="text-center text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t('heatmap.impact')}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
         {scale.risk_levels.map(l => (
-          <span key={l.key} className="inline-flex items-center gap-1 text-[10px] text-gray-600 dark:text-slate-400">
+          <span key={l.key} className="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-slate-400">
             <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: l.color }} />
             {levelLabel(scale, l.key)} {l.min_score}–{l.max_score}
           </span>

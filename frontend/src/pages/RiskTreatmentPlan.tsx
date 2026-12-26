@@ -132,17 +132,17 @@ export const RiskTreatmentPlan: React.FC = () => {
                 {plan.items.map(i => (
                   <tr key={i.id} className={i.overdue ? 'bg-red-50/50 dark:bg-red-900/10' : ''}>
                     <Td>
-                      <p className="font-mono text-[10px] text-gray-500">{i.risk.ref}</p>
+                      <p className="font-mono text-xs text-gray-500">{i.risk.ref}</p>
                       <p className="text-sm dark:text-slate-200">{i.risk.title}</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         {i.risk.effective_level && <Badge value={i.risk.effective_level} label={lvl(i.risk.effective_level)} />}
-                        {i.risk.appetite_exceeded && <span className="text-[10px] text-red-700 dark:text-red-300">{t('risks:plan.appetite')}</span>}
+                        {i.risk.appetite_exceeded && <span className="text-xs text-red-700 dark:text-red-300">{t('risks:plan.appetite')}</span>}
                       </div>
                     </Td>
                     <Td>
                       <p className={`text-sm dark:text-slate-200 ${i.status === 'discarded' ? 'line-through text-gray-500' : ''}`}>{i.title}</p>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{t(`risks:treatment.${i.treatment_option}`)}{i.control ? ` · ${i.control.code || ''} ${i.control.title}` : ''}</p>
-                      {i.status === 'discarded' && i.status_reason && <p className="text-[11px] text-gray-500 dark:text-slate-400">{i.status_reason}</p>}
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{t(`risks:treatment.${i.treatment_option}`)}{i.control ? ` · ${i.control.code || ''} ${i.control.title}` : ''}</p>
+                      {i.status === 'discarded' && i.status_reason && <p className="text-xs text-gray-500 dark:text-slate-400">{i.status_reason}</p>}
                     </Td>
                     <Td className="text-sm dark:text-slate-300">{i.responsibleUser?.name || i.responsibleGroup?.name || '–'}</Td>
                     <Td className={`text-sm ${i.overdue ? 'text-red-600 dark:text-red-400 font-semibold' : 'dark:text-slate-300'}`}>{i.due_date ? String(i.due_date).slice(0, 10) : '–'}{i.overdue ? ` (${t('risks:items.overdue')})` : ''}</Td>
@@ -162,7 +162,7 @@ export const RiskTreatmentPlan: React.FC = () => {
         <Card>
           <CardHeader>
             <h2 className="text-sm font-semibold dark:text-white">{t('risks:plan.withoutPlan', { count: plan.risks_without_plan.length })}</h2>
-            <p className="text-[11px] text-gray-500 dark:text-slate-400">{t('risks:plan.withoutPlanHint')}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:plan.withoutPlanHint')}</p>
           </CardHeader>
           <CardBody className="p-0">
             <Table>
@@ -171,7 +171,7 @@ export const RiskTreatmentPlan: React.FC = () => {
                 {plan.risks_without_plan.map(r => (
                   <tr key={r.id}>
                     <Td className="font-mono text-xs text-gray-500">{r.ref}</Td>
-                    <Td className="text-sm dark:text-slate-200">{r.title}{r.appetite_exceeded && <span className="ml-2 text-[10px] text-red-700 dark:text-red-300">{t('risks:plan.appetite')}</span>}</Td>
+                    <Td className="text-sm dark:text-slate-200">{r.title}{r.appetite_exceeded && <span className="ml-2 text-xs text-red-700 dark:text-red-300">{t('risks:plan.appetite')}</span>}</Td>
                     <Td>{r.effective_level ? <Badge value={r.effective_level} label={lvl(r.effective_level)} /> : '–'}</Td>
                     <Td className="text-sm dark:text-slate-300">{r.owner?.name || '–'}</Td>
                     <Td className="text-sm dark:text-slate-300">{t(`risks:treatment.${r.treatment}`)}</Td>

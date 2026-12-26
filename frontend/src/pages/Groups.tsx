@@ -196,7 +196,7 @@ export const Groups: React.FC = () => {
                       {g.members.slice(0, 5).map(m => (
                         <div
                           key={m.id}
-                          className="w-7 h-7 rounded-full text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
+                          className="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
                           style={{ backgroundColor: g.color }}
                           title={m.name}
                         >
@@ -204,7 +204,7 @@ export const Groups: React.FC = () => {
                         </div>
                       ))}
                       {g.members.length > 5 && (
-                        <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-300 text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+                        <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-slate-300 text-xs font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
                           +{g.members.length - 5}
                         </div>
                       )}
@@ -215,7 +215,7 @@ export const Groups: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t dark:border-slate-700">
-                <p className="text-[11px] text-gray-500 dark:text-slate-600">
+                <p className="text-xs text-gray-500 dark:text-slate-600">
                   <Trans
                     i18nKey="groups:mentionHint"
                     values={{ name: g.name }}
@@ -303,7 +303,7 @@ export const Groups: React.FC = () => {
                       <span className="text-sm font-medium text-gray-800 dark:text-slate-200">{m.name}</span>
                       <span className="ml-2 text-xs text-gray-500 dark:text-slate-400">{m.email}</span>
                       {m.source === 'sso' && (
-                        <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={t('members.ssoHint')}>SSO</span>
+                        <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title={t('members.ssoHint')}>SSO</span>
                       )}
                     </div>
                     <IconButton label={t('members.remove')} variant="danger" onClick={() => handleRemoveMember(memberModal.id, m.id)}><UserMinus size={14} /></IconButton>

@@ -243,6 +243,7 @@ jobs:
         run: |
           node scripts/check-permissions.js
           node scripts/openapi-sync.js --check
+          node scripts/check-ui.js
           node scripts/test-mcp-gate.js
           node scripts/test-backup-export.js
           node scripts/test-upload-storage.js

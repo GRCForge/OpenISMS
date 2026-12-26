@@ -125,7 +125,7 @@ export const BsiGrundschutz: React.FC = () => {
     erhoeht: t('level.erhoeht'),
   };
   const levelBadge = (level: RequirementLevel | null) => level
-    ? <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${levelColors[level]}`}>{levelLabels[level]}</span>
+    ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${levelColors[level]}`}>{levelLabels[level]}</span>
     : <span className="text-xs text-gray-400 dark:text-slate-500">–</span>;
 
   const [requirements, setRequirements] = useState<BsiRequirement[]>([]);
@@ -354,7 +354,7 @@ export const BsiGrundschutz: React.FC = () => {
                               <Td><span className="font-mono text-xs text-gray-600 dark:text-slate-400">{req.req_id}</span></Td>
                               <Td><p className="font-medium text-sm dark:text-slate-200">{req.title}</p>{req.responsible && <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{req.responsible.name}</p>}</Td>
                               <Td>{levelBadge(req.requirement_level)}</Td>
-                              <Td><span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColors[req.implementation_status]}`}>{statusLabels[req.implementation_status]}</span></Td>
+                              <Td><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[req.implementation_status]}`}>{statusLabels[req.implementation_status]}</span></Td>
                               <Td className="text-gray-500 dark:text-slate-400 text-xs">{req.last_review_date ? format(new Date(req.last_review_date), 'dd.MM.yyyy') : '–'}</Td>
                               <Td>{canWrite && <IconButton label={t('editTitle')} onClick={() => openEdit(req)}><Pencil size={14} /></IconButton>}</Td>
                             </tr>
@@ -380,7 +380,7 @@ export const BsiGrundschutz: React.FC = () => {
           {editReq && (
             <div className="flex gap-2 flex-wrap">
               {levelBadge(editReq.requirement_level)}
-              <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-400">{editReq.baustein_id} · {editReq.baustein_name}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-400">{editReq.baustein_id} · {editReq.baustein_name}</span>
             </div>
           )}
           <Select label={t('modal.status')} value={editForm.implementation_status} onChange={e => setEditForm({ ...editForm, implementation_status: e.target.value as ImplStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite} />

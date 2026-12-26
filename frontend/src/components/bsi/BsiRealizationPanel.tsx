@@ -131,7 +131,7 @@ export const BsiRealizationPanel: React.FC<Props> = ({ domain, canEdit }) => {
                       {i.kind === 'measure' && canEdit
                         ? <Select value={i.priority_source === 'set' ? i.priority : ''} onChange={e => void setPriority(i, e.target.value)}
                             options={[{ value: '', label: `${t('realization.prioritySuggested')} (${t(`realization.priorities.${i.priority}`)})` }, ...(['high', 'medium', 'low'] as const).map(p => ({ value: p, label: t(`realization.priorities.${p}`) }))]} />
-                        : <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${priorityColors[i.priority]}`}>{t(`realization.priorities.${i.priority}`)}{i.priority_source === 'suggested' ? ` · ${t('realization.suggestedShort')}` : ''}</span>}
+                        : <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityColors[i.priority]}`}>{t(`realization.priorities.${i.priority}`)}{i.priority_source === 'suggested' ? ` · ${t('realization.suggestedShort')}` : ''}</span>}
                     </Td>
                     <Td className="text-xs dark:text-slate-300">{t(`realization.kinds.${i.kind}`)}</Td>
                     <Td className="text-xs dark:text-slate-300">{i.target_name || t('check.domainLevel')}</Td>

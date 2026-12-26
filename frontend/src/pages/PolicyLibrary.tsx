@@ -409,7 +409,7 @@ export const PolicyLibrary: React.FC = () => {
                       <Icon size={20} />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{policy.code || t('noAbbreviation')}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{policy.code || t('noAbbreviation')}</p>
                       <h3 className="font-bold dark:text-white leading-tight group-hover:text-blue-600 transition-colors">{policy.title}</h3>
                     </div>
                   </div>
@@ -421,13 +421,13 @@ export const PolicyLibrary: React.FC = () => {
                   <div className="mt-auto space-y-4">
                     <div className="grid grid-cols-2 gap-2">
                        <div className="space-y-1">
-                          <p className="text-[9px] font-bold text-gray-500 uppercase dark:text-gray-400">{t('assetsLabel')}</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase dark:text-gray-400">{t('assetsLabel')}</p>
                           <div className="flex items-center gap-1.5 text-xs text-gray-500">
                              <Server size={12}/> {policy.assets?.length || 0}
                           </div>
                        </div>
                        <div className="space-y-1 text-right">
-                          <p className="text-[9px] font-bold text-gray-500 uppercase text-right dark:text-gray-400">{t('tomReference')}</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase text-right dark:text-gray-400">{t('tomReference')}</p>
                           <div className="flex items-center justify-end gap-1.5 text-xs text-gray-500">
                              <Shield size={12}/> {(policy as any).controls?.length || 0}
                           </div>
@@ -443,11 +443,11 @@ export const PolicyLibrary: React.FC = () => {
                             <span>{policy.valid_from ? t('validFrom', { date: format(new Date(policy.valid_from), 'dd.MM.yyyy') }) : t('noDateSet')}</span>
                          )}
                       </div>
-                      <div className="flex gap-1 flex-wrap">
+                      <div className="flex gap-1 flex-wrap justify-end">
                         {(() => {
                           const ack = myAcks.find(a => a.policy_id === policy.id);
                           return ack ? (
-                            <span className="flex items-center gap-1 text-[10px] font-medium text-green-600 dark:text-green-400 px-2 py-1 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-900/40" title={t('acknowledgedAt', { date: format(new Date(ack.acknowledged_at), 'dd.MM.yyyy HH:mm') })}>
+                            <span className="flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400 px-2 py-1 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-900/40" title={t('acknowledgedAt', { date: format(new Date(ack.acknowledged_at), 'dd.MM.yyyy HH:mm') })}>
                               <CheckCircle size={11} /> {t('acknowledgedStatus')}
                             </span>
                           ) : (
@@ -496,7 +496,7 @@ export const PolicyLibrary: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-bold dark:text-white leading-tight group-hover:text-purple-600 transition-colors truncate" title={template.title}>{template.title}</h3>
-                      <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate" title={template.original_name}>{template.original_name}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400 truncate" title={template.original_name}>{template.original_name}</p>
                     </div>
                   </div>
                   <div className="shrink-0">
@@ -506,7 +506,7 @@ export const PolicyLibrary: React.FC = () => {
                 <CardBody className="flex-1 flex flex-col pt-0">
                   <p className="text-sm text-gray-600 dark:text-slate-400 line-clamp-3 mb-2 h-15">{template.description || t('noDescription')}</p>
                   
-                  <p className="text-[10px] text-gray-500 dark:text-slate-400 mb-4">
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
                     {t('uploadedBy', { uploader: template.uploader?.name || t('unknown'), date: format(new Date(template.created_at), 'dd.MM.yyyy') })}
                   </p>
 
@@ -516,12 +516,12 @@ export const PolicyLibrary: React.FC = () => {
                         {template.category !== 'general' ? (
                           <Link 
                             to={template.category === 'asset' ? '/assets' : template.category === 'risk' ? '/risks' : template.category === 'assessment' ? '/assessments' : template.category === 'incident' ? '/incidents' : '/policies?tab=documents'}
-                            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 hover:underline"
                           >
                             {t('area', { category: templateCategoryLabels[template.category] ? t(templateCategoryLabels[template.category]) : template.category })} <Link2 size={10} />
                           </Link>
                         ) : (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('area', { category: t(templateCategoryLabels.general) })}</span>
+                          <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('area', { category: t(templateCategoryLabels.general) })}</span>
                         )}
                       </div>
                       
@@ -671,7 +671,7 @@ export const PolicyLibrary: React.FC = () => {
                           onChange={e => setForm(f => ({ ...f, control_ids: e.target.checked ? [...f.control_ids, c.id] : f.control_ids.filter(id => id !== c.id) }))} 
                           className="w-4 h-4 rounded text-blue-600" />
                         <div className="min-w-0 flex-1">
-                           <p className="text-[10px] font-bold text-gray-500 uppercase leading-none dark:text-gray-400">{t(fwLabels[c.framework]) || c.framework} {c.code}</p>
+                           <p className="text-xs font-bold text-gray-500 uppercase leading-none dark:text-gray-400">{t(fwLabels[c.framework]) || c.framework} {c.code}</p>
                            <p className="text-xs dark:text-slate-300 truncate">{c.title}</p>
                         </div>
                       </label>
