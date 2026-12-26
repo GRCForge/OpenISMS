@@ -13,6 +13,7 @@ const { serverError, requestError } = require('../utils/httpError');
 const { setFilter, boundedInt } = require('../utils/queryFilters');
 const { escapeLike } = require('../utils/sqlUtils');
 const { auditFromReq } = require('../services/auditService');
+const { visibleIncidents, LINKED_INCIDENT_ATTRIBUTES } = require('../services/incidentVisibility');
 const { computeLevel, getActiveProfile, DEFAULT_PROFILE } = require('../services/riskMethodology');
 const catalog = require('../services/threatSourceCatalog');
 const {
@@ -189,8 +190,15 @@ const advisoryIncludes = () => ([
   { model: User, as: 'assessedBy', attributes: ['id', 'name', 'email'] },
   { model: Risk, as: 'risk', attributes: ['id', 'ref', 'title', 'status'] },
   { model: Task, as: 'task', attributes: ['id', 'title', 'status'] },
-  { model: Incident, as: 'incident', attributes: ['id', 'title', 'status'] },
+  { model: Incident, as: 'incident', attributes: LINKED_INCIDENT_ATTRIBUTES },
 ]);
+
+// The linked incident follows its own visibility (scope of the role, not deleted).
+const advisoryView = (user, advisory) => {
+  const json = advisory.toJSON();
+  if (json.incident) json.incident = visibleIncidents(user, [json.incident])[0] || null;
+  return json;
+};
 
 router.get('/advisories', authenticate, requirePermission('threat_intel', 'view', ...VIEW_ROLES), async (req, res) => {
   try {
@@ -222,7 +230,7 @@ router.get('/advisories', authenticate, requirePermission('threat_intel', 'view'
       offset,
       distinct: true,
     });
-    res.json({ items: rows, total: count, limit, offset });
+    res.json({ items: rows.map((r) => advisoryView(req.user, r)), total: count, limit, offset });
   } catch (e) { serverError(res, e, 'threat-intel'); }
 });
 
@@ -237,7 +245,7 @@ router.get('/advisories/:id', authenticate, requirePermission('threat_intel', 'v
       ],
     });
     if (!advisory) return res.status(404).json({ error: 'Nicht gefunden' });
-    res.json(advisory);
+    res.json(advisoryView(req.user, advisory));
   } catch (e) { serverError(res, e, 'threat-intel'); }
 });
 

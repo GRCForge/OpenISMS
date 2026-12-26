@@ -55,7 +55,19 @@ const mayLinkExistingAccount = (user, emailVerified) => {
   return isExplicitlyVerified(emailVerified) || trustUnverifiedEmailForLinking();
 };
 
+/**
+ * Is the token from Microsoft Entra ID? Only then does the profile photo come
+ * from Microsoft Graph - the access token of any other IdP is none of Microsoft's
+ * business (it is valid there and, as a bearer token, for this API as well).
+ */
+const isMicrosoftIssuer = (issuer) => {
+  let host;
+  try { host = new URL(String(issuer)).hostname.toLowerCase(); } catch { return false; }
+  return ['login.microsoftonline.com', 'sts.windows.net'].includes(host) || host.endsWith('.ciamlogin.com');
+};
+
 module.exports = {
+  isMicrosoftIssuer,
   isExplicitlyUnverified,
   isExplicitlyVerified,
   emailDomainAllowed,

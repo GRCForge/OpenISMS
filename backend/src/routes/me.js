@@ -135,7 +135,7 @@ router.get('/overview', async (req, res) => {
         const [allUsers, passkeyRows, openIncidents] = await Promise.all([
           User.findAll({ where: { active: true }, attributes: ['id', 'name', 'email', 'totp_enabled', 'role', 'sso_user'] }),
           PasskeyCredential.findAll({ attributes: ['user_id'] }),
-          Incident.findAll({ where: { status: { [Op.notIn]: ['resolved', 'closed'] }, severity: { [Op.in]: ['high', 'critical'] } }, attributes: ['id', 'title', 'severity', 'status'], order: [['created_at', 'DESC']], limit: 10 }),
+          Incident.findAll({ where: { deleted: false, status: { [Op.notIn]: ['resolved', 'closed'] }, severity: { [Op.in]: ['high', 'critical'] } }, attributes: ['id', 'title', 'severity', 'status'], order: [['created_at', 'DESC']], limit: 10 }),
         ]);
 
         const passkeyUserIds = passkeyRows.map(p => p.user_id);

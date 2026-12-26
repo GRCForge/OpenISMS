@@ -344,7 +344,7 @@ const swaggerUiDist = require('swagger-ui-dist');
 app.use('/api/swagger-ui', express.static(swaggerUiDist.absolutePath(), { index: false, maxAge: '7d' }));
 
 app.get('/api/docs', (req, res) => {
-  const base = (process.env.APP_URL || `http://localhost:${process.env.PORT || 3001}`).replace(/\/$/, '');
+  const base = require('./utils/appUrl').appUrl(`http://localhost:${process.env.PORT || 3001}`);
   const nonce = res.locals.cspNonce;
   res.type('html').send(`<!DOCTYPE html><html><head>
   <title>ISMS API Dokumentation</title><meta charset="utf-8"/>

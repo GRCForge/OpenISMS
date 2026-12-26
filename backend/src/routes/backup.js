@@ -473,7 +473,11 @@ function normalizeValue(colType, val) {
   const type = colType || '';
 
   if (type.startsWith('json')) {
-    return typeof val === 'string' ? val : JSON.stringify(val);
+    // Text is passed on when it is JSON itself (dumps of the MySQL versions carry
+    // JSON columns as text). Any other text is a JSON string value, e.g. "" - as is
+    // it would be invalid JSON and abort the whole restore.
+    if (typeof val !== 'string') return JSON.stringify(val);
+    try { JSON.parse(val); return val; } catch { return JSON.stringify(val); }
   }
 
   // "timestamp with time zone" / "timestamp without time zone"
@@ -516,3 +520,4 @@ async function getDirSize(dir) {
 }
 
 module.exports = router;
+module.exports._normalizeValue = normalizeValue; // for the tests

@@ -8,6 +8,7 @@
  *
  *  - both compose files pass on what .env.example documents for the first start
  *    and for SSO
+ *  - PostgreSQL 18 finds its data directory in the mounted volume
  *  - install.sh works from a Git checkout and from the release archive (prebuilt
  *    frontend, no scripts/), references existing files only and keeps .env private
  *  - the image cleanup keeps the platform images of every tagged image
@@ -46,6 +47,13 @@ test('compose files pass the initial password and the SSO settings on', () => {
       assert.match(text, new RegExp(`^ +${name}: \\$\\{${name}:-\\}$`, 'm'), `${file}: ${name}`);
     }
   }
+});
+
+test('docker-compose.yml keeps the PostgreSQL data in the mounted volume', () => {
+  const text = read('docker-compose.yml');
+  const [, mount] = /^ +- postgres_data:(\S+)$/m.exec(text);
+  const [, pgdata] = /^ +PGDATA: (\S+)$/m.exec(text) || [];
+  assert.equal(pgdata, mount);
 });
 
 test('install.sh references existing compose files', () => {

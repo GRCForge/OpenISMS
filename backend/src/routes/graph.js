@@ -22,6 +22,10 @@ const { boundedInt } = require('../utils/queryFilters');
 const graph = require('../services/graphService');
 const spec = require('../services/graphProjection');
 const { auditFromReq } = require('../services/auditService');
+const { Op } = require('sequelize');
+const { Incident, Policy } = require('../models');
+const { incidentWhere } = require('../services/incidentVisibility');
+const { onlyRoles } = require('../services/accessService');
 
 router.use(authenticate);
 
@@ -45,6 +49,27 @@ const requireGraph = (req, res, next) => {
 const parseId = (roh) => {
   const n = Number.parseInt(String(roh), 10);
   return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+// Incidents and contracts have their own visibility (services/incidentVisibility.js,
+// routes/policies.js). The graph knows neither, so its nodes are checked against
+// the tables before their titles leave the server.
+const hiddenNodes = async (user, nodes) => {
+  const pks = (label) => [...new Set(nodes.filter((n) => n?.label === label).map((n) => Number(n.properties?.pk)).filter(Number.isInteger))];
+  const incidentIds = pks('Incident');
+  const policyIds = onlyRoles(user, 'it-staff', 'viewer') ? pks('Policy') : [];
+  const [incidents, policies] = await Promise.all([
+    incidentIds.length ? Incident.findAll({ where: { ...incidentWhere(user), id: incidentIds }, attributes: ['id'] }) : [],
+    policyIds.length ? Policy.findAll({ where: { id: policyIds, category: { [Op.ne]: 'contract' } }, attributes: ['id'] }) : [],
+  ]);
+  const hidden = new Set();
+  const collect = (label, ids, visible) => {
+    const ok = new Set(visible.map((r) => r.id));
+    for (const id of ids) if (!ok.has(id)) hidden.add(`${label}:${id}`);
+  };
+  collect('Incident', incidentIds, incidents);
+  collect('Policy', policyIds, policies);
+  return (n) => hidden.has(`${n?.label}:${Number(n?.properties?.pk)}`);
 };
 
 // GET /api/graph/meta — was es im Graphen gibt. Die Oberflaeche baut daraus
@@ -123,7 +148,11 @@ router.get('/impact/:type/:id', requireGraph, requirePermission('graph', 'view',
       }
     }
 
-    const treffer = [...kuerzeste.values()].sort(
+    const start = { label, properties: { pk: id } };
+    const isHidden = await hiddenNodes(req.user, [start, ...kuerzeste.values()]);
+    if (isHidden(start)) return res.status(404).json({ error: 'Nicht gefunden' });
+
+    const treffer = [...kuerzeste.values()].filter((k) => !isHidden(k)).sort(
       (a, b) => a.distance - b.distance || a.label.localeCompare(b.label),
     );
 
@@ -293,6 +322,10 @@ router.get('/path/:fromType/:fromId/:toType/:toId', requireGraph, requirePermiss
       ['knoten', 'kanten', 'laenge'],
     );
 
+    const enden = [{ label: vonLabel, properties: { pk: vonId } }, { label: nachLabel, properties: { pk: nachId } }];
+    const isHidden = await hiddenNodes(req.user, [...enden, ...(rows[0]?.knoten || [])]);
+    if (enden.some(isHidden)) return res.status(404).json({ error: 'Nicht gefunden' });
+
     if (rows.length === 0) {
       return res.json({ found: false, hops: null, nodes: [], edges: [] });
     }
@@ -300,7 +333,8 @@ router.get('/path/:fromType/:fromId/:toType/:toId', requireGraph, requirePermiss
     res.json({
       found: true,
       hops: rows[0].laenge,
-      nodes: (rows[0].knoten || []).map(n => ({ label: n.label, properties: n.properties || {} })),
+      // A hidden node in between keeps its place in the chain, without its data.
+      nodes: (rows[0].knoten || []).map(n => ({ label: n.label, properties: isHidden(n) ? {} : n.properties || {} })),
       edges: (rows[0].kanten || []).map(e => ({ type: e.label, properties: e.properties || {} })),
     });
   } catch (e) { serverError(res, e, 'graph'); }

@@ -148,9 +148,11 @@ const checkExpiringTrainings = async () => {
     const in30 = new Date(); in30.setDate(in30.getDate() + 30);
     const warn30 = in30.toISOString().split('T')[0];
 
-    // Find all trainings that have an expiration date
+    // Completed trainings with an expiration date. One that is still pending stays
+    // pending: it must not become "valid" because an expiration date is planned.
     const trainings = await UserTraining.findAll({
       where: {
+        completed_at: { [Op.ne]: null },
         expires_at: { [Op.ne]: null }
       },
       include: [

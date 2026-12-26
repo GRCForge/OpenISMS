@@ -18,6 +18,9 @@
  *  - credentials of administrative accounts need admin.roles
  *  - user import works, MCP audit entries are signed, e-mails escape names
  *  - the values the MCP tools offer exist in the database enums
+ *  - follow-up after v3.11.0: secrets on API token requests, linked incidents and
+ *    contracts in advisories, graph and controls, deleted incidents in figures,
+ *    restore of JSON text values, address matching, APP_URL lists
  *
  * Run: node scripts/test-security-review-2026-12.js
  */
@@ -92,9 +95,10 @@ let base;
 before(async () => {
   const app = express();
   app.use(express.json());
-  for (const r of ['assets', 'vendors', 'risks', 'dashboard', 'notifications', 'policies', 'users', 'import', 'compliance']) {
+  for (const r of ['assets', 'vendors', 'risks', 'dashboard', 'notifications', 'policies', 'users', 'import', 'compliance', 'auth', 'controls', 'graph', 'me', 'report', 'review']) {
     app.use(`/api/${r}`, src('routes', r));
   }
+  app.use('/api/threat-intel', src('routes', 'threatIntel'));
   app.use('/mcp', src('mcp', 'server').createMcpRouter());
   await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
   base = `http://127.0.0.1:${server.address().port}`;
@@ -392,6 +396,154 @@ test('reminder e-mails escape names', async (t) => {
   await jobs['0 0 * * *']();
   assert.ok(sent.length);
   for (const m of sent) assert.doesNotMatch(m.html, /<img|<b>/);
+});
+
+// ─── Follow-up after v3.11.0 ─────────────────────────────────────────────────
+
+test('GET /auth/me returns no secrets, also for an API token', async (t) => {
+  const row = { id: USERS.viewer, name: 'viewer', email: 'viewer@example.test', active: true, password_hash: 'HASH-VALUE', totp_secret: 'TOTP-SECRET', reset_password_token: 'RESET-HASH', reset_password_expires: new Date() };
+  stub(t, M.User, {
+    findByPk: async (id, { attributes } = {}) => M.User.build(
+      Object.fromEntries(Object.entries(row).filter(([k]) => !attributes?.exclude?.includes(k))), { isNewRecord: false }),
+  });
+  stub(t, M.ApiToken, { findOne: async () => ({ user_id: USERS.viewer, expires_at: null }) });
+  for (const token of [`isms_api_${'0'.repeat(64)}`, session('viewer')]) {
+    const res = await fetch(`${base}/api/auth/me`, { headers: { authorization: `Bearer ${token}` } });
+    const body = await res.text();
+    assert.equal(res.status, 200);
+    assert.doesNotMatch(body, /TOTP-SECRET|RESET-HASH|HASH-VALUE|totp_secret|reset_password/);
+  }
+});
+
+test('threat advisories show a linked incident only within its scope', async (t) => {
+  let linked = 'gdpr';
+  const advisory = () => M.ThreatAdvisory.build({ id: 1, title: 'A', incident: { ...INCIDENTS[linked] } }, { isNewRecord: false, include: [{ model: M.Incident, as: 'incident' }] });
+  stub(t, M.ThreatAdvisory, { findAndCountAll: async () => ({ rows: [advisory()], count: 1 }), findByPk: async () => advisory() });
+  const shown = async (who) => [
+    (await rest(who, 'GET', '/api/threat-intel/advisories')).json.items[0].incident,
+    (await rest(who, 'GET', '/api/threat-intel/advisories/1')).json.incident,
+  ].map((i) => i?.title ?? null);
+  assert.deepEqual(await shown('it-staff'), [null, null]);
+  assert.deepEqual(await shown('dpo'), ['GDPR-ONLY', 'GDPR-ONLY']);
+  linked = 'removed';
+  assert.deepEqual(await shown('admin'), [null, null]);
+});
+
+test('graph results hide incidents and contracts the user may not see', async (t) => {
+  const graph = src('services', 'graphService');
+  const node = (label, pk, title) => ({ label, properties: { pk, title } });
+  const nodes = [node('Asset', 9, 'ASSET'), node('Incident', 1, 'GDPR-ONLY'), node('Incident', 2, 'SECURITY-ONLY'), node('Policy', 5, 'CONTRACT')];
+  t.mock.method(graph, 'istVerfuegbar', () => true);
+  t.mock.method(graph, 'cypher', async (_q, _p, columns) => (columns[0] === 'ziel'
+    ? nodes.map((ziel) => ({ ziel, distanz: 1 }))
+    : [{ knoten: nodes, kanten: [], laenge: 3 }]));
+  stub(t, M.Incident, { findAll: async ({ where }) => Object.values(INCIDENTS).filter((i) => where.id.includes(i.id) && !i.deleted
+    && (!where.is_security_incident || i.is_security_incident) && (!where.is_gdpr_incident || i.is_gdpr_incident)) });
+  stub(t, M.Policy, { findAll: async () => [] });
+
+  const viewer = await rest('viewer', 'GET', '/api/graph/impact/asset/10');
+  assert.deepEqual(viewer.json.items.map((i) => i.properties.title), ['ASSET', 'SECURITY-ONLY']);
+  assert.equal(viewer.json.total, 2);
+  const path5 = await rest('viewer', 'GET', '/api/graph/path/asset/9/asset/10');
+  assert.equal(path5.json.nodes.length, 4);
+  assert.doesNotMatch(path5.text, /GDPR-ONLY|CONTRACT/);
+  assert.equal((await rest('viewer', 'GET', '/api/graph/impact/incident/1')).status, 404);
+  assert.equal((await rest('viewer', 'GET', '/api/graph/path/incident/1/asset/9')).status, 404);
+  assert.equal((await rest('admin', 'GET', '/api/graph/impact/asset/10')).json.total, 4);
+});
+
+test('saving a control keeps the contracts the user does not see', async (t) => {
+  let saved;
+  const control = { id: 1, code: 'C', title: 'T', status: 'planned', framework: 'custom', update: async () => {}, getPolicies: async () => [{ id: 5 }], setPolicies: async (ids) => { saved = ids; } };
+  stub(t, M.Control, { findByPk: async () => control });
+  await rest('it-staff', 'PUT', '/api/controls/1', { policy_ids: [7] });
+  assert.deepEqual(saved, [7, 5]);
+  await rest('admin', 'PUT', '/api/controls/1', { policy_ids: [7] });
+  assert.deepEqual(saved, [7]);
+});
+
+test('figures and automation leave out deleted incidents', async (t) => {
+  const wheres = [];
+  for (const m of Object.values(M)) {
+    if (typeof m?.findAll === 'function' && m !== M.User) stub(t, m, { findAll: async () => [], count: async () => 0 });
+  }
+  stub(t, M.Incident, { findAll: async (q) => { wheres.push(q?.where); return []; }, count: async (q) => { wheres.push(q?.where); return 0; } });
+  const sso = { id: 20, name: 'sso', sso_user: true, totp_enabled: false, created_at: new Date(0) };
+  stub(t, M.User, { findAll: async (q) => (q?.where?.active === false ? [] : [sso]) });
+  const tasks = [];
+  stub(t, M.Task, { findOne: async () => null, create: async (v) => { tasks.push(v); return v; } });
+
+  for (const url of ['/api/review/kpis', '/api/report/trends', '/api/me/overview']) assert.equal((await rest('admin', 'GET', url)).status, 200, url);
+  assert.equal((await tool('admin', 'isms_get_dashboard')).error, false);
+  await src('services', 'taskAutomationService').runTaskAutomation();
+  const counted = wheres.filter((w) => !(text(w).includes('contained') && text(w).includes('closed') && !w.updated_at && w.deleted === undefined));
+  assert.ok(counted.length >= 10, `${counted.length} queries`);
+  for (const w of counted) assert.equal(w?.deleted, false, text(w));
+  // SSO accounts cannot set up MFA here, so they get no task for it.
+  assert.deepEqual(tasks, []);
+});
+
+test('MCP_SECRET can report an incident, owners can list vendors', async (t) => {
+  let created;
+  stub(t, M.Incident, { create: async (v) => { created = v; return { id: 1, ...v }; } });
+  assert.equal((await tool('secret', 'isms_create_incident', { title: 'x', category: 'other', severity: 'low' })).error, false);
+  assert.equal(created.reporter_id, null); // the pseudo id 0 violates the foreign key
+  let attributes;
+  stub(t, M.Vendor, { findAll: async (q) => { attributes = q.attributes; return []; } });
+  await tool('owner', 'isms_list_vendors');
+  assert.deepEqual(attributes.filter((a) => !M.Vendor.rawAttributes[a]), []);
+});
+
+test('isms_get_my_overview hides contracts and needs policies.view', async (t) => {
+  let where = null;
+  for (const m of ['GroupMember', 'Asset', 'Task', 'Notification', 'UserTraining', 'PolicyAcknowledgment']) stub(t, M[m], { findAll: async () => [] });
+  stub(t, M.Policy, { findAll: async (q) => { where = q.where; return []; } });
+  await tool('none', 'isms_get_my_overview');
+  assert.equal(where, null);
+  await tool('viewer', 'isms_get_my_overview');
+  assert.equal(where.category?.[Op.ne], 'contract');
+  await tool('assessor', 'isms_get_my_overview');
+  assert.equal(where.category, undefined);
+});
+
+test('a contested training creates a task on the course', async (t) => {
+  let task;
+  stub(t, M.UserTraining, { findByPk: async () => M.UserTraining.build({ id: 77, user_id: USERS.employee, training_id: 4, training_title: 'T' }, { isNewRecord: false }) });
+  stub(t, M.Task, { create: async (v) => { task = v; return v; } });
+  assert.equal((await rest('employee', 'POST', '/api/compliance/trainings/77/contest', { comment: 'not me' })).status, 200);
+  assert.deepEqual([task.related_type, task.related_id], ['training', 4]);
+});
+
+test('restore turns text in a JSON column into valid JSON', () => {
+  const normalize = src('routes', 'backup')._normalizeValue;
+  for (const value of ['', 'plain text', 'a "quoted" one']) assert.equal(JSON.parse(normalize('jsonb', value)), value);
+  assert.equal(normalize('jsonb', '{"a":1}'), '{"a":1}');
+  assert.equal(normalize('jsonb', ['x']), '["x"]');
+  assert.equal(normalize('jsonb', null), null);
+});
+
+test('a scanned address matches as a whole', () => {
+  const re = new RegExp(src('utils', 'sqlUtils').ipPattern('10.0.0.1'));
+  for (const name of ['10.0.0.1', 'Linux (10.0.0.1)', '10.0.0.1:443']) assert.match(name, re);
+  for (const name of ['10.0.0.15', '110.0.0.1', '10.0.0.100', '10a0b0c1']) assert.doesNotMatch(name, re);
+  const v6 = new RegExp(src('utils', 'sqlUtils').ipPattern('fe80::1'));
+  assert.match('Linux (fe80::1)', v6);
+  for (const name of ['fe80::1a', 'fe80::12', 'Server 801', 'Printer']) assert.doesNotMatch(name, v6);
+});
+
+test('APP_URL may be a list; links use its first entry', (t) => {
+  const before = process.env.APP_URL;
+  t.after(() => { process.env.APP_URL = before; });
+  process.env.APP_URL = 'https://a.example.test/, https://b.example.test';
+  assert.equal(src('utils', 'appUrl').appUrl(), 'https://a.example.test');
+  assert.equal(src('services', 'oidcService').getCallbackUrl(), 'https://a.example.test/api/auth/oidc/callback');
+});
+
+test('only tokens of Microsoft Entra ID go to Microsoft Graph', () => {
+  const { isMicrosoftIssuer } = src('services', 'oidcIdentity');
+  for (const iss of ['https://login.microsoftonline.com/tenant/v2.0', 'https://sts.windows.net/tenant/', 'https://acme.ciamlogin.com/tenant/v2.0']) assert.equal(isMicrosoftIssuer(iss), true, iss);
+  for (const iss of ['https://sso.example.test/realms/a', 'https://login.microsoftonline.com.example.test/', 'https://example.test/?login.microsoftonline.com', undefined]) assert.equal(isMicrosoftIssuer(iss), false, String(iss));
+  assert.match(fs.readFileSync(path.join(BACKEND, 'src', 'routes', 'authOidc.js'), 'utf8'), /isMicrosoftIssuer\(config\.serverMetadata\(\)\.issuer\)/);
 });
 
 // ─── MCP: contract with the database ─────────────────────────────────────────

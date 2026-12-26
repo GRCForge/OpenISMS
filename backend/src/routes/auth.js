@@ -8,6 +8,7 @@ const qrcode = require('qrcode');
 const { User, AuditLog } = require('../models');
 const { authenticate } = require('../middleware/auth');
 const { auditFromReq } = require('../services/auditService');
+const { appUrl } = require('../utils/appUrl');
 const { validate: validatePassword } = require('../services/passwordPolicy');
 
 const authenticator = new TOTP({
@@ -476,7 +477,7 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res) => {
     user.reset_password_expires = new Date(Date.now() + 3600000); // 1 hour validity
     await user.save();
 
-    const resetUrl = `${process.env.APP_URL || 'http://localhost:3000'}/reset-password?token=${token}`;
+    const resetUrl = `${appUrl('http://localhost:3000')}/reset-password?token=${token}`;
     const html = `<p>Hallo ${escapeHtml(user.name)},</p>
                   <p>Sie haben ein Zurücksetzen Ihres Passworts angefordert.</p>
                   <p>Bitte klicken Sie auf den folgenden Link, um ein neues Passwort zu vergeben:</p>
