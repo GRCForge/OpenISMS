@@ -16,6 +16,8 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { useModules } from '../contexts/ModulesContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { nameList } from '../lib/confirmText';
 
 // Maps controls.framework value → module key in ModulesContext
 const FW_TO_MODULE: Record<string, string> = { iso27001: 'iso27001', nis2: 'nis2', bsi: 'bsi_grundschutz' };
@@ -32,6 +34,7 @@ export const Controls: React.FC = () => {
   const toast = useToast();
   const { isEnabled } = useModules();
   const { t } = useTranslation(['controls', 'common']);
+  const confirm = useConfirm();
   const canWrite = can('controls', 'create', hasWriteAccess(user));
   const canDelete = can('controls', 'delete', hasRole(user, 'admin'));
 
@@ -80,7 +83,7 @@ export const Controls: React.FC = () => {
 
   const handleBulkDelete = async () => {
     if (!selectedIds.length) return;
-    if (!confirm(t('confirm.bulkDelete', { count: selectedIds.length }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.bulkDelete', { count: selectedIds.length }), subject: nameList(controls.filter(c => selectedIds.includes(c.id)).map(c => c.code || c.title)), effects: ['permanent'] }))) return;
     try {
       await api.post('/controls/bulk-delete', { ids: selectedIds });
       toast.success(t('toast.bulkDeleted', { count: selectedIds.length }));
@@ -136,7 +139,7 @@ export const Controls: React.FC = () => {
   };
 
   const removeCustom = async (c: Control) => {
-    if (!confirm(t('confirm.delete', { title: c.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { title: c.title }), effects: ['permanent'] }))) return;
     try { await api.delete(`/controls/${c.id}`); load(); } catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
   };
 

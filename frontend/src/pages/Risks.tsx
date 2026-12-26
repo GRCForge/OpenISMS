@@ -29,6 +29,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 interface ScenarioForm { asset_ids: number[]; threat_id: number | null; vulnerability_id: number | null; description: string; }
 
@@ -119,6 +120,7 @@ const RiskFlags: React.FC<{ r: Risk }> = ({ r }) => {
 
 export const Risks: React.FC = () => {
   const { t } = useTranslation(['risks', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   // Aktive Risikomethodik (Skalen, Stufen, Schwellen, Appetit, Akzeptanz).
@@ -401,7 +403,7 @@ export const Risks: React.FC = () => {
   const removeScenario = (idx: number) => setForm(f => ({ ...f, scenarios: f.scenarios.filter((_, i) => i !== idx) }));
 
   const remove = async (r: Risk) => {
-    if (!confirm(t('risks:confirm.delete', { ref: r.ref || r.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('risks:confirm.delete', { ref: r.ref || r.title }), subject: r.ref ? r.title : null, effects: ['riskChildren', 'tasksCancelled', 'permanent'] }))) return;
     try { await api.delete(`/risks/${r.id}`); load(); } catch (err: any) { toast.error(err.response?.data?.error || t('risks:toast.errorDelete')); }
   };
 
@@ -414,7 +416,7 @@ export const Risks: React.FC = () => {
   };
 
   const revokeSignoff = async () => {
-    if (!editId || !confirm(t('risks:confirm.revokeSignoff'))) return;
+    if (!editId || !(await confirm({ action: 'revokeApproval', message: t('risks:confirm.revokeSignoff'), subject: detail && [detail.ref, detail.title].filter(Boolean).join(' · '), effects: ['approvalCleared'] }))) return;
     try { await api.patch(`/risks/${editId}/revoke`); reloadDetail(); } catch { toast.error(t('risks:toast.errorDelete')); }
   };
 

@@ -21,6 +21,7 @@ import { FilterBar } from '../components/ui/FilterBar';
 import { Table, Thead, Tbody, Th, Td } from '../components/ui/Table';
 import { IconButton } from '../components/ui/IconButton';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -167,6 +168,7 @@ const Kpi: React.FC<{
 
 export const ThreatIntel: React.FC = () => {
   const { t } = useTranslation('threatintel');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -310,7 +312,7 @@ export const ThreatIntel: React.FC = () => {
   };
 
   const deleteSource = async (source: ThreatSource) => {
-    if (!window.confirm(t('sources.confirmDelete', { name: source.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('sources.confirmDelete', { name: source.name }), effects: ['refusedIfUsed', 'permanent'] }))) return;
     setBusy(true);
     try {
       await api.delete(`/threat-intel/sources/${source.id}`);

@@ -117,7 +117,7 @@ export const MyArea: React.FC = () => {
           : prev.my_tasks.map(task => task.id === taskId ? { ...task, status } : task),
       } : prev);
     } catch (e: any) {
-      alert(e?.response?.data?.error || t('toast.taskError'));
+      toast.error(e?.response?.data?.error || t('toast.taskError'));
     } finally {
       setTaskLoading(null);
     }

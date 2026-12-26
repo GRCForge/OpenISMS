@@ -14,12 +14,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const emptyContact = { name: '', email: '', phone: '', role: '', notes: '', vendor_id: '' };
 const emptyVendor = { name: '', type: 'software' as any };
 
 export const VendorContacts: React.FC = () => {
   const { t } = useTranslation('vendorcontacts');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const canWrite = hasWriteAccess(user);
   const toast = useToast();
@@ -101,7 +103,7 @@ export const VendorContacts: React.FC = () => {
   };
 
   const deleteContact = async (vId: number, cId: number) => {
-    if (!confirm(t('confirm.delete'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete'), subject: contacts.find(c => c.id === cId)?.name, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/vendors/${vId}/contacts/${cId}`);
       load();

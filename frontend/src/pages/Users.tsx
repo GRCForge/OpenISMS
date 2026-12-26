@@ -15,12 +15,14 @@ import { FilterBar } from '../components/ui/FilterBar';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 // Roles come from groups (v3.10.0): a user is assigned groups, never a role directly.
 const emptyForm = { name: '', email: '', password: '', department: '', active: true, group_ids: [] as number[] };
 
 export const Users: React.FC = () => {
   const { t } = useTranslation(['users', 'common']);
+  const confirm = useConfirm();
   const { user: currentUser } = useAuth();
   const toast = useToast();
 
@@ -96,7 +98,8 @@ export const Users: React.FC = () => {
 
   const deleteUser = async (id: number) => {
     if (id === currentUser?.id) { toast.warning(t('users:toasts.selfDeleteWarning')); return; }
-    if (!confirm(t('users:confirmDeleteShort'))) return;
+    const target = users.find(u => u.id === id);
+    if (!(await confirm({ action: 'deactivateUser', message: t('users:confirmDeleteShort'), subject: target && `${target.name} (${target.email})`, effects: ['userDeactivated'] }))) return;
     try {
       await api.delete(`/users/${id}`);
       load();

@@ -5,6 +5,7 @@ import { ModulesProvider } from './contexts/ModulesContext';
 import { PermissionsProvider } from './contexts/PermissionsContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { ConfirmProvider } from './contexts/ConfirmContext';
 import { CommandPaletteProvider } from './contexts/CommandPaletteContext';
 import { CommandPalette } from './components/CommandPalette';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -63,6 +64,7 @@ const App: React.FC = () => (
     <ThemeProvider>
       <CommandPaletteProvider>
       <ToastProvider>
+      <ConfirmProvider>
       <BrowserRouter>
         <Suspense fallback={<div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>}>
           <Routes>
@@ -117,6 +119,7 @@ const App: React.FC = () => (
         </Suspense>
         <CommandPalette />
       </BrowserRouter>
+      </ConfirmProvider>
       </ToastProvider>
       </CommandPaletteProvider>
     </ThemeProvider>

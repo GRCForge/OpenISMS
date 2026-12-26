@@ -158,5 +158,73 @@
     "pleaseSelect": "– por favor seleccione –",
     "search": "Buscar...",
     "toggleOptions": "Mostrar u ocultar opciones"
+  },
+  "confirmDialog": {
+    "actions": {
+      "delete": {
+        "title": "Confirmar eliminación",
+        "button": "Eliminar"
+      },
+      "remove": {
+        "title": "Confirmar retirada",
+        "button": "Quitar"
+      },
+      "deactivateUser": {
+        "title": "Desactivar usuario",
+        "button": "Desactivar"
+      },
+      "decommission": {
+        "title": "Retirar activos de servicio",
+        "button": "Retirar"
+      },
+      "revokeApproval": {
+        "title": "Revocar aprobación",
+        "button": "Revocar"
+      },
+      "resetPermissions": {
+        "title": "Restablecer permisos",
+        "button": "Restablecer"
+      },
+      "discardPreview": {
+        "title": "Descartar vista previa",
+        "button": "Descartar"
+      },
+      "discardChanges": {
+        "title": "Cambios sin guardar",
+        "button": "Descartar cambios"
+      },
+      "activate": {
+        "title": "Activar catálogo",
+        "button": "Activar"
+      },
+      "saveMethodology": {
+        "title": "Guardar metodología",
+        "button": "Guardar"
+      },
+      "carryOver": {
+        "title": "Traspasar riesgos",
+        "button": "Traspasar"
+      }
+    },
+    "effects": {
+      "permanent": "Esta acción no se puede deshacer.",
+      "fileRemoved": "El archivo almacenado también se elimina del servidor.",
+      "filesRemoved": "Todos los archivos almacenados, incluidos los de versiones anteriores, se eliminan del servidor.",
+      "tasksCancelled": "Las tareas abiertas de este registro pasan al estado «Cancelada».",
+      "riskChildren": "Los escenarios, las medidas de tratamiento, las solicitudes de aceptación y el historial de evaluación del riesgo se eliminan con él.",
+      "userDeactivated": "La cuenta se desactiva, no se elimina. La persona ya no podrá iniciar sesión.",
+      "assetsDecommissioned": "Los activos permanecen en el registro con el estado «Fuera de servicio».",
+      "groupRoles": "Los miembros pierden los roles que solo tienen a través de este grupo. Las cuentas de usuario se conservan.",
+      "roleRevoked": "Los grupos pierden este rol y sus miembros los permisos que otorga.",
+      "tokenInvalid": "Las aplicaciones que usan este token pierden el acceso.",
+      "passkeyInvalid": "Ya no será posible iniciar sesión con esta passkey.",
+      "findingsRemoved": "Todos los hallazgos de este análisis se eliminan con él.",
+      "refusedIfUsed": "Si la entrada todavía se usa en otro lugar, el servidor rechaza la eliminación.",
+      "approvalCleared": "El riesgo vuelve al estado «En tratamiento» y se borra la aprobación registrada.",
+      "permissionsDefault": "Se pierden los cambios propios en la matriz de permisos."
+    },
+    "deleteDocument": "¿Eliminar realmente este documento?",
+    "unsavedMessage": "Los cambios no se han guardado. ¿Desea descartarlos?",
+    "keepEditing": "Seguir editando"
   }
 }

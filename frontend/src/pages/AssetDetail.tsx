@@ -37,6 +37,8 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { Skeleton, SkeletonDetailHeader } from '../components/ui/Skeleton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { commentExcerpt } from '../lib/confirmText';
 
 const catColors: Record<string, string> = { contract: 'bg-blue-100 text-blue-800', dpa: 'bg-purple-100 text-purple-800', policy: 'bg-green-100 text-green-800', guideline: 'bg-teal-100 text-teal-800', procedure: 'bg-indigo-100 text-indigo-800', certificate: 'bg-yellow-100 text-yellow-800', risk_report: 'bg-orange-100 text-orange-800', risk_acceptance: 'bg-red-100 text-red-800', other: 'bg-gray-100 text-gray-700' };
 
@@ -107,6 +109,7 @@ const isOnline = (lastSeen?: string) => {
 
 export const AssetDetail: React.FC = () => {
   const { t } = useTranslation(['assets', 'common', 'documentanalysis']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const ratingLabels = t('detail.ratingLabels', { returnObjects: true }) as string[] || ['', 'Sehr Gering (1)', 'Gering (2)', 'Mittel (3)', 'Hoch (4)', 'Sehr Hoch (5)'];
@@ -1440,7 +1443,7 @@ export const AssetDetail: React.FC = () => {
                               <Button size="sm" variant="secondary" onClick={() => setAnalysisDoc(doc)} title={t('documentanalysis:start_button')}><Bot size={14} /></Button>
                             )}
                             {!isViewer && (hasRole(user, 'admin') || user?.id === doc.uploader?.id) && (
-                              <Button size="sm" variant="danger" title={t('detail.deleteLabel')} onClick={async () => { if (confirm(t('detail.deleteFileConfirm'))) { await api.delete(`/assets/${id}/documents/${doc.id}`); loadDocs(); } }}><Trash2 size={14}/></Button>
+                              <Button size="sm" variant="danger" title={t('detail.deleteLabel')} onClick={async () => { if (await confirm({ action: 'delete', message: t('detail.deleteFileConfirm'), subject: doc.original_name, effects: ['fileRemoved', 'permanent'] })) { await api.delete(`/assets/${id}/documents/${doc.id}`); loadDocs(); } }}><Trash2 size={14}/></Button>
                             )}
                           </div>
                         </div>
@@ -1502,7 +1505,7 @@ export const AssetDetail: React.FC = () => {
                              </div>
                           </div>
                           {!isViewer && (hasRole(user, 'admin') || user?.id === c.user_id) && (
-                            <button onClick={async () => { if(confirm(t('detail.deleteCommentConfirm'))) { await api.delete(`/assets/${id}/comments/${c.id}`); loadComments(); } }} className="text-gray-500 hover:text-red-500 transition-colors self-start dark:text-gray-400"><Trash2 size={14}/></button>
+                            <button onClick={async () => { if(await confirm({ action: 'delete', message: t('detail.deleteCommentConfirm'), subject: commentExcerpt(c), effects: ['permanent'] })) { await api.delete(`/assets/${id}/comments/${c.id}`); loadComments(); } }} className="text-gray-500 hover:text-red-500 transition-colors self-start dark:text-gray-400"><Trash2 size={14}/></button>
                           )}
                        </div>
 
@@ -1523,7 +1526,7 @@ export const AssetDetail: React.FC = () => {
                                  </div>
                                </div>
                                {!isViewer && (hasRole(user, 'admin') || user?.id === reply.user_id) && (
-                                  <button onClick={async () => { if(confirm(t('detail.deleteReplyConfirm'))) { await api.delete(`/assets/${id}/comments/${reply.id}`); loadComments(); } }} className="text-gray-300 hover:text-red-500 transition-colors self-start"><Trash2 size={12}/></button>
+                                  <button onClick={async () => { if(await confirm({ action: 'delete', message: t('detail.deleteReplyConfirm'), subject: commentExcerpt(reply), effects: ['permanent'] })) { await api.delete(`/assets/${id}/comments/${reply.id}`); loadComments(); } }} className="text-gray-300 hover:text-red-500 transition-colors self-start"><Trash2 size={12}/></button>
                                )}
                              </div>
                            ))}

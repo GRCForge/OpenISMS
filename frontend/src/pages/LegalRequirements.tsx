@@ -18,6 +18,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const statusColors: Record<LegalRequirementStatus, string> = {
   identified: 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300',
@@ -37,6 +38,7 @@ const emptyForm: {
 
 export const LegalRequirements: React.FC = () => {
   const { t, i18n } = useTranslation('legalrequirements');
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -118,7 +120,7 @@ export const LegalRequirements: React.FC = () => {
   };
 
   const remove = async (i: LegalRequirement) => {
-    if (!confirm(t('confirm.delete', { title: i.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { title: i.title }), effects: ['permanent'] }))) return;
     try { await api.delete(`/legal-requirements/${i.id}`); load(); }
     catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
   };

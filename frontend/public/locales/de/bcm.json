@@ -26,8 +26,8 @@
     "generic": "Fehler"
   },
   "confirm": {
-    "deleteProcess": "\"{{name}} \"wirklich löschen?",
-    "deleteExercise": "\"{{title}} \"wirklich löschen?"
+    "deleteProcess": "„{{name}}“ wirklich löschen?",
+    "deleteExercise": "„{{title}}“ wirklich löschen?"
   },
   "title": {
     "processes": "BCM – Prozessregister",

@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 // Risk monitoring of one risk (3.9.0, ISO 27005 clause 10): periodic review,
 // open reassessment flags with reasons, assessment history (chart over time)
@@ -27,6 +28,7 @@ const fmtDate = (v: string | null | undefined, lang: string) => (v ? new Date(v)
 
 export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel, onChanged }) => {
   const { t, i18n } = useTranslation('risks');
+  const confirm = useConfirm();
   const toast = useToast();
   const [history, setHistory] = useState<RiskHistoryEntry[]>([]);
   const [kris, setKris] = useState<RiskKri[]>([]);
@@ -80,7 +82,7 @@ export const RiskMonitoringPanel: React.FC<Props> = ({ risk, canEdit, levelLabel
   };
 
   const removeKri = async (k: RiskKri) => {
-    if (!confirm(t('monitoring.kriConfirmDelete', { title: k.kpi?.title || k.kpi_id }))) return;
+    if (!(await confirm({ action: 'remove', message: t('monitoring.kriConfirmDelete', { title: k.kpi?.title || k.kpi_id }) }))) return;
     try { await api.delete(`/risks/${risk.id}/kris/${k.id}`); loadData(); onChanged(); } catch (err: any) { toast.error(err.response?.data?.error || t('toast.errorDelete')); }
   };
 

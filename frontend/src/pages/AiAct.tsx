@@ -18,6 +18,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const riskCategoryColors: Record<AiRiskCategory, string> = {
   prohibited: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
@@ -57,6 +58,7 @@ const emptyForm = {
 
 export const AiAct: React.FC = () => {
   const { t } = useTranslation('aiact');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -144,7 +146,7 @@ export const AiAct: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedAiForDocs || !confirm(t('docs.deleteTitle'))) return;
+    if (!selectedAiForDocs || !(await confirm({ action: 'delete', message: t('common:confirmDialog.deleteDocument'), subject: aiDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/ai-act/${selectedAiForDocs.id}/documents/${docId}`);
       toast.success(t('toast.deleteSuccess'));
@@ -229,7 +231,7 @@ export const AiAct: React.FC = () => {
   };
 
   const remove = async (i: AiActItem) => {
-    if (!confirm(t('confirm.delete', { name: i.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: i.name }), effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/ai-act/${i.id}`);
       load();

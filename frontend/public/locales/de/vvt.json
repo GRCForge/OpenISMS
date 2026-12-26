@@ -77,7 +77,7 @@
     "dsfaSaveError": "Fehler beim Speichern von DPIA"
   },
   "confirm": {
-    "delete": "Eintrag \"{{name}} \"löschen?"
+    "delete": "Eintrag „{{name}}“ löschen?"
   },
   "modal": {
     "legalBasisDefault": "Artikel 6 Absatz 1 (f) DPR",

@@ -67,8 +67,8 @@
     "noResults": "Keine Steuerelemente gefunden"
   },
   "confirm": {
-    "delete": "Steuerung \"{{title}} \"löschen?",
-    "bulkDelete": "{{count}} ausgewählte Bedienelemente wirklich löschen?"
+    "delete": "Maßnahme „{{title}}“ löschen?",
+    "bulkDelete": "{{count}} ausgewählte eigene Maßnahmen wirklich löschen?"
   },
   "toast": {
     "bulkDeleted_one": "{{count}} Steuerung gelöscht",

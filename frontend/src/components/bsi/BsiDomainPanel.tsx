@@ -11,6 +11,7 @@ import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import { Table, Thead, Tbody, Th, Td } from '../ui/Table';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 // Informationsverbund, Zielobjekte und Modellierung (BSI-Standard 200-2).
 // Backend: /api/bsi-grundschutz/domains (routes/bsi-domains.js).
@@ -76,6 +77,7 @@ const apiError = (err: unknown, fallback: string) =>
 
 export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainChange }) => {
   const { t } = useTranslation('bsigrundschutz');
+  const confirm = useConfirm();
   const toast = useToast();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [domains, setDomains] = useState<BsiDomain[]>([]);
@@ -178,7 +180,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
   };
 
   const removeTarget = async (to: BsiTargetObject) => {
-    if (!domain || !window.confirm(t('domain.confirmRemoveTarget', { name: to.asset.name }))) return;
+    if (!domain || !(await confirm({ action: 'remove', message: t('domain.confirmRemoveTarget', { name: to.asset.name }), effects: ['refusedIfUsed'] }))) return;
     try {
       await api.delete(`/bsi-grundschutz/domains/${domain.id}/target-objects/${to.id}`);
       await Promise.all([loadDetail(domain.id), loadDomains()]);
@@ -206,7 +208,7 @@ export const BsiDomainPanel: React.FC<Props> = ({ canManage, domainId, onDomainC
   };
 
   const removeModeling = async (mo: Modeling) => {
-    if (!domain || !window.confirm(t('domain.confirmRemoveModeling', { module: mo.module_id }))) return;
+    if (!domain || !(await confirm({ action: 'remove', message: t('domain.confirmRemoveModeling', { module: mo.module_id }) }))) return;
     try {
       await api.delete(`/bsi-grundschutz/domains/${domain.id}/modeling/${mo.id}`);
       await Promise.all([loadDetail(domain.id), loadDomains()]);

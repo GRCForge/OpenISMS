@@ -23,6 +23,7 @@ import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { CrossFrameworkOverview } from '../components/ControlMappings';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 
 
@@ -95,6 +96,7 @@ interface UserTraining {
 
 export const Compliance: React.FC = () => {
   const { t } = useTranslation(['compliance', 'common']);
+  const confirm = useConfirm();
   const { isEnabled } = useModules();
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -267,7 +269,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedAuditForDocs || !confirm(t('confirms.deleteDoc'))) return;
+    if (!selectedAuditForDocs || !(await confirm({ action: 'delete', message: t('confirms.deleteDoc'), subject: auditDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/compliance/audits/${selectedAuditForDocs.id}/documents/${docId}`);
       toast.success(t('toasts.docDeleteSuccess'));
@@ -340,7 +342,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteKpi = async (id: number) => {
-    if (!confirm(t('confirms.deleteKpi'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteKpi'), subject: kpis.find(k => k.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/kpis/${id}`);
       loadKpis();
@@ -379,7 +381,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteAudit = async (id: number) => {
-    if (!confirm(t('confirms.deleteAudit'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteAudit'), subject: audits.find(a => a.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/audits/${id}`);
       loadAudits();
@@ -476,8 +478,15 @@ export const Compliance: React.FC = () => {
     }
   };
 
+  // "Course · employee" of a training record, for the confirmation dialog.
+  const trainingSubject = (id: number) => {
+    const course = trainingsList.find(c => c.assignments?.some((x: any) => x.id === id));
+    const record = course?.assignments.find((x: any) => x.id === id) ?? trainings.find(x => x.id === id);
+    return record && [course?.title ?? record.training_title, record.user?.name].filter(Boolean).join(' · ');
+  };
+
   const handleDeleteTraining = async (id: number) => {
-    if (!confirm(t('confirms.deleteTrainingRecord'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteTrainingRecord'), subject: trainingSubject(id), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings/${id}`);
       loadTrainings();
@@ -529,7 +538,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteMasterTraining = async (id: number) => {
-    if (!confirm(t('confirms.deleteMasterTraining'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteMasterTraining'), subject: trainingsList.find(c => c.id === id)?.title, effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings-list/${id}`);
       if (selectedTrainingId === id) setSelectedTrainingId(null);
@@ -612,7 +621,7 @@ export const Compliance: React.FC = () => {
   };
 
   const handleDeleteAssignment = async (id: number) => {
-    if (!confirm(t('confirms.deleteAssignment'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirms.deleteAssignment'), subject: trainingSubject(id), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/compliance/trainings/${id}`);
       loadTrainings();

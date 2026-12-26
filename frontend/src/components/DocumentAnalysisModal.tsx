@@ -12,6 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { IconButton } from './ui/IconButton';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 interface DocumentAnalysisModalProps {
   open: boolean;
@@ -77,6 +78,7 @@ function findQuoteRange(text: string, quote: string): { start: number; end: numb
 
 export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ open, onClose, subjectType, subjectId, subjectTitle }) => {
   const { t, i18n } = useTranslation(['documentanalysis']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -159,7 +161,7 @@ export const DocumentAnalysisModal: React.FC<DocumentAnalysisModalProps> = ({ op
   };
 
   const deleteRun = async (runId: number) => {
-    if (!confirm(t('documentanalysis:delete_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('documentanalysis:delete_confirm'), effects: ['findingsRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`${basePath}/${runId}`);
       setRuns(rs => rs.filter(r => r.id !== runId));

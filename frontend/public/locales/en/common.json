@@ -171,5 +171,73 @@
     "pleaseSelect": "– please select –",
     "search": "Search...",
     "toggleOptions": "Toggle options"
+  },
+  "confirmDialog": {
+    "actions": {
+      "delete": {
+        "title": "Confirm deletion",
+        "button": "Delete"
+      },
+      "remove": {
+        "title": "Confirm removal",
+        "button": "Remove"
+      },
+      "deactivateUser": {
+        "title": "Deactivate user",
+        "button": "Deactivate"
+      },
+      "decommission": {
+        "title": "Decommission assets",
+        "button": "Decommission"
+      },
+      "revokeApproval": {
+        "title": "Revoke approval",
+        "button": "Revoke"
+      },
+      "resetPermissions": {
+        "title": "Reset permissions",
+        "button": "Reset"
+      },
+      "discardPreview": {
+        "title": "Discard preview",
+        "button": "Discard"
+      },
+      "discardChanges": {
+        "title": "Unsaved changes",
+        "button": "Discard changes"
+      },
+      "activate": {
+        "title": "Activate catalogue",
+        "button": "Activate"
+      },
+      "saveMethodology": {
+        "title": "Save methodology",
+        "button": "Save"
+      },
+      "carryOver": {
+        "title": "Carry over risks",
+        "button": "Carry over"
+      }
+    },
+    "effects": {
+      "permanent": "This cannot be undone.",
+      "fileRemoved": "The stored file is deleted from the server as well.",
+      "filesRemoved": "All stored files, including those of earlier versions, are deleted from the server.",
+      "tasksCancelled": "Open tasks for this record are set to \"Cancelled\".",
+      "riskChildren": "Scenarios, treatment measures, acceptance requests and the assessment history of the risk are deleted with it.",
+      "userDeactivated": "The account is deactivated, not deleted. The person can no longer sign in.",
+      "assetsDecommissioned": "The assets stay in the register with the status \"Decommissioned\".",
+      "groupRoles": "Members lose the roles they hold only through this group. The user accounts are kept.",
+      "roleRevoked": "Groups lose this role, and their members lose the permissions it grants.",
+      "tokenInvalid": "Applications that use this token lose access.",
+      "passkeyInvalid": "Signing in with this passkey is no longer possible.",
+      "findingsRemoved": "All findings of this analysis are deleted with it.",
+      "refusedIfUsed": "If the entry is still in use elsewhere, the server refuses the deletion.",
+      "approvalCleared": "The risk returns to the status \"In treatment\" and the recorded approval is cleared.",
+      "permissionsDefault": "Custom changes to the permission matrix are lost."
+    },
+    "deleteDocument": "Really delete this document?",
+    "unsavedMessage": "Your changes have not been saved. Discard them?",
+    "keepEditing": "Keep editing"
   }
 }

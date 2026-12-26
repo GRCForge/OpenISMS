@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { IconButton } from '../ui/IconButton';
 import type { RiskCategory } from '../../types';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 interface Props {
   categories: RiskCategory[];
@@ -22,6 +23,7 @@ const emptyNew = { key: '', label_de: '', label_en: '', label_es: '', descriptio
 // the active flag can change. Removing is only possible while nothing uses it.
 export const RiskCategorySettings: React.FC<Props> = ({ categories, canManage, onChanged }) => {
   const { t } = useTranslation(['risks', 'common']);
+  const confirm = useConfirm();
   const [edits, setEdits] = useState<Record<number, Edit>>({});
   const [newCat, setNewCat] = useState({ ...emptyNew });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -40,7 +42,7 @@ export const RiskCategorySettings: React.FC<Props> = ({ categories, canManage, o
     } catch (err) { fail(err); }
   };
   const removeRow = async (c: RiskCategory) => {
-    if (!confirm(t('risks:categoriesAdmin.confirmDelete', { label: c.label_de }))) return;
+    if (!(await confirm({ action: 'delete', message: t('risks:categoriesAdmin.confirmDelete', { label: c.label_de }), effects: ['refusedIfUsed', 'permanent'] }))) return;
     try { await api.delete(`/risks/categories/${c.id}`); onChanged(); } catch (err) { fail(err); }
   };
   const create = async () => {

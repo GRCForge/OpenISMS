@@ -25,6 +25,8 @@ import { useToast } from '../contexts/ToastContext';
 import { useModules } from '../contexts/ModulesContext';
 import { hasRole, hasWriteAccess } from '../lib/permissions';
 import i18n from '../i18n';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { nameList } from '../lib/confirmText';
 
 const emptyForm = { name: '', type: 'application', description: '', classification: 'internal', owner_id: '', assessor_id: '', version: '', vendor: '', location: '', vendor_id: '', hosting_type: 'on-premise', lifecycle_status: 'production', dsfa_required: 'false', nis2_relevant: 'false' };
 const emptyFrameworks: string[] = [];
@@ -38,6 +40,7 @@ const isOnline = (lastSeen?: string) => {
 
 export const Assets: React.FC = () => {
   const { t } = useTranslation(['assets', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const typeOptions = [
@@ -189,7 +192,7 @@ export const Assets: React.FC = () => {
 
   const handleBulkDelete = async () => {
     if (!selectedIds.length) return;
-    if (!confirm(t('assets:toast.bulkDeleteConfirm', { count: selectedIds.length }))) return;
+    if (!(await confirm({ action: 'decommission', message: t('assets:toast.bulkDeleteConfirm', { count: selectedIds.length }), subject: nameList(assets.filter(a => selectedIds.includes(a.id)).map(a => a.name)), effects: ['assetsDecommissioned'] }))) return;
     try {
       await api.post('/assets/bulk-delete', { ids: selectedIds });
       toast.success(t('assets:toast.bulkDeleted', { count: selectedIds.length }));

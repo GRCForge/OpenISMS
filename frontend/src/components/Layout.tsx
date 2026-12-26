@@ -25,6 +25,7 @@ import api from '../lib/api';
 import { startRegistration, PasskeyCancelledError } from '../lib/webauthn';
 import { IconButton } from './ui/IconButton';
 import { hasRole, onlyRoles } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 interface NavItem {
   path: string;
@@ -118,6 +119,7 @@ export const Layout: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const { openPalette } = useCommandPalette();
   const { t } = useTranslation(['nav', 'profile', 'common']);
+  const confirm = useConfirm();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -198,7 +200,7 @@ export const Layout: React.FC = () => {
   };
 
   const handleDeleteToken = async (id: number) => {
-    if (!confirm(t('profile:apiTokens.confirmDelete'))) return;
+    if (!(await confirm({ action: 'delete', message: t('profile:apiTokens.confirmDelete'), subject: apiTokens.find(x => x.id === id)?.name, effects: ['tokenInvalid', 'permanent'] }))) return;
     try {
       await api.delete(`/auth/tokens/${id}`);
       setApiTokens(prev => prev.filter(t => t.id !== id));
@@ -317,7 +319,7 @@ export const Layout: React.FC = () => {
   };
 
   const deletePasskey = async (id: number) => {
-    if (!confirm(t('profile:passkeys.confirmDelete'))) return;
+    if (!(await confirm({ action: 'delete', message: t('profile:passkeys.confirmDelete'), subject: passkeys.find(p => p.id === id)?.name, effects: ['passkeyInvalid'] }))) return;
     try {
       await api.delete(`/auth/passkey/${id}`);
       setPasskeys(pks => pks.filter(p => p.id !== id));

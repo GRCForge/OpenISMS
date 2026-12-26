@@ -21,6 +21,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 // i18next 27 typisiert t() strenger (strictInterpolationChecks); eine eigene
 // Signatur (key, opts?) ist nicht mehr zuweisungskompatibel. Daher den von
@@ -69,6 +70,7 @@ const gdprDeadlineInfo = (inc: Incident, t: TFunc): { label: string; overdue: bo
 
 export const Incidents: React.FC = () => {
   const { t } = useTranslation(['incidents', 'common']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('incidents', 'create', hasWriteAccess(user));
@@ -200,7 +202,7 @@ export const Incidents: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedIncidentForDocs || !confirm(t('incidents:confirm.deleteDoc'))) return;
+    if (!selectedIncidentForDocs || !(await confirm({ action: 'delete', message: t('incidents:confirm.deleteDoc'), subject: incidentDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/incidents/${selectedIncidentForDocs.id}/documents/${docId}`);
       toast.success(t('incidents:toast.docDeleted'));

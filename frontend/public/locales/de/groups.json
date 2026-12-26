@@ -41,7 +41,7 @@
     "ssoHint": "Per SSO-Claim-Mapping zugewiesen"
   },
   "confirm": {
-    "delete": "Gruppe \"{{name}} \"wirklich löschen?"
+    "delete": "Gruppe „{{name}}“ wirklich löschen?"
   },
   "toast": {
     "updated": "Gruppe aktualisiert",

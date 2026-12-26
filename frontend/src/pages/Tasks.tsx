@@ -18,6 +18,8 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { nameList } from '../lib/confirmText';
 
 const statusMeta: Record<TaskStatus, { color: string; icon: React.FC<any> }> = {
   open: { color: 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300', icon: Circle },
@@ -45,6 +47,7 @@ const emptyForm = {
 
 export const Tasks: React.FC = () => {
   const { t } = useTranslation(['tasks', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -170,7 +173,7 @@ export const Tasks: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('tasks:deleteConfirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:deleteConfirm'), subject: tasks.find(x => x.id === id)?.title, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tasks/${id}`);
       setSelectedIds(prev => { const n = new Set(prev); n.delete(id); return n; });
@@ -219,7 +222,7 @@ export const Tasks: React.FC = () => {
 
   const bulkDelete = async () => {
     const ids = [...selectedIds];
-    if (!confirm(t('tasks:deleteSelected', { count: ids.length }))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:deleteSelected', { count: ids.length }), subject: nameList(tasks.filter(x => selectedIds.has(x.id)).map(x => x.title)), effects: ['permanent'] }))) return;
     setBulkLoading(true);
     try {
       await Promise.all(ids.map(id => api.delete(`/tasks/${id}`)));
@@ -245,7 +248,7 @@ export const Tasks: React.FC = () => {
   };
 
   const purgeOrphans = async () => {
-    if (!confirm(t('tasks:orphan.confirmPurge', { count: orphanCount ?? 0 }))) return;
+    if (!(await confirm({ action: 'delete', message: t('tasks:orphan.confirmPurge', { count: orphanCount ?? 0 }), effects: ['permanent'] }))) return;
     setOrphanLoading(true);
     try {
       const { data } = await api.delete('/tasks/orphaned');

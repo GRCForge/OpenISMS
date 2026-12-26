@@ -13,6 +13,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { hasRole } from '../lib/permissions';
 import { RoleChips, RolePicker } from '../components/RoleChips';
 import { usePermissions } from '../contexts/PermissionsContext';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const COLORS = [
   '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
@@ -25,6 +26,7 @@ export const Groups: React.FC = () => {
   const { user } = useAuth();
   const toast = useToast();
   const { t } = useTranslation('groups');
+  const confirm = useConfirm();
 
   const { can } = usePermissions();
   // Giving a group roles hands out permissions: needs admin.roles (admin by default).
@@ -86,7 +88,7 @@ export const Groups: React.FC = () => {
   };
 
   const handleDelete = async (g: Group) => {
-    if (!confirm(t('confirm.delete', { name: g.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: g.name }), effects: ['groupRoles', 'permanent'] }))) return;
     try {
       await api.delete(`/groups/${g.id}`);
       toast.success(t('toast.deleted'));

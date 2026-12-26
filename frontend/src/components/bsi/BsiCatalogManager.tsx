@@ -9,6 +9,7 @@ import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
 import { Table, Thead, Tbody, Th, Td } from '../ui/Table';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 export interface BsiCatalog {
   id: number;
@@ -55,6 +56,7 @@ interface Props {
 
 export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, onActivated }) => {
   const { t } = useTranslation('bsigrundschutz');
+  const confirm = useConfirm();
   const toast = useToast();
   const [catalogs, setCatalogs] = useState<BsiCatalog[]>([]);
   const [mode, setMode] = useState<'file' | 'url'>('file');
@@ -109,7 +111,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
   };
 
   const activate = async (c: BsiCatalog) => {
-    if (!confirm(t('catalogs.activateConfirm', { name: c.name }))) return;
+    if (!(await confirm({ action: 'activate', message: t('catalogs.activateConfirm', { name: c.name }) }))) return;
     setBusy(true);
     try {
       const r = await api.post(`/bsi-grundschutz/catalogs/${c.id}/activate`);
@@ -125,7 +127,7 @@ export const BsiCatalogManager: React.FC<Props> = ({ open, onClose, canManage, o
   };
 
   const discard = async (c: BsiCatalog) => {
-    if (!confirm(t('catalogs.discardConfirm', { name: c.name }))) return;
+    if (!(await confirm({ action: 'discardPreview', message: t('catalogs.discardConfirm', { name: c.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bsi-grundschutz/catalogs/${c.id}`);
       if (selected?.id === c.id) { setSelected(null); setDiff(null); }

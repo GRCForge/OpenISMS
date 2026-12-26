@@ -15,6 +15,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 type DoraStatus = 'active' | 'under_review' | 'terminated';
 type DoraCriticality = 'critical' | 'important' | 'standard';
@@ -146,6 +147,7 @@ const emptyForm = {
 
 export const Dora: React.FC = () => {
   const { t } = useTranslation('dora');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -238,7 +240,7 @@ export const Dora: React.FC = () => {
   };
 
   const remove = async (i: DoraItem) => {
-    if (!confirm(t('confirm.deleteVendor', { name: i.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteVendor', { name: i.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/dora/${i.id}`);
       load();
@@ -291,7 +293,7 @@ export const Dora: React.FC = () => {
   };
 
   const removeTest = async (testItem: DoraResilienceTest) => {
-    if (!confirm(t('confirm.deleteTest', { title: testItem.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteTest', { title: testItem.title }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/dora/tests/${testItem.id}`);
       loadTests();

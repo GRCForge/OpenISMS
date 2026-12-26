@@ -15,6 +15,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const SEVERITIES: VulnerabilitySeverity[] = ['critical', 'high', 'medium', 'low', 'none'];
 const STATUSES: VulnerabilityStatus[] = ['open', 'mitigated', 'closed'];
@@ -32,6 +33,7 @@ const emptyForm = { title: '', description: '', severity: '' as VulnerabilitySev
 // over from the CVE data of an asset - by selection, never automatically.
 export const Vulnerabilities: React.FC = () => {
   const { t } = useTranslation(['risks', 'common']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -96,7 +98,7 @@ export const Vulnerabilities: React.FC = () => {
   };
 
   const remove = async (v: Vulnerability) => {
-    if (!confirm(t('risks:vulns.confirmDelete', { ref: v.ref || v.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('risks:vulns.confirmDelete', { ref: v.ref || v.title }), subject: v.ref ? v.title : null, effects: ['refusedIfUsed', 'permanent'] }))) return;
     try { await api.delete(`/vulnerabilities/${v.id}`); load(); } catch (err: any) { toast.error(err.response?.data?.error || t('risks:toast.errorDelete')); }
   };
 

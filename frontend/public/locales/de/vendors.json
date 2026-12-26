@@ -171,7 +171,7 @@
     "assessError": "Fehler beim Speichern der Prüfung"
   },
   "confirm": {
-    "delete": "Firma \"{{name}} \"wirklich löschen?",
+    "delete": "Firma „{{name}}“ wirklich löschen?",
     "deleteDoc": "Dokument wirklich löschen?"
   }
 }

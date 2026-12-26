@@ -66,7 +66,7 @@
     "error": "Fehler"
   },
   "confirm": {
-    "delete": "\"{{title}} \"löschen?"
+    "delete": "„{{title}}“ löschen?"
   },
   "openSource": "Quelle öffnen"
 }

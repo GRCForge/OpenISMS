@@ -102,7 +102,7 @@
     "deleteFailed": "Deletion failed"
   },
   "confirmDelete": "Really delete this user? All associated data will be retained.",
-  "confirmDeleteShort": "Really delete user?",
+  "confirmDeleteShort": "¿Desactivar realmente a este usuario?",
   "actions": {
     "activate": "Activate",
     "deactivate": "Deactivate",

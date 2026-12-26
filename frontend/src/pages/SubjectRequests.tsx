@@ -12,6 +12,8 @@ import { Modal } from '../components/ui/Modal';
 import { Select } from '../components/ui/Select';
 import { IconButton } from '../components/ui/IconButton';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { useToast } from '../contexts/ToastContext';
 
 const STATUS_COLORS: Record<SubjectRequestStatus, string> = {
   received: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
@@ -65,6 +67,8 @@ const emptyForm = {
 
 export const SubjectRequests: React.FC = () => {
   const { t } = useTranslation('subjectrequests');
+  const confirm = useConfirm();
+  const toast = useToast();
   const { user } = useAuth();
   const { can } = usePermissions();
   const [requests, setRequests] = useState<SubjectRequest[]>([]);
@@ -172,17 +176,18 @@ export const SubjectRequests: React.FC = () => {
       setModalOpen(false);
       load();
     } catch (e: any) {
-      alert(e.response?.data?.error || t('alert.saveError'));
+      toast.error(e.response?.data?.error || t('alert.saveError'));
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('alert.deleteConfirm'))) return;
+    const target = requests.find(r => r.id === id);
+    if (!(await confirm({ action: 'delete', message: t('alert.deleteConfirm'), subject: target && [target.ref, target.requester_name].filter(Boolean).join(' · '), effects: ['tasksCancelled', 'permanent'] }))) return;
     try {
       await api.delete(`/subject-requests/${id}`);
       setRequests(r => r.filter(x => x.id !== id));
     } catch (e: any) {
-      alert(e.response?.data?.error || t('alert.deleteError'));
+      toast.error(e.response?.data?.error || t('alert.deleteError'));
     }
   };
 

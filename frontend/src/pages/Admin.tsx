@@ -15,6 +15,7 @@ import { RiskMethodologySettings } from '../components/settings/RiskMethodologyS
 import { useModules } from '../contexts/ModulesContext';
 import type { ModuleKey } from '../contexts/ModulesContext';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 type AdminTab = 'users' | 'groups' | 'audit' | 'settings' | 'security' | 'rbac' | 'risk' | 'api' | 'backup' | 'smtp' | 'modules' | 'llm';
 
@@ -346,6 +347,7 @@ interface SecurityState { auditLogRetentionMonths: number; passwordPolicy: Passw
 
 const SecuritySettings: React.FC = () => {
   const { t, i18n } = useTranslation('admin');
+  const confirm = useConfirm();
   const [s, setS] = useState<SecurityState | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -375,7 +377,7 @@ const SecuritySettings: React.FC = () => {
   };
 
   const purge = async () => {
-    if (!confirm(t('security.purge_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('security.purge_confirm') }))) return;
     setPurging(true); setPurgeResult(null);
     try {
       const r = await api.post('/admin/maintenance/purge-audit-log');
@@ -475,6 +477,7 @@ const BASE_ROLES = ['admin', 'assessor', 'dpo', 'employee', 'it-staff', 'managem
 
 const CustomRolesEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [roles, setRoles] = useState<CustomRoleItem[]>([]);
   const [form, setForm] = useState<Partial<CustomRoleItem>>({});
   const [editId, setEditId] = useState<number | null>(null);
@@ -524,7 +527,7 @@ const CustomRolesEditor: React.FC = () => {
   };
 
   const del = async (id: number) => {
-    if (!confirm(t('custom_roles.delete_confirm'))) return;
+    if (!(await confirm({ action: 'delete', message: t('custom_roles.delete_confirm'), subject: roles.find(r => r.id === id)?.name, effects: ['roleRevoked', 'permanent'] }))) return;
     try { await api.delete(`/admin/custom-roles/${id}`); await load(); }
     catch { /* ignore */ }
   };
@@ -647,6 +650,7 @@ const CustomRolesEditor: React.FC = () => {
 // ---- OIDC Claim Mappings ----
 const OidcMappingsEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [mappings, setMappings] = useState<OidcMappingItem[]>([]);
   const [groups, setGroups] = useState<GroupOption[]>([]);
   const [form, setForm] = useState({ claim_path: '', claim_value: '', group_id: '', priority: '0' });
@@ -680,7 +684,8 @@ const OidcMappingsEditor: React.FC = () => {
   };
 
   const del = async (id: number) => {
-    if (!confirm(t('oidc_mappings.delete_confirm'))) return;
+    const target = mappings.find(m => m.id === id);
+    if (!(await confirm({ action: 'delete', message: t('oidc_mappings.delete_confirm'), subject: target && `${target.claim_path} = ${target.claim_value}`, effects: ['permanent'] }))) return;
     try { await api.delete(`/admin/oidc-mappings/${id}`); await load(); }
     catch { /* ignore */ }
   };
@@ -794,6 +799,7 @@ const OidcMappingsEditor: React.FC = () => {
 
 const RbacEditor: React.FC = () => {
   const { t } = useTranslation('admin');
+  const confirm = useConfirm();
   const [data, setData] = useState<{ permissions: Record<string, Record<string, string[]>>; roles: string[] } | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>('assessor');
   const [saving, setSaving] = useState(false);
@@ -820,7 +826,7 @@ const RbacEditor: React.FC = () => {
   };
 
   const reset = async () => {
-    if (!confirm(t('rbac.reset_confirm'))) return;
+    if (!(await confirm({ action: 'resetPermissions', message: t('rbac.reset_confirm'), effects: ['permissionsDefault'] }))) return;
     try { const r = await api.post('/admin/permissions/reset'); setData(d => d ? { ...d, permissions: r.data.permissions } : d); setSaved(true); }
     catch { /* ignore */ }
   };

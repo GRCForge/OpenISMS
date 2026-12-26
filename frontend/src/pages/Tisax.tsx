@@ -17,6 +17,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 type TisaxStatus = 'preparation' | 'requested' | 'scheduled' | 'audit_done' | 'label_received';
 type AssessmentLevel = 'AL2' | 'AL3';
@@ -66,6 +67,7 @@ const reqStatusColors: Record<ReqStatus, string> = {
 
 const RequirementsTab: React.FC = () => {
   const { t } = useTranslation('tisax');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -139,7 +141,7 @@ const RequirementsTab: React.FC = () => {
   };
 
   const removeReq = async (r: TisaxRequirement) => {
-    if (!confirm(t('confirm.deleteRequirement', { ref: r.ref, title: r.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteRequirement', { ref: r.ref, title: r.title }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tisax/requirements/${r.id}`);
       setReqs(rs => rs.filter(x => x.id !== r.id));
@@ -352,6 +354,7 @@ const emptyForm = {
 
 export const Tisax: React.FC = () => {
   const { t } = useTranslation('tisax');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -441,7 +444,7 @@ export const Tisax: React.FC = () => {
   };
 
   const remove = async (i: TisaxItem) => {
-    if (!confirm(t('confirm.delete', { name: i.scope_description }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', { name: i.scope_description }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/tisax/${i.id}`);
       load();

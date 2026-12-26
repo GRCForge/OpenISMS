@@ -19,6 +19,7 @@ import { exportToCSV, exportToExcel } from '../lib/export';
 import { format } from 'date-fns';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { hasRole } from '../lib/permissions';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const getEmptyForm = (legalBasisDefault: string) => ({
   name: '', purpose: '', legal_basis: legalBasisDefault, data_categories: '',
@@ -31,6 +32,7 @@ const getEmptyForm = (legalBasisDefault: string) => ({
 
 export const Vvt: React.FC = () => {
   const { t } = useTranslation('vvt');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -349,7 +351,7 @@ export const Vvt: React.FC = () => {
   };
 
   const remove = async (e: VvtEntry) => {
-    if (!confirm(t('confirm.delete', `Eintrag "${e.name}" löschen?`, { name: e.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete', `Eintrag "${e.name}" löschen?`, { name: e.name }), effects: ['permanent'] }))) return;
     try { await api.delete(`/vvt/${e.id}`); load(); } catch { toast.error(t('toast.error', 'Fehler')); }
   };
 

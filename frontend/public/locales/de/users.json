@@ -102,7 +102,7 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "confirmDelete": "Diesen Benutzer wirklich löschen? Alle zugehörigen Daten werden gespeichert.",
-  "confirmDeleteShort": "Benutzer wirklich löschen?",
+  "confirmDeleteShort": "Diesen Benutzer wirklich deaktivieren?",
   "actions": {
     "activate": "Aktivieren",
     "deactivate": "Deaktivieren",

@@ -17,6 +17,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 
 type BcmCriticality = 'critical' | 'important' | 'normal';
@@ -112,6 +113,7 @@ const emptyForm = {
 
 export const Bcm: React.FC = () => {
   const { t } = useTranslation('bcm');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const toast = useToast();
@@ -234,7 +236,7 @@ export const Bcm: React.FC = () => {
   };
 
   const remove = async (i: BcmItem) => {
-    if (!confirm(t('confirm.deleteProcess', { name: i.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteProcess', { name: i.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bcm/${i.id}`);
       load();
@@ -290,7 +292,7 @@ export const Bcm: React.FC = () => {
   };
 
   const removeExercise = async (ex: BcmExercise) => {
-    if (!confirm(t('confirm.deleteExercise', { title: ex.title }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteExercise', { title: ex.title }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/bcm/exercises/${ex.id}`);
       loadExercises();

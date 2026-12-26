@@ -19,11 +19,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionsContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const emptyVendor = { name: '', type: 'software', website: '', phone: '', address: '', notes: '' };
 
 export const Vendors: React.FC = () => {
   const { t, i18n } = useTranslation(['vendors', 'common']);
+  const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
   const typeLabels: Record<string, string> = {
@@ -142,7 +144,7 @@ export const Vendors: React.FC = () => {
   };
 
   const handleDocDelete = async (docId: number) => {
-    if (!selectedVendorForDocs || !confirm(t('vendors:confirm.deleteDoc'))) return;
+    if (!selectedVendorForDocs || !(await confirm({ action: 'delete', message: t('vendors:confirm.deleteDoc'), subject: vendorDocs.find(d => d.id === docId)?.original_name, effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/vendors/${selectedVendorForDocs.id}/documents/${docId}`);
       toast.success(t('vendors:toast.docDeleted'));
@@ -205,7 +207,7 @@ export const Vendors: React.FC = () => {
   };
 
   const deleteTriage = async (runId: number) => {
-    if (!triageVendor || !confirm(t('vendors:triage.delete_confirm'))) return;
+    if (!triageVendor || !(await confirm({ action: 'delete', message: t('vendors:triage.delete_confirm'), subject: triageVendor.name, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/vendors/${triageVendor.id}/triage/${runId}`);
       setTriageRuns(rs => rs.filter(r => r.id !== runId));
@@ -299,7 +301,7 @@ export const Vendors: React.FC = () => {
   };
 
   const remove = async (v: Vendor) => {
-    if (!confirm(t('vendors:confirm.delete', { name: v.name }))) return;
+    if (!(await confirm({ action: 'delete', message: t('vendors:confirm.delete', { name: v.name }), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/vendors/${v.id}`);
       load();

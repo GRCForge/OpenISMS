@@ -17,6 +17,7 @@ import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { Mermaid } from '../components/ui/Mermaid';
 import { mermaidLabel } from '../lib/mermaid';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const statusColors: Record<string, string> = {
   active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
@@ -40,6 +41,7 @@ const emptyForm = {
 
 export const DataFlows: React.FC = () => {
   const { t } = useTranslation('dataflows');
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('dataflows', 'create', hasWriteAccess(user));
@@ -125,7 +127,7 @@ export const DataFlows: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t('confirm.delete'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.delete'), subject: flows.find(f => f.id === id)?.name, effects: ['permanent'] }))) return;
     try {
       await api.delete(`/dataflows/${id}`);
       load();

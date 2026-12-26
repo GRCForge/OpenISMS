@@ -19,6 +19,7 @@ import { useFileDownload } from '../hooks/useFileDownload';
 import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { IconButton } from '../components/ui/IconButton';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const categoryLabels = {
   policy: 'categoryLabels.policy',
@@ -67,6 +68,7 @@ const emptyForm = {
 
 export const PolicyLibrary: React.FC = () => {
   const { t } = useTranslation(['policylibrary', 'documentanalysis']);
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canWrite = can('policies', 'create', hasWriteAccess(user));
@@ -165,7 +167,7 @@ export const PolicyLibrary: React.FC = () => {
   };
 
   const deleteTemplate = async (id: number, tTitle: string) => {
-    if (!confirm(t('confirm.deleteTemplate', { title: tTitle }))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deleteTemplate', { title: tTitle }), effects: ['fileRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/templates/${id}`);
       toast.success(t('toast.templateDeleted'));
@@ -303,7 +305,7 @@ export const PolicyLibrary: React.FC = () => {
   };
 
   const deletePolicy = async (id: number) => {
-    if (!confirm(t('confirm.deletePolicy'))) return;
+    if (!(await confirm({ action: 'delete', message: t('confirm.deletePolicy'), subject: policies.find(p => p.id === id)?.title, effects: ['filesRemoved', 'permanent'] }))) return;
     try {
       await api.delete(`/policies/${id}`);
       load();

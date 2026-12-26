@@ -125,7 +125,7 @@
     "errorSignoff": "Fehler beim Abmelden"
   },
   "confirm": {
-    "delete": "Risiko löschen \"{{ref}}\"?",
+    "delete": "Risiko „{{ref}}“ löschen?",
     "revokeSignoff": "Genehmigung wirklich widerrufen?"
   },
   "controlStatus": {

@@ -7,6 +7,8 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { useToast } from '../contexts/ToastContext';
 import { Table, Thead, Tbody, Th, Td } from '../components/ui/Table';
+import { useConfirm } from '../contexts/ConfirmContext';
+import { nameList } from '../lib/confirmText';
 
 type Tab = 'scan' | 'agent' | 'checkmk' | 'staged';
 
@@ -79,6 +81,7 @@ const QUELLE_UNBEKANNT = 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-
 export const NetworkDiscovery: React.FC = () => {
   const toast = useToast();
   const { t } = useTranslation('networkdiscovery');
+  const confirm = useConfirm();
   const quellenName = (q: string) => (QUELLEN[q] ? t(QUELLEN[q].key) : q);
   const quellenFarbe = (q: string) => QUELLEN[q]?.farbe ?? QUELLE_UNBEKANNT;
   const [tab, setTab] = useState<Tab>('scan');
@@ -140,7 +143,8 @@ export const NetworkDiscovery: React.FC = () => {
   };
 
   const deleteStaged = async (id: number) => {
-    if (!confirm(t('messages.confirmDeleteSingle'))) return;
+    const target = stagedSoftware.find(s => s.id === id);
+    if (!(await confirm({ action: 'delete', message: t('messages.confirmDeleteSingle'), subject: target && [target.name, target.version, target.hostname].filter(Boolean).join(' · '), effects: ['permanent'] }))) return;
     try {
       await api.delete(`/discovery/staged/${id}`);
       toast.success(t('messages.deleteSuccessSingle'));
@@ -196,7 +200,7 @@ export const NetworkDiscovery: React.FC = () => {
   };
 
   const bulkDelete = async () => {
-    if (selectedStaged.size === 0 || !confirm(t('messages.bulkDeleteConfirm', { count: selectedStaged.size }))) return;
+    if (selectedStaged.size === 0 || !(await confirm({ action: 'delete', message: t('messages.bulkDeleteConfirm', { count: selectedStaged.size }), subject: nameList(stagedSoftware.filter(s => selectedStaged.has(s.id)).map(s => s.name)), effects: ['permanent'] }))) return;
     const ids = Array.from(selectedStaged);
     try {
       const { data } = await api.post('/discovery/staged/bulk-delete', { ids });
