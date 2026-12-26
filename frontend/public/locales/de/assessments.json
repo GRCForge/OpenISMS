@@ -1,14 +1,14 @@
 {
-  "title": "Alle Prüfungen",
-  "searchPlaceholder": "Suche Asset...",
+  "title": "Alle Bewertungen",
+  "searchPlaceholder": "Asset suchen...",
   "subtitle": "{{filtered}} von {{total}} Bewertungen",
   "filters": {
     "allRisks": "Alle Risiken",
-    "currentOnly": "Nur aktuell"
+    "currentOnly": "Nur aktuelle"
   },
   "trend": {
-    "up": "Risiko erhöht",
-    "down": "Risiko verringert",
+    "up": "Risiko gestiegen",
+    "down": "Risiko gesunken",
     "same": "Unverändert"
   },
   "table": {
@@ -17,21 +17,21 @@
     "confidentiality": "C",
     "integrity": "I",
     "availability": "A",
-    "score": "Punktzahl",
+    "score": "Score",
     "risk": "Risiko",
     "trend": "Trend",
-    "assessor": "Assessor",
+    "assessor": "Bewerter",
     "date": "Datum",
-    "nextReview": "Nächste Bewertung",
+    "nextReview": "Nächste Prüfung",
     "status": "Status"
   },
   "statusCurrent": "Aktuell",
   "statusOutdated": "Veraltet",
   "unknown": "Unbekannt",
   "templates": {
-    "title": "Prüfungsvorlagen & SBF Vorlagen",
+    "title": "Assessment-Vorlagen & SBF-Templates",
     "manage": "Verwalten",
-    "download": "Download"
+    "download": "Herunterladen"
   },
   "empty": {
     "noResults": "Keine Bewertungen gefunden"
@@ -44,18 +44,18 @@
     "confidentiality": "Vertraulichkeit (C)",
     "integrity": "Integrität (I)",
     "availability": "Verfügbarkeit (A)",
-    "riskScore": "Risikowert",
+    "riskScore": "Risiko-Score",
     "riskLevel": "Risiko-Level",
-    "assessor": "Assessor",
+    "assessor": "Bewerter",
     "assessedAt": "Bewertet am",
-    "nextReview": "Nächste Bewertung",
+    "nextReview": "Nächste Prüfung",
     "current": "Aktuell",
     "notes": "Notizen",
-    "mitigation": "Abmilderung",
+    "mitigation": "Maßnahmen",
     "yes": "Ja",
     "no": "Nein",
-    "filename": "Bewertungen",
-    "sheetName": "Assessments"
+    "filename": "bewertungen",
+    "sheetName": "Bewertungen"
   },
   "toast": {
     "downloadError": "Download fehlgeschlagen"

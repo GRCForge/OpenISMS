@@ -1,16 +1,16 @@
 {
-  "title": "EU AI Akt – KI Systemregister",
-  "subtitle": "Registry von eingesetzten KI-Systemen gemäß dem EU Artificial Intelligence Act · {{count}} Einträge",
-  "newButton": "KI-System hinzufügen",
+  "title": "EU AI Act – KI-Systemregister",
+  "subtitle": "Verzeichnis eingesetzter KI-Systeme gemäß EU Artificial Intelligence Act · {{count}} Einträge",
+  "newButton": "KI-System erfassen",
   "riskCategory": {
     "prohibited": "Verboten (Art. 5)",
-    "high_risk": "Hochrisiko (Anhang III)",
+    "high_risk": "Hohes Risiko (Anhang III)",
     "limited": "Begrenztes Risiko",
     "minimal": "Minimales Risiko"
   },
   "conformityStatus": {
     "not_assessed": "Nicht bewertet",
-    "in_assessment": "In Prüfung",
+    "in_assessment": "In Bewertung",
     "compliant": "Konform",
     "non_compliant": "Nicht konform"
   },
@@ -25,45 +25,45 @@
     "nonCompliant": "Nicht konform"
   },
   "filter": {
-    "searchPlaceholder": "Suche KI System, Fall oder Anbieter verwenden...",
+    "searchPlaceholder": "KI-System, Anwendungsfall oder Anbieter suchen...",
     "allRiskCategories": "Alle Risikokategorien",
-    "allConformity": "Alle Konformitätsstatus"
+    "allConformity": "Alle Konformitäten"
   },
   "table": {
-    "name": "AI System",
+    "name": "KI-System",
     "riskCategory": "Risikokategorie",
-    "conformity": "Übereinstimmung",
+    "conformity": "Konformität",
     "provider": "Anbieter",
-    "owner": "Besitzer",
-    "lastReview": "Letzte Überprüfung"
+    "owner": "Verantwortlich",
+    "lastReview": "Letzte Prüfung"
   },
   "empty": {
     "title": "Keine KI-Systeme gefunden",
-    "createButton": "KI-System hinzufügen"
+    "createButton": "KI-System erfassen"
   },
   "modal": {
     "editTitle": "KI-System bearbeiten",
-    "newTitle": "KI-System hinzufügen",
-    "nameLabel": "KI-Systemname",
-    "namePlaceholder": "z.B. Dokumentenklassifizierung, Support-Chatbot",
+    "newTitle": "KI-System erfassen",
+    "nameLabel": "Name des KI-Systems",
+    "namePlaceholder": "z. B. Dokumentenklassifizierung, Chatbot Support",
     "descriptionLabel": "Beschreibung",
-    "descriptionPlaceholder": "Kurze Beschreibung des KI-Systems und seiner Funktionalität",
+    "descriptionPlaceholder": "Kurzbeschreibung des KI-Systems und seiner Funktionsweise",
     "riskCategoryLabel": "Risikokategorie (EU AI Act)",
     "conformityLabel": "Konformitätsstatus",
-    "useCaseLabel": "Gehäuse verwenden",
-    "useCasePlaceholder": "Beschreibung des Bereitstellungsszenarios",
+    "useCaseLabel": "Anwendungsfall",
+    "useCasePlaceholder": "Beschreibung des Einsatzszenarios",
     "providerLabel": "Anbieter / Hersteller",
-    "providerPlaceholder": "z.B. OpenAI, Microsoft, internes System",
-    "deployedSinceLabel": "Bereitgestellt seit",
+    "providerPlaceholder": "z. B. OpenAI, Microsoft, internes System",
+    "deployedSinceLabel": "Im Einsatz seit",
     "locationLabel": "Standort / Region",
-    "locationPlaceholder": "z.B. Cloud-Region, Datenzentrum...",
+    "locationPlaceholder": "z. B. Cloud Region, RZ...",
     "lastReviewLabel": "Letzte Überprüfung",
     "docsUrlLabel": "Dokumentations-URL",
-    "ownerLabel": "Besitzer",
-    "vendorLabel": "Zugewiesener Anbieter (von Register)",
+    "ownerLabel": "Verantwortliche Person",
+    "vendorLabel": "Zugeordneter Dienstleister (aus Register)",
     "notesLabel": "Notizen",
     "noOwner": "– niemand –",
-    "noVendor": "– kein Lieferant –",
+    "noVendor": "– kein Dienstleister –",
     "cancel": "Abbrechen",
     "save": "Speichern...",
     "update": "Aktualisieren",
@@ -73,26 +73,26 @@
   },
   "docs": {
     "modalTitle": "Dokumente: {{name}}",
-    "sectionTitle": "Gespeicherte Dokumente",
-    "empty": "Noch keine Dokumente gespeichert.",
+    "sectionTitle": "Hinterlegte Dokumente",
+    "empty": "Noch keine Dokumente hinterlegt.",
     "uploadTitle": "Neues Dokument hochladen",
     "categoryLabel": "Dokumententyp",
     "descriptionLabel": "Beschreibung (optional)",
-    "descriptionPlaceholder": "Kurze Notiz zum Dokument...",
+    "descriptionPlaceholder": "Kurze Anmerkung zum Dokument...",
     "uploadButton": "Hochladen",
-    "uploading": "Hochladen...",
-    "downloadTitle": "Download",
+    "uploading": "Wird hochgeladen...",
+    "downloadTitle": "Herunterladen",
     "deleteTitle": "Löschen",
     "categories": {
       "ai_documentation": "KI-Dokumentation / Beschreibung",
       "risk_report": "Risikobewertung",
       "contract": "Vertrag / DPA",
       "certificate": "Zertifikat",
-      "other": "Andere"
+      "other": "Sonstiges"
     }
   },
   "docLink": "Technische Dokumentation öffnen",
-  "manageDocsTitle": "Dokumente verwalten (Beweis)",
+  "manageDocsTitle": "Dokumente verwalten (Nachweise)",
   "toast": {
     "uploadSuccess": "Dokument erfolgreich hochgeladen",
     "uploadError": "Fehler beim Hochladen des Dokuments",

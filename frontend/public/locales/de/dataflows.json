@@ -1,6 +1,6 @@
 {
   "title": "Datenflussdiagramm",
-  "subtitle": "{{count}} Datenströme dokumentiert",
+  "subtitle": "{{count}} Datenflüsse dokumentiert",
   "listView": "Liste",
   "diagramView": "Diagramm",
   "new": "Datenfluss",
@@ -20,25 +20,25 @@
     "manual": "Manuell",
     "email": "E-Mail",
     "sftp": "SFTP",
-    "message_queue": "Nachrichtenwarteschlange",
-    "other": "Andere"
+    "message_queue": "Message Queue",
+    "other": "Sonstiges"
   },
   "diagram": {
     "personalData": "Persönliche Daten",
     "encrypted": "Verschlüsselt",
     "standard": "Standard",
     "encryptedIcon": "🔒 = Verschlüsselt",
-    "noFlows": "Keine aktiven Datenströme für Diagramm"
+    "noFlows": "Keine aktiven Datenflüsse für das Diagramm"
   },
   "empty": {
-    "title": "Keine Datenströme dokumentiert",
-    "description": "Dokumentendaten fließen zwischen Systemen und Diensten.",
+    "title": "Keine Datenflüsse dokumentiert",
+    "description": "Dokumentiere Datenflüsse zwischen Systemen und Diensten.",
     "firstFlow": "Ersten Datenfluss erstellen"
   },
   "card": {
     "encrypted": "Verschlüsselt",
     "unencrypted": "Unverschlüsselt",
-    "personalData": "Persönliche Daten",
+    "personalData": "Personenbezogene Daten",
     "frequency": "Frequenz: {{freq}}"
   },
   "modal": {
@@ -46,26 +46,26 @@
     "newTitle": "Neuer Datenfluss"
   },
   "form": {
-    "name": "Name *",
-    "namePlaceholder": "z.B. CRM → ERP Kundendatensynchronisation",
-    "source": "Quellsystem",
-    "target": "Zielsystem",
-    "externalSystem": "Externes System / Handbuch",
+    "name": "Bezeichnung *",
+    "namePlaceholder": "z. B. CRM → ERP Kundendaten-Sync",
+    "source": "Quelle (Quell-System)",
+    "target": "Ziel-System",
+    "externalSystem": "Externes System / manuell",
     "mechanism": "Übertragungsmechanismus",
     "status": "Status",
-    "dataCategoriesLabel": "Datenkategorien (durch Komma getrennt)",
+    "dataCategoriesLabel": "Datenkategorien (kommagetrennt)",
     "dataCategoriesPlaceholder": "Kundendaten, Bestellungen, E-Mail-Adressen, ...",
-    "frequency": "Übertragungshäufigkeit",
-    "frequencyPlaceholder": "z.B. Täglich 02:00, Echtzeit, wöchentlich",
+    "frequency": "Übertragungsfrequenz",
+    "frequencyPlaceholder": "z. B. Täglich 02:00 Uhr, Echtzeit, Wöchentlich",
     "encryptionCheck": "Übertragung verschlüsselt (TLS/SFTP/etc.)",
-    "personalDataCheck": "Enthält persönliche Daten (GDPR-relevant)",
+    "personalDataCheck": "Enthält personenbezogene Daten (DSGVO-relevant)",
     "notes": "Notizen",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "saving": "Speichern..."
   },
   "confirm": {
-    "delete": "Diesen Datenfluss löschen?"
+    "delete": "Datenfluss wirklich löschen?"
   },
   "toast": {
     "saveError": "Fehler beim Speichern",

@@ -1,88 +1,88 @@
 {
   "title": "Betroffenenrechte",
-  "subtitle": "Anfragen nach Art. 15–22 DPR · 30-Tage-Frist",
-  "newButton": "Neue Anfrage",
+  "subtitle": "Anträge nach Art. 15–22 DSGVO · 30-Tage-Frist",
+  "newButton": "Neuer Antrag",
   "type": {
-    "access": "Zugang (Art. 15)",
+    "access": "Auskunft (Art. 15)",
     "rectification": "Berichtigung (Art. 16)",
-    "erasure": "Löschen (Art. 17)",
+    "erasure": "Löschung (Art. 17)",
     "restriction": "Einschränkung (Art. 18)",
-    "portability": "Portabilität (Art. 20)",
-    "objection": "Einwand (Art. 21)",
-    "withdraw_consent": "Einwilligung zurückziehen (Art. 7)"
+    "portability": "Datenübertragbarkeit (Art. 20)",
+    "objection": "Widerspruch (Art. 21)",
+    "withdraw_consent": "Einwilligung widerrufen (Art. 7)"
   },
   "typeShort": {
-    "access": "Zugang",
-    "rectification": "Korrektur",
-    "erasure": "Löschen",
+    "access": "Auskunft",
+    "rectification": "Berichtigung",
+    "erasure": "Löschung",
     "restriction": "Einschränkung",
     "portability": "Portabilität",
-    "objection": "Einwand",
-    "withdraw_consent": "Abhebung"
+    "objection": "Widerspruch",
+    "withdraw_consent": "Widerruf"
   },
   "status": {
-    "received": "Erhalten",
+    "received": "Eingegangen",
     "in_progress": "In Bearbeitung",
     "completed": "Abgeschlossen",
     "rejected": "Abgelehnt",
-    "extended": "Erweitert"
+    "extended": "Verlängert"
   },
   "stats": {
-    "received": "Erhalten",
+    "received": "Eingegangen",
     "inProgress": "In Bearbeitung",
     "overdue": "Überfällig",
     "completedMonth": "Abgeschlossen (Monat)"
   },
   "deadline": {
-    "overdue": "verspätet",
-    "extended": "(erweitert)",
-    "label": "Deadline:"
+    "overdue": "überfällig",
+    "extended": "(verlängert)",
+    "label": "Frist:"
   },
   "filter": {
-    "searchPlaceholder": "Suche nach Namen, Referenz, E-Mail…",
-    "allTypes": "Alle Typen",
+    "searchPlaceholder": "Suchen nach Name, Ref, E-Mail…",
+    "allTypes": "Alle Arten",
     "allStatus": "Alle Status",
-    "reset": "Reset"
+    "reset": "Zurücksetzen"
   },
   "table": {
-    "ref": "Referenz",
-    "requester": "Anfrage",
-    "type": "Typ",
+    "ref": "Ref",
+    "requester": "Antragsteller",
+    "type": "Art",
     "status": "Status",
-    "deadline": "Deadline",
+    "deadline": "Frist",
     "handler": "Bearbeiter"
   },
   "empty": {
-    "filterTitle": "Keine Anfragen stimmen mit den ausgewählten Filtern überein.",
+    "filterTitle": "Keine Anträge für die gewählten Filter.",
     "filterReset": "Filter zurücksetzen",
     "title": "Noch keine Betroffenenanfragen",
-    "description": "Aufzeichnungsanfragen nach Zugriff, Löschung und anderen Rechten gemäß §15–22 GDPR.",
-    "createButton": "Erstelle erste Anfrage"
+    "description": "Anträge auf Auskunft, Löschung und weitere Rechte nach Art. 15–22 DSGVO erfassen.",
+    "createButton": "Ersten Antrag anlegen"
   },
   "modal": {
-    "editTitle": "Anfrage bearbeiten",
+    "editTitle": "Antrag bearbeiten",
     "newTitle": "Neue Betroffenenanfrage",
-    "typeLabel": "Anfragetyp *",
+    "typeLabel": "Art des Antrags *",
     "statusLabel": "Status",
     "requesterName": "Name des Antragstellers *",
     "requesterEmail": "E-Mail des Antragstellers",
-    "idVerified": "Identität des Antragstellers überprüft",
-    "receivedDate": "Erhalten *",
+    "idVerified": "Identität des Antragstellers verifiziert",
+    "receivedDate": "Eingang *",
     "dueDate": "Frist (Standard: +30 Tage)",
     "extendedUntil": "Verlängert bis (max. 90 Tage)",
-    "extensionReason": "Grund der Erweiterung",
-    "description": "Beschreibung / Inhalt anfordern",
+    "extensionReason": "Begründung der Verlängerung",
+    "description": "Beschreibung / Antragsinhalt",
     "handler": "Bearbeiter",
-    "unassigned": "Nicht zugeordnet",
+    "unassigned": "Nicht zugewiesen",
     "decision": "Entscheidung / Antwort",
     "notes": "Interne Notizen",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "create": "Anfrage erstellen"
+    "create": "Antrag anlegen"
   },
   "alert": {
     "saveError": "Fehler beim Speichern",
-    "deleteConfirm": "Diese Anfrage wirklich löschen?",
+    "deleteConfirm": "Antrag wirklich löschen?",
     "deleteError": "Fehler beim Löschen"
   }
 }

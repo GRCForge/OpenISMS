@@ -3,58 +3,58 @@
     "cockpit": "Cockpit",
     "governance": "Governance",
     "frameworks": "Frameworks",
-    "operations": "Operationen",
+    "operations": "Operations",
     "resources": "Ressourcen",
     "system": "System"
   },
   "items": {
     "dashboard": {
       "label": "Dashboard",
-      "hint": "Sicherheitsstatus auf einen Blick"
+      "hint": "Status auf einen Blick"
     },
     "my": {
       "label": "Mein Bereich",
       "hint": "Ihre Aufgaben"
     },
     "myEmployee": {
-      "label": "Mein Training",
-      "hint": "Dein zugewiesenes Training"
+      "label": "Meine Schulungen",
+      "hint": "Ihre Schulungen"
     },
     "report": {
-      "label": "Berichte",
-      "hint": "Managementberichte"
+      "label": "Reports",
+      "hint": "Management Berichte"
     },
     "compliance": {
       "label": "Compliance",
-      "hint": "ISO 27001 · NIS-2 · GDPR"
+      "hint": "ISO 27001 · NIS-2 · DSGVO"
     },
     "controls": {
-      "label": "Steuerelemente",
-      "hint": "SoA & Steuerung"
+      "label": "Maßnahmen",
+      "hint": "SoA & Kontrollen"
     },
     "policies": {
       "label": "Dokumente",
       "hint": "Richtlinien & Vorlagen"
     },
     "vvt": {
-      "label": "Privatsphäre",
-      "hint": "RoPA (Art. 30 GDPR)"
+      "label": "Datenschutz",
+      "hint": "VVT (Art. 30 DSGVO)"
     },
     "subjectRequests": {
       "label": "Betroffenenrechte",
       "hint": "Anfragen nach Art. 15–22 DSGVO"
     },
     "legalRequirements": {
-      "label": "Gesetzliches Register",
-      "hint": "Rechtliche Anforderungen"
+      "label": "Pflichten-Register",
+      "hint": "Gesetzliche Anforderungen"
     },
     "iso27001": {
       "label": "ISO 27001",
-      "hint": "Anhang A Kontrollen & SoA"
+      "hint": "Annex A Controls & SoA"
     },
     "bsiGrundschutz": {
       "label": "BSI Grundschutz",
-      "hint": "IT-Grundschutz Compendium"
+      "hint": "IT-Grundschutz-Kompendium"
     },
     "nis2": {
       "label": "NIS-2",
@@ -62,15 +62,15 @@
     },
     "c5": {
       "label": "BSI C5:2026",
-      "hint": "Cloud-Steuerungskatalog"
+      "hint": "Cloud Controls Catalogue"
     },
     "tisax": {
       "label": "TISAX",
-      "hint": "Beurteilung der Sicherheit von Kraftfahrzeugen"
+      "hint": "Automotive Security Assessment"
     },
     "aiAct": {
       "label": "EU AI Act",
-      "hint": "KI-System-Register"
+      "hint": "KI-Systemregister"
     },
     "assets": {
       "label": "Assets",
@@ -82,15 +82,15 @@
     },
     "discovery": {
       "label": "Netzwerk-Erkennung",
-      "hint": "Netzwerk & Agenten"
+      "hint": "Netzwerk & Agents"
     },
     "risks": {
       "label": "Risiken",
       "hint": "ISO 27005 Register"
     },
     "incidents": {
-      "label": "Störungen",
-      "hint": "Störungsmanagement"
+      "label": "Vorfälle",
+      "hint": "Vorfallmanagement"
     },
     "tasks": {
       "label": "Aufgaben",
@@ -98,19 +98,19 @@
     },
     "dora": {
       "label": "DORA",
-      "hint": "ICT Drittpartei Register"
+      "hint": "IKT-Drittparteienregister"
     },
     "pentests": {
-      "label": "Pentest",
-      "hint": "Pentest Tracking & Erkenntnisse"
+      "label": "Pentests",
+      "hint": "Pentest-Tracking & Findings"
     },
     "vendors": {
       "label": "Dienstleister",
       "hint": "Firmenverzeichnis"
     },
     "contacts": {
-      "label": "Kontakte",
-      "hint": "Firmenkontakte"
+      "label": "Ansprechpartner",
+      "hint": "Kontakte bei Firmen"
     },
     "topology": {
       "label": "Topologie",
@@ -121,16 +121,16 @@
       "hint": "CIA-Bewertungen"
     },
     "reminders": {
-      "label": "Bewertungen",
-      "hint": "Fällige Bewertungen"
+      "label": "Reviews",
+      "hint": "Fällige Prüfungen"
     },
     "bcm": {
       "label": "BCM",
-      "hint": "Kontinuitätsmanagement"
+      "hint": "Business Continuity Management"
     },
     "import": {
-      "label": "Importieren",
-      "hint": "CSV Massenupload"
+      "label": "Import",
+      "hint": "CSV Bulk-Upload"
     },
     "admin": {
       "label": "Admin",
@@ -149,18 +149,18 @@
       "hint": "Register & CVE-Übernahme"
     }
   },
-  "overdueReviews_one": "{{count}} überfällige Überprüfung",
-  "overdueReviews_other": "{{count}} überfällige Bewertungen",
+  "overdueReviews_one": "{{count}} überfälliges Review",
+  "overdueReviews_other": "{{count}} überfällige Reviews",
   "search": "Suche…",
   "theme": {
-    "dark": "Dunkler Modus aktivieren",
-    "light": "Lichtmodus aktivieren"
+    "dark": "Dunkelmodus aktivieren",
+    "light": "Hellmodus aktivieren"
   },
   "sidebar": {
     "collapse": "Seitenleiste einklappen",
     "expand": "Seitenleiste ausklappen"
   },
-  "version": "OpenISMS v{{version}} · ©️ 2026 Maximilian Herz",
+  "version": "OpenISMS v{{version}} · © 2026 Maximilian Herz",
   "cves": "CVE-Übersicht",
   "favorites": {
     "title": "Favoriten",

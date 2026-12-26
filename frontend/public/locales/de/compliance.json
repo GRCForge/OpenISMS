@@ -1,26 +1,26 @@
 {
   "title": "Compliance",
   "trainings": {
-    "title": "Trainings",
-    "new": "Neues Training",
-    "mandatory": "Obligatorisch",
+    "title": "Schulungen",
+    "new": "Neue Schulung",
+    "mandatory": "Pflichtschulung",
     "optional": "Optional",
     "status": {
-      "valid": "Valid",
+      "valid": "Gültig",
       "pending": "Ausstehend",
       "expired": "Abgelaufen"
     }
   },
   "kpis": {
     "title": "KPIs",
-    "new": "Neues KPI"
+    "new": "Neuer KPI"
   },
   "audits": {
-    "title": "Prüfungen",
+    "title": "Audits",
     "new": "Neues Audit",
     "types": {
       "internal": "Intern",
-      "external": "Externe",
+      "external": "Extern",
       "certification": "Zertifizierung"
     },
     "status": {
@@ -32,12 +32,12 @@
   "findings": {
     "severity": {
       "observation": "Beobachtung",
-      "minor": "Geringer",
-      "major": "Major",
+      "minor": "Geringfügig",
+      "major": "Erheblich",
       "critical": "Kritisch"
     },
     "status": {
-      "open": "Öffnen",
+      "open": "Offen",
       "in_progress": "In Bearbeitung",
       "closed": "Geschlossen"
     }
@@ -50,24 +50,24 @@
   "description": "Beschreibung",
   "remarks": "Anmerkungen",
   "date": "Datum",
-  "bis": "zu",
-  "loadingCompliance": "Lade Compliance...",
+  "bis": "bis",
+  "loadingCompliance": "Compliance wird geladen...",
   "loadingError": "Fehler beim Laden der Compliance-Daten.",
   "retry": "Erneut versuchen",
   "header": {
     "title": "Compliance, KPIs & Audits",
-    "subtitle": "Standardabdeckung, kontinuierliche Verbesserung und Schulungsunterlagen"
+    "subtitle": "Normabdeckung, kontinuierliche Verbesserung und Schulungsnachweise"
   },
   "tabs": {
-    "frameworks": "Normbereich (ISO/NIS2/GDPR)",
-    "kpis": "KPIs & Effektivität",
+    "frameworks": "Normumfang (ISO/NIS2/DSGVO)",
+    "kpis": "KPIs & Wirksamkeit",
     "audits": "Audit- & CAPA-Module",
-    "trainings": "Übungsmatrix"
+    "trainings": "Schulungsmatrix"
   },
   "stats": {
-    "assetsInScope": "Assets im ISMS Scope",
+    "assetsInScope": "Assets im ISMS-Geltungsbereich",
     "highRiskAssets": "Hochrisiko-Assets",
-    "gdprGaps": "DPR-Lücken (fehlende VVT)"
+    "gdprGaps": "DSGVO-Lücken (fehlendes VVT)"
   },
   "frameworkTabs": {
     "mappings": "Querverweise",
@@ -77,46 +77,46 @@
     "assetsTitle": "ISO 27001 Assets",
     "noAssets": "Keine Assets im Geltungsbereich gefunden.",
     "infoText1": "Die ISO/IEC 27001 definiert die Kriterien für ein stabiles Informationssicherheitssystem (ISMS).",
-    "infoText2": "Alle aktiven Vermögenswerte der Organisation unterliegen Risikobewertungen und erfordern die Definition technischer und organisatorischer Maßnahmen (TOMs)."
+    "infoText2": "Alle aktiven Assets der Organisation unterliegen der Risikobewertung und erfordern die Festlegung technischer und organisatorischer Maßnahmen (TOMs)."
   },
   "nis2": {
-    "assetsTitle": "NIS-2 relevante Assets",
-    "noAssets": "Derzeit sind keine Assets als NIS-2 markiert.",
-    "infoText1": "Die NIS-2-Richtlinie dient der Schaffung eines hohen gemeinsamen Niveaus an Cybersicherheit in der gesamten Europäischen Union.",
-    "infoText2": "Betreiber kritischer oder wichtiger Einrichtungen müssen angemessene und angemessene Sicherheitsmaßnahmen ergreifen."
+    "assetsTitle": "NIS-2-relevante Assets",
+    "noAssets": "Derzeit sind keine Assets als NIS-2-relevant markiert.",
+    "infoText1": "Die NIS-2-Richtlinie soll ein hohes gemeinsames Cybersicherheitsniveau in der gesamten Europäischen Union schaffen.",
+    "infoText2": "Betreiber wesentlicher und wichtiger Einrichtungen müssen geeignete und verhältnismäßige Sicherheitsmaßnahmen ergreifen."
   },
   "gdpr": {
-    "gapTitle_one": "DDR-Verletzung: 1 Lücke erkannt",
-    "gapTitle_other": "DDR-Verletzung: {{count}} Lücken erkannt",
-    "gapText": "Die unten aufgeführten Vermögenswerte verarbeiten personenbezogene Daten, haben aber noch keinen vollständigen ROPA (VVT) Eintrag.",
-    "noGaps": "Alle Vermögenswerte, die personenbezogene Daten verarbeiten, haben einen kompletten ROPA (VVT) Eintrag.",
-    "assetsTitle": "Assets mit persönlicher Datenverarbeitung",
-    "noAssets": "Keine Assets mit persönlicher Datenverarbeitung gefunden.",
-    "infoText1": "Die Allgemeine Datenschutzverordnung (GDPR) regelt den Schutz personenbezogener Daten.",
-    "infoText2": "Jede Verarbeitung personenbezogener Daten muss mit einem Eintrag in der Aufzeichnung der Verarbeitungsaktivitäten (ROPA/VVT) dokumentiert werden."
+    "gapTitle_one": "DSGVO-Verstoß: 1 Lücke erkannt",
+    "gapTitle_other": "DSGVO-Verstoß: {{count}} Lücken erkannt",
+    "gapText": "Die unten aufgeführten Assets verarbeiten personenbezogene Daten, haben aber noch keinen vollständigen VVT-Eintrag. Dieser ist gesetzlich vorgeschrieben.",
+    "noGaps": "Alle Assets, die personenbezogene Daten verarbeiten, haben einen vollständigen VVT-Eintrag. Keine DSGVO-Lücken erkannt.",
+    "assetsTitle": "Assets mit Verarbeitung personenbezogener Daten",
+    "noAssets": "Keine Assets mit Verarbeitung personenbezogener Daten gefunden.",
+    "infoText1": "Die Datenschutz-Grundverordnung (DSGVO) regelt den Schutz personenbezogener Daten.",
+    "infoText2": "Jedes Asset, das personenbezogene Daten verarbeitet, muss im Verzeichnis von Verarbeitungstätigkeiten (VVT) erfasst sein."
   },
   "frameworkInfo": {
     "title": "Framework Info",
     "openRisks": "Risikomanagement öffnen",
-    "securityControls": "Sicherheitskontrollen (TOMs)",
-    "manageIncidents": "Störungen verwalten",
-    "manageVvt": "Manage ROPA (VVT)"
+    "securityControls": "Sicherheitsmaßnahmen (TOMs)",
+    "manageIncidents": "Vorfälle verwalten",
+    "manageVvt": "VVT verwalten"
   },
   "riskLevels": {
     "low": "Niedrig",
     "medium": "Mittel",
     "high": "Hoch",
     "critical": "Kritisch",
-    "unrated": "Unbewertet"
+    "unrated": "Nicht bewertet"
   },
   "classLabels": {
     "public": "Öffentlich",
     "internal": "Intern",
     "confidential": "Vertraulich",
-    "secret": "Geheimnis"
+    "secret": "Geheim"
   },
   "table": {
-    "assetName": "Asset-Name",
+    "assetName": "Name des Assets",
     "type": "Typ",
     "classification": "Klassifizierung",
     "risk": "Risiko",
@@ -127,9 +127,9 @@
     "targetValue": "Zielwert",
     "currentValue": "Ist-Wert",
     "status": "Status",
-    "owner": "Besitzer",
-    "latestTrend": "Neuester Trend",
-    "finding": "Suche / Nichtkonformität",
+    "owner": "Verantwortlich",
+    "latestTrend": "Letzter Trend",
+    "finding": "Feststellung / Nichtkonformität",
     "severity": "Schweregrad",
     "assignedPerson": "Zugewiesene Person",
     "capaTask": "CAPA-Maßnahme",
@@ -140,23 +140,23 @@
     "certificate": "Zertifikat"
   },
   "vvtLabels": {
-    "none": "Nicht aufgezeichnet",
+    "none": "Nicht erfasst",
     "pending": "In Bearbeitung",
     "complete": "Complete"
   },
   "dataCatLabels": {
-    "none": "Kein PD",
+    "none": "Keine pbD",
     "normal": "Normal (Art. 6)",
-    "special": "Spezial (Art. 9)"
+    "special": "Besondere (Art. 9)"
   },
   "actions": {
     "details": "Details"
   },
   "kpiSection": {
-    "title": "Schlüsselleistungsindikatoren (KPIs)",
+    "title": "Leistungskennzahlen (KPIs)",
     "defineBtn": "KPI definieren",
     "stats": {
-      "onTarget": "Target Met / Compliant",
+      "onTarget": "Ziel erreicht / konform",
       "warning": "Warnungen",
       "critical": "Kritische Abweichungen"
     },
@@ -166,16 +166,16 @@
       "critical": "Kritisch"
     },
     "noValues": "Keine Werte",
-    "logValueBtn": "Log-Wert",
+    "logValueBtn": "Wert erfassen",
     "noKpis": "Noch keine KPIs definiert. Definieren Sie Metriken zur Bewertung der Wirksamkeit Ihrer Kontrollen."
   },
   "auditSection": {
-    "title": "Prüfungen & Korrekturmaßnahmen (CAPA)",
-    "planBtn": "Plan-Audit",
+    "title": "Audits & Korrekturmaßnahmen (CAPA)",
+    "planBtn": "Audit planen",
     "stats": {
-      "total": "Gesamte Prüfungen",
-      "openFindings": "Abweichungen öffnen (Findungen)",
-      "resolvedFindings": "Gelöste Ergebnisse (CAPA)"
+      "total": "Audits gesamt",
+      "openFindings": "Offene Abweichungen (Findings)",
+      "resolvedFindings": "Behobene Findings (CAPA)"
     },
     "types": {
       "certification": "Zertifizierung",
@@ -187,35 +187,35 @@
       "in_progress": "In Bearbeitung",
       "planned": "Geplant"
     },
-    "addFindingBtn": "Logsuche",
+    "addFindingBtn": "Feststellung erfassen",
     "docsBtn": "Dokumente",
     "docsTitle": "Dokumente verwalten",
-    "externalReport": "Externer Bericht :up-right_pfeile:",
+    "externalReport": "Externer Bericht ↗",
     "auditor": "Auditor: {{name}}",
     "period": "Zeitraum:",
     "severity": {
-      "major": "Wichtige Nichtkonformität",
-      "minor": "Geringe Nichteinhaltung",
+      "major": "Hauptabweichung",
+      "minor": "Nebenabweichung",
       "observation": "Empfehlung"
     },
     "findingStatus": {
-      "resolved": "Gelöst",
+      "resolved": "Behoben",
       "wont_fix": "Akzeptiert",
-      "open": "Öffnen"
+      "open": "Offen"
     },
     "noTaskLinked": "Keine Aufgabe verknüpft",
-    "markResolvedBtn": "Als gelöst markieren",
+    "markResolvedBtn": "Als behoben markieren",
     "acceptBtn": "Akzeptieren",
-    "noFindings": "Keine Ergebnisse für dieses Audit festgestellt. Perfekt!",
-    "noAudits": "Keine Audits geplant. Planen Sie interne und externe Audits zur Sicherung der Informationssicherheit."
+    "noFindings": "Zu diesem Audit wurden keine Feststellungen erfasst. Perfekt!",
+    "noAudits": "Keine Audits geplant. Planen Sie interne und externe Audits, um das Sicherheitsniveau abzusichern."
   },
   "trainingSection": {
-    "title": "Matrix für Mitarbeiterschulungen (Vorsicht & Ausbildung)",
-    "createBtn": "Training erstellen",
+    "title": "Schulungsmatrix der Mitarbeitenden (Awareness & Training)",
+    "createBtn": "Schulung anlegen",
     "stats": {
-      "completed": "Abgeschlossene Datensätze (aktiv)",
-      "pending": "Ausstehende Aufgaben",
-      "expired": "Abgelaufene Datensätze"
+      "completed": "Abgeschlossene Nachweise (aktiv)",
+      "pending": "Ausstehende Zuweisungen",
+      "expired": "Abgelaufene Nachweise"
     },
     "catalogTitle": "Schulungskatalog",
     "coursesCount_one": "1 Kurs",
@@ -223,92 +223,92 @@
     "mandatory": "Mandatory",
     "optional": "Optional",
     "completedOfAssigned": "{{completed}} / {{assigned}} abgeschlossen",
-    "editCourseTitle": "Training bearbeiten",
-    "deleteCourseTitle": "Training löschen",
-    "noCourses": "Keine Schulungen im Katalog. Klicken Sie auf \"Training erstellen\" um zu starten.",
+    "editCourseTitle": "Schulung bearbeiten",
+    "deleteCourseTitle": "Schulung löschen",
+    "noCourses": "Keine Schulungen im Katalog. Klicken Sie auf „Schulung anlegen“, um zu beginnen.",
     "assignAttendeesBtn": "Mitarbeiter zuweisen",
-    "contestedPrefix": ":warnung:",
-    "externalWithEmail": "Externe ({{email}})",
-    "external": "Externe",
+    "contestedPrefix": "⚠ Beanstandet:",
+    "externalWithEmail": "Extern ({{email}})",
+    "external": "Extern",
     "attendeeStatus": {
       "pending": "Ausstehend",
       "valid": "Aktiv",
       "warning": "Expiring",
       "expired": "Abgelaufen"
     },
-    "certificateLink": "Zertifikat :up-right_pfeile:",
-    "noUpload": "Kein Upload",
+    "certificateLink": "Zertifikat ↗",
+    "noUpload": "Kein Nachweis",
     "editAttendeeTitle": "Zertifikat verwalten / Status ändern",
-    "deleteAttendeeTitle": "Aufgabe löschen",
-    "noAttendees": "Diesem Training sind noch keine Mitarbeiter zugewiesen. Klicken Sie auf \"Mitarbeiter zuweisen\", um Teilnehmer zuzuweisen oder eine Excel-Anwesenheitsliste hochzuladen.",
+    "deleteAttendeeTitle": "Zuweisung löschen",
+    "noAttendees": "Dieser Schulung sind noch keine Mitarbeitenden zugewiesen. Klicken Sie auf „Mitarbeiter zuweisen“, um Teilnehmende zuzuweisen oder eine Excel-Anwesenheitsliste hochzuladen.",
     "selectCoursePlaceholder": "Bitte wählen Sie links ein Training aus, um die Teilnehmerliste und den Abschlussstatus anzuzeigen."
   },
   "kpiModal": {
-    "createTitle": "KPI / Effektivitätsmetrik definieren",
-    "titleLabel": "Metrischer Titel *",
+    "createTitle": "KPI / Wirksamkeitskennzahl definieren",
+    "titleLabel": "Titel der Kennzahl *",
     "titlePlaceholder": "z. B. Phishing-Klickrate bei jährlichen Kampagnentests",
-    "descriptionPlaceholder": "Wie wird diese metrische Messung vorgenommen? Welche Kontrolle wird überprüft?",
+    "descriptionPlaceholder": "Wie wird diese Kennzahl gemessen? Welche Maßnahme belegt sie?",
     "targetLabel": "Zielwert *",
     "targetPlaceholder": "z. B. < 5%",
-    "ownerLabel": "Verantwortlicher Besitzer"
+    "ownerLabel": "Verantwortliche Person"
   },
   "measureModal": {
-    "title": "Messwert für Log",
-    "valueLabel": "Gemessener Wert *",
+    "title": "Messwert erfassen",
+    "valueLabel": "Messwert *",
     "valuePlaceholder": "z. B. 3,2% oder 4 Tage",
     "dateLabel": "Messdatum *",
-    "notesPlaceholder": "Abweichungen oder Kontext beim Protokollieren",
+    "notesPlaceholder": "Abweichungen oder Hinweise zur Erfassung",
     "submitBtn": "Messwert speichern"
   },
   "auditModal": {
-    "title": "Plan-Audit",
+    "title": "Audit planen",
     "titleLabel": "Audit-Titel",
-    "titlePlaceholder": "z. B. Internes Audit-Datenzentrum & Backup",
-    "scopeLabel": "Bereich",
-    "scopePlaceholder": "Welche Abteilungen, Systeme oder Kontrollen werden geprüft?",
+    "titlePlaceholder": "z. B. Internes Audit Rechenzentrum & Backup",
+    "scopeLabel": "Geltungsbereich",
+    "scopePlaceholder": "Welche Abteilungen, Systeme oder Maßnahmen werden geprüft?",
     "auditorLabel": "Auditor (Person/Unternehmen)",
     "auditorPlaceholder": "z. B. TÜV SÜD, Assessor",
     "startDateLabel": "Startdatum",
     "endDateLabel": "Enddatum",
-    "reportLinkLabel": "Link melden (Wiki/PDF)",
+    "reportLinkLabel": "Link zum Bericht (Wiki/PDF)",
     "reportLinkPlaceholder": "z. B. https://sharepoint.company.com/compliance/audit-report.pdf",
-    "submitBtn": "Audit erstellen"
+    "submitBtn": "Audit anlegen"
   },
   "findingModal": {
-    "title": "Log Abweichung (Finding)",
-    "titleLabel": "Abweichungstitel",
-    "titlePlaceholder": "z. B. Fehlendes Backup-Konzept für neue SaaS",
+    "title": "Abweichung erfassen (Finding)",
+    "titleLabel": "Titel der Abweichung",
+    "titlePlaceholder": "z. B. Fehlendes Backup-Konzept für neues SaaS",
     "descriptionLabel": "Detaillierte Beschreibung",
-    "descriptionPlaceholder": "Genaue Beschreibung der Suche, einschließlich Ziel/aktueller Vergleichsdaten",
+    "descriptionPlaceholder": "Genaue Beschreibung der Feststellung, einschließlich Soll-Ist-Vergleich",
     "severityOptions": {
       "major": "Hauptabweichung (Major)",
       "minor": "Nebenabweichung (Minor)",
-      "observation": "Empfehlung / Beobachtung"
+      "observation": "Beobachtung / Empfehlung"
     },
     "assigneeLabel": "Verantwortliche Person",
-    "capaTaskLabel": "Verlinkte CAPA-Aktion (Aufgabe)",
+    "capaTaskLabel": "Verknüpfte CAPA-Maßnahme (Aufgabe)",
     "noTaskLabel": "— Keine Aufgabe verknüpfen —",
-    "submitBtn": "Log Abweichung",
+    "submitBtn": "Abweichung erfassen",
     "linkedRisks": "Risiken",
     "risksLabel": "Risikobezug ({{count}})",
     "risksHint": "Verknüpfte Risiken werden zur Neubewertung markiert; der Risikoeigner erhält eine Aufgabe."
   },
   "masterTrainingModal": {
-    "editTitle": "Trainingskurs bearbeiten",
-    "createTitle": "Trainingskurs erstellen",
-    "titleLabel": "Übungstitel *",
-    "titlePlaceholder": "z. B. Jährliches Sicherheitsbewusstsein 2026",
-    "descriptionPlaceholder": "Inhalt, Fokusbereiche der Schulung...",
+    "editTitle": "Schulung bearbeiten",
+    "createTitle": "Schulung anlegen",
+    "titleLabel": "Titel der Schulung *",
+    "titlePlaceholder": "z. B. Jährliche Security-Awareness-Schulung 2026",
+    "descriptionPlaceholder": "Inhalte und Schwerpunkte der Schulung...",
     "dateLabel": "Datum *",
-    "mandatoryLabel": "Diese Schulung ist obligatorisch"
+    "mandatoryLabel": "Diese Schulung ist verpflichtend"
   },
   "assignModal": {
-    "title": "Teilnehmer zuweisen & Zuordnung durchführen",
-    "coursePrefix": "Aufgabe zum Kurs:",
-    "markCompletedLabel": "Zugewiesene Teilnehmer direkt als erledigt markieren",
-    "completedAtLabel": "Fertigstellungsdatum *",
+    "title": "Teilnehmende zuweisen & Zuordnung vornehmen",
+    "coursePrefix": "Zuweisung zur Schulung:",
+    "markCompletedLabel": "Zugewiesene Teilnehmende direkt als abgeschlossen markieren",
+    "completedAtLabel": "Abschlussdatum *",
     "expiresAtLabel": "Gültig bis / Ablaufdatum",
-    "certificateUrlLabel": "Zertifikat / Nachweis Link (Wiki/PDF)",
+    "certificateUrlLabel": "Zertifikat / Nachweis-Link (Wiki/PDF)",
     "certificateUrlPlaceholder": "z. B. https://sharepoint.company.com/trainings/cert_123.pdf",
     "selectAttendeesTitle": "Teilnehmer auswählen",
     "manualOption_one": "Option A: Mitarbeiter manuell auswählen (1 ausgewählt)",
@@ -324,10 +324,10 @@
     "submitBtn": "Zuweisen & Speichern"
   },
   "editAssignmentModal": {
-    "title": "Training Teilnahme bearbeiten",
-    "completedAtLabel": "Fertigstellungsdatum",
+    "title": "Schulungsteilnahme bearbeiten",
+    "completedAtLabel": "Abschlussdatum",
     "completedAtPlaceholder": "Leer lassen, wenn noch nicht abgeschlossen",
-    "certificateUrlLabel": "Nachweis/Zertifikatslink",
+    "certificateUrlLabel": "Link zu Nachweis / Zertifikat",
     "certificateUrlPlaceholder": "z. B. https://sharepoint.company.com/cert.pdf"
   },
   "docsModal": {
@@ -335,10 +335,10 @@
     "header": "Gespeicherte Dokumente",
     "noDocs": "Noch keine Dokumente hochgeladen.",
     "categories": {
-      "audit_report": "Prüfungsbericht",
+      "audit_report": "Auditbericht",
       "certificate": "Zertifikat",
       "contract": "Vertrag / NDA",
-      "other": "Andere"
+      "other": "Sonstiges"
     },
     "uploadHeader": "Neues Dokument hochladen",
     "docTypeLabel": "Dokumententyp",
@@ -352,36 +352,36 @@
     "docDeleteSuccess": "Dokument gelöscht",
     "docDeleteError": "Fehler beim Löschen des Dokuments",
     "kpiCreateSuccess": "KPI erfolgreich erstellt",
-    "kpiCreateError": "Fehler beim Erstellen von KPI",
+    "kpiCreateError": "Fehler beim Anlegen der KPI",
     "kpiDeleteSuccess": "KPI gelöscht",
     "deleteError": "Fehler beim Löschen",
-    "measurementAdded": "Messwert protokolliert",
+    "measurementAdded": "Messwert erfasst",
     "saveError": "Fehler beim Speichern",
     "auditCreateSuccess": "Audit erfolgreich erstellt",
     "genericError": "Fehler",
     "auditDeleteSuccess": "Audit gelöscht",
-    "findingCreateSuccess": "Abweichung (Findung) aufgezeichnet",
-    "findingStatusUpdated": "Suchstatus aktualisiert",
+    "findingCreateSuccess": "Abweichung (Finding) erfasst",
+    "findingStatusUpdated": "Status der Feststellung aktualisiert",
     "trainingUpdated": "Schulungsnachweis aktualisiert",
-    "trainingRecorded": "Übungsnachweis(e) aufgezeichnet",
-    "trainingRecordError": "Fehler beim Aufzeichnen des Trainings",
+    "trainingRecorded": "Schulungsnachweis(e) erfasst",
+    "trainingRecordError": "Fehler beim Erfassen der Schulung",
     "entryDeleted": "Eintrag gelöscht",
     "trainingCatalogUpdated": "Schulungskatalog aktualisiert",
-    "trainingCourseAdded": "Trainingskurs hinzugefügt",
-    "trainingDeleted": "Training gelöscht",
-    "attendeesAssigned": "Teilnehmer zugewiesen",
+    "trainingCourseAdded": "Schulung hinzugefügt",
+    "trainingDeleted": "Schulung gelöscht",
+    "attendeesAssigned": "Teilnehmende zugewiesen",
     "assignError": "Fehler beim Zuweisen",
     "attendeeStatusUpdated": "Teilnehmerstatus aktualisiert",
-    "assignmentRemoved": "Aufgabe entfernt",
+    "assignmentRemoved": "Zuweisung entfernt",
     "removeError": "Fehler beim Entfernen"
   },
   "confirms": {
     "deleteDoc": "Sind Sie sicher, dass Sie dieses Dokument löschen möchten?",
-    "deleteKpi": "Sind Sie sicher, dass Sie dieses KPI löschen möchten?",
-    "deleteAudit": "Sind Sie sicher, dass Sie diese Prüfung löschen möchten?",
-    "deleteTrainingRecord": "Sind Sie sicher, dass Sie diesen Trainingseintrag löschen möchten?",
-    "deleteMasterTraining": "Sind Sie sicher, dass Sie diesen Schulungskurs und alle zugehörigen Mitarbeiterzuweisungen löschen möchten?",
-    "deleteAssignment": "Sind Sie sicher, dass Sie die Aufgabe für diesen Mitarbeiter löschen möchten?"
+    "deleteKpi": "Möchten Sie diese KPI wirklich löschen?",
+    "deleteAudit": "Möchten Sie dieses Audit wirklich löschen?",
+    "deleteTrainingRecord": "Möchten Sie diesen Schulungsnachweis wirklich löschen?",
+    "deleteMasterTraining": "Möchten Sie diese Schulung und alle zugehörigen Zuweisungen wirklich löschen?",
+    "deleteAssignment": "Möchten Sie die Zuweisung für diese Person wirklich löschen?"
   },
   "searchPlaceholder": "Suche..."
 }

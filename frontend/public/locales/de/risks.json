@@ -1,68 +1,68 @@
 {
   "title": "Risiken",
   "new": "Neues Risiko",
-  "searchPlaceholder": "Suchrisiken...",
-  "registerTitle": "Risiko-Register",
+  "searchPlaceholder": "Risiken durchsuchen...",
+  "registerTitle": "Risikoregister",
   "subtitle": "ISO 27005 Risikomanagement · {{count}} Risiken",
   "levels": {
-    "low": "Niedrig",
+    "low": "Gering",
     "medium": "Mittel",
     "high": "Hoch",
     "critical": "Kritisch"
   },
   "categories": {
     "it_security": "IT-Sicherheit",
-    "privacy": "Privatsphäre",
+    "privacy": "Datenschutz",
     "compliance": "Compliance",
-    "operational": "Operativ",
+    "operational": "Betrieblich",
     "financial": "Finanziell",
     "reputation": "Reputation",
-    "ai_risk": "AI Risiko (AI Act)",
-    "supply_chain": "Versorgungskette / Lieferant",
-    "other": "Andere"
+    "ai_risk": "KI-Risiko (AI Act)",
+    "supply_chain": "Lieferkette / Vendor",
+    "other": "Sonstiges"
   },
   "treatment": {
-    "mitigate": "Abmildern",
+    "mitigate": "Reduzieren",
     "accept": "Akzeptieren",
-    "transfer": "Überweisung",
+    "transfer": "Übertragen",
     "avoid": "Vermeiden"
   },
   "status": {
-    "open": "Öffnen",
-    "in_treatment": "In der Behandlung",
+    "open": "Offen",
+    "in_treatment": "In Behandlung",
     "accepted": "Akzeptiert",
     "closed": "Geschlossen"
   },
   "ratings": {
-    "1": "Sehr niedrig (1)",
-    "2": "Niedrig (2)",
+    "1": "Sehr Gering (1)",
+    "2": "Gering (2)",
     "3": "Mittel (3)",
     "4": "Hoch (4)",
-    "5": "Sehr hoch (5)"
+    "5": "Sehr Hoch (5)"
   },
   "stats": {
     "criticalHigh": "Kritisch / Hoch",
-    "inTreatment": "In der Behandlung",
+    "inTreatment": "In Behandlung",
     "accepted": "Akzeptiert",
     "total": "Gesamt"
   },
   "filters": {
     "allStatus": "Alle Status",
     "allCategories": "Alle Kategorien",
-    "allLevels": "Alle Ebenen",
+    "allLevels": "Alle Stufen",
     "allFlags": "Alle Kennzeichen"
   },
   "empty": {
     "title": "Noch keine Risiken erfasst",
-    "subtitle": "Identifizieren und dokumentieren Sie Risiken nach ISO 27005.",
-    "createFirst": "Erstes Risiko aufnehmen"
+    "subtitle": "Identifizieren und dokumentieren Sie Risiken gemäß ISO 27005.",
+    "createFirst": "Erstes Risiko erfassen"
   },
   "noFilter": "Keine Risiken entsprechen den Filterkriterien.",
   "table": {
-    "ref": "Referenz",
+    "ref": "Ref",
     "risk": "Risiko",
-    "inherent": "Vererbt",
-    "residual": "Restwert",
+    "inherent": "Inhärent",
+    "residual": "Restrisiko",
     "status": "Status",
     "target": "Ziel"
   },
@@ -71,65 +71,65 @@
   "templates": {
     "title": "Risiko-Vorlagen",
     "manage": "Verwalten",
-    "empty": "Keine Vorlagen verfügbar."
+    "empty": "Keine Vorlagen hinterlegt."
   },
   "modal": {
     "editTitle": "Risiko bearbeiten",
-    "newTitle": "Neues Risiko aufnehmen"
+    "newTitle": "Neues Risiko erfassen"
   },
   "form": {
-    "title": "Risiko-Titel *",
+    "title": "Titel des Risikos *",
     "description": "Beschreibung / Szenario",
-    "category": "Risikokategorie",
-    "owner": "Risikomanager (Verantwortlich) *",
-    "inherentSection": "Erbliche Bewertung (Brutto-Risiko)",
-    "likelihood": "Wahrscheinlichkeit (L)",
-    "impact": "Auswirkung (I)",
+    "category": "Risiko-Kategorie",
+    "owner": "Risiko-Owner (Verantwortlich) *",
+    "inherentSection": "Inhärente Bewertung (Brutto-Risiko)",
+    "likelihood": "Eintrittswahrscheinlichkeit (W)",
+    "impact": "Auswirkung (A)",
     "affectedAssets": "Betroffene Assets ({{count}})",
-    "assetFilter": "Assets filtern...",
+    "assetFilter": "Asset filtern...",
     "noAssets": "Keine Assets gefunden",
     "relevantThreats": "Relevante Bedrohungen ({{count}})",
-    "threatFilter": "Bedrohungen filtern...",
+    "threatFilter": "Bedrohung filtern...",
     "noThreats": "Keine Bedrohungen gefunden",
     "treatment": "Risikobehandlung",
     "treatmentPlan": "Behandlungsplan / Strategie",
-    "linkedControls": "Verknüpfte Steuerungen / Maßnahmen ({{count}})",
-    "controlSearch": "Suchsteuerung (z.B. A.8.7, Sicherung)…",
+    "linkedControls": "Verknüpfte Maßnahmen / Controls ({{count}})",
+    "controlSearch": "Control suchen (z. B. A.8.7, Backup)…",
     "residualSection": "Restrisiko (Netto)",
     "residualPending": "Wird nach dem Speichern berechnet.",
-    "nextReview": "Nächste Bewertung",
-    "signoff": "Risiko-Besitzer Abmeldung (NIS-2-Management-Haftung)",
-    "acceptedBy": "{{name}} akzeptiert",
-    "acceptedAt": "{{date}}",
+    "nextReview": "Nächstes Review",
+    "signoff": "Risk-Owner Sign-off (NIS-2 Management-Haftung)",
+    "acceptedBy": "Akzeptiert von {{name}}",
+    "acceptedAt": "Am {{date}}",
     "acceptedUntil": "· Gültig bis {{date}}",
-    "revokeSignoff": "Genehmigung widerrufen",
+    "revokeSignoff": "Freigabe widerrufen",
     "signoffDate": "Gültig bis",
-    "digitalSignoff": "Digitale Genehmigung",
-    "controlHint": "Nur <strong>implementierte</strong> Steuerungen reduzieren das automatische Restrisiko. Wirkungsgrad W1–W5.",
-    "ownerRequired": "Bitte wählen Sie einen Risikoeigentümer.",
+    "digitalSignoff": "Digital freigeben",
+    "controlHint": "Nur <strong>umgesetzt</strong> markierte Maßnahmen reduzieren das automatische Restrisiko. Wirksamkeit W1–W5.",
+    "ownerRequired": "Bitte einen Risiko-Owner auswählen.",
     "select": "Auswählen...",
     "descriptionPlaceholder": "Detaillierte Beschreibung des Risikoszenarios...",
-    "titlePlaceholder": "z.B. Rechenzentrumsfehler aufgrund von Feuer...",
-    "controlEffectiveness": "Effektivität"
+    "titlePlaceholder": "z. B. Ausfall des Rechenzentrums durch Brand...",
+    "controlEffectiveness": "Wirksamkeit"
   },
   "buttons": {
     "cancel": "Abbrechen",
     "saveChanges": "Änderungen speichern",
-    "createRisk": "Risiko erstellen",
+    "createRisk": "Risiko anlegen",
     "saving": "Speichern…"
   },
   "toast": {
     "downloadError": "Download fehlgeschlagen",
     "errorSaving": "Fehler beim Speichern",
     "errorDelete": "Fehler",
-    "errorSignoff": "Fehler beim Abmelden"
+    "errorSignoff": "Fehler bei Sign-off"
   },
   "confirm": {
     "delete": "Risiko „{{ref}}“ löschen?",
-    "revokeSignoff": "Genehmigung wirklich widerrufen?"
+    "revokeSignoff": "Freigabe wirklich zurückziehen?"
   },
   "controlStatus": {
-    "implemented": "implementiert",
+    "implemented": "umgesetzt",
     "planned": "geplant",
     "na": "n/a"
   },

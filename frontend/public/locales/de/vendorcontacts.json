@@ -1,11 +1,11 @@
 {
-  "title": "Kontakte",
-  "subtitle": "{{count}} Kontakte in {{vendors}} Unternehmen",
-  "new": "Neuer Kontakt",
-  "searchPlaceholder": "Suche Name, E-Mail oder Rolle...",
+  "title": "Ansprechpartner",
+  "subtitle": "{{count}} Kontakte über {{vendors}} Firmen",
+  "new": "Kontakt anlegen",
+  "searchPlaceholder": "Name, E-Mail oder Rolle suchen...",
   "filters": {
-    "allCompanies": "Alle Unternehmen",
-    "allTypes": "Alle Unternehmenstypen",
+    "allCompanies": "Alle Firmen",
+    "allTypes": "Alle Firmen-Typen",
     "allRoles": "Alle Rollen"
   },
   "table": {
@@ -15,36 +15,36 @@
     "contact": "Kontakt",
     "actions": "Aktionen"
   },
-  "empty": "Keine Kontakte gefunden",
+  "empty": "Keine Ansprechpartner gefunden",
   "modal": {
-    "editTitle": "Kontakt bearbeiten",
-    "newTitle": "Neuer Kontakt"
+    "editTitle": "Ansprechpartner bearbeiten",
+    "newTitle": "Neuen Ansprechpartner anlegen"
   },
   "form": {
-    "company": "Zugewiesene Firma",
-    "switchToNew": "Neue Firma erstellen",
-    "switchToExisting": "Bestehende Firma auswählen",
-    "newCompanyName": "Firmenname *",
+    "company": "Zugehöriges Unternehmen",
+    "switchToNew": "Neue Firma anlegen",
+    "switchToExisting": "Existierende Firma wählen",
+    "newCompanyName": "Name der Firma *",
     "newCompanyNamePlaceholder": "Firma GmbH",
     "type": "Typ *",
     "selectCompany": "Firma auswählen...",
-    "fullName": "Vollständiger Kontaktname *",
-    "fullNamePlaceholder": "z.B. Jane Doe",
+    "fullName": "Vollständiger Name des Kontakts *",
+    "fullNamePlaceholder": "z. B. Erika Musterfrau",
     "functionRole": "Funktion / Rolle",
-    "functionRolePlaceholder": "z.B. Key Account Manager",
+    "functionRolePlaceholder": "z. B. Key Account Manager",
     "department": "Abteilung (extern)",
-    "departmentPlaceholder": "z.B. Verkauf, Technik",
+    "departmentPlaceholder": "z. B. Vertrieb, Technik",
     "email": "E-Mail-Adresse",
     "phone": "Telefonnummer",
-    "notes": "Kontaktnotizen",
-    "notesPlaceholder": "Verfügbarkeit, Eskalationspfad usw.",
+    "notes": "Notizen zum Kontakt",
+    "notesPlaceholder": "Verfügbarkeiten, Eskalationsweg, etc.",
     "cancel": "Abbrechen",
     "save": "Kontakt aktualisieren",
-    "create": "Neuer Kontakt",
+    "create": "Kontakt anlegen",
     "saving": "Speichern..."
   },
   "confirm": {
-    "delete": "Diesen Kontakt löschen?"
+    "delete": "Ansprechpartner wirklich löschen?"
   },
   "toast": {
     "loadError": "Kontaktdaten konnten nicht geladen werden",
@@ -52,12 +52,12 @@
     "deleteError": "Löschen fehlgeschlagen"
   },
   "types": {
-    "software": "Softwareanbieter",
-    "cloud": "Cloud-Service / SaaS",
-    "hardware": "Hardwarelieferant",
-    "consulting": "Beratung",
+    "software": "Software-Hersteller",
+    "cloud": "Cloud-Dienstleister / SaaS",
+    "hardware": "Hardware-Lieferant",
+    "consulting": "Beratung / Consulting",
     "hosting": "Rechenzentrum / Hosting",
     "logistics": "Logistik",
-    "other": "Andere"
+    "other": "Sonstiges"
   }
 }

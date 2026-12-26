@@ -1,17 +1,17 @@
 {
   "appName": "OpenISMS",
-  "tagline": "Sicherheitsmanagement",
-  "copyright": "©️ 2026 Maximilian Herz",
+  "tagline": "Security Management",
+  "copyright": "© 2026 Maximilian Herz",
   "actions": {
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "edit": "Bearbeiten",
-    "create": "Anlegen",
+    "create": "Erstellen",
     "close": "Schließen",
     "confirm": "Bestätigen",
     "back": "Zurück",
-    "add": "Neu",
+    "add": "Hinzufügen",
     "search": "Suchen",
     "reset": "Filter zurücksetzen",
     "export": "Exportieren",
@@ -19,22 +19,22 @@
     "submit": "Absenden",
     "refresh": "Aktualisieren",
     "retry": "Erneut versuchen",
-    "view": "Ansicht",
+    "view": "Ansehen",
     "copy": "Kopieren",
-    "hide": "Verstecken",
-    "show": "Zeigen",
+    "hide": "Verbergen",
+    "show": "Anzeigen",
     "logout": "Abmelden",
     "download": "Herunterladen",
     "downloadFailed": "Download fehlgeschlagen"
   },
   "status": {
-    "loading": "Wird geladen...",
+    "loading": "Lädt...",
     "saving": "Speichern...",
     "deleting": "Löschen...",
     "error": "Fehler",
-    "success": "Erfolg",
+    "success": "Erfolgreich",
     "noData": "Keine Einträge gefunden",
-    "required": "Benötigt",
+    "required": "Pflichtfeld",
     "optional": "Optional",
     "active": "Aktiv",
     "inactive": "Inaktiv"
@@ -44,7 +44,7 @@
     "deleteItem": "Diesen Eintrag löschen?"
   },
   "severity": {
-    "low": "Niedrig",
+    "low": "Gering",
     "medium": "Mittel",
     "high": "Hoch",
     "critical": "Kritisch"
@@ -56,33 +56,33 @@
     "critical": "Kritisch"
   },
   "taskStatus": {
-    "open": "Öffnen",
+    "open": "Offen",
     "in_progress": "In Bearbeitung",
-    "done": "Fertig",
+    "done": "Erledigt",
     "cancelled": "Abgebrochen"
   },
   "classification": {
     "public": "Öffentlich",
     "internal": "Intern",
     "confidential": "Vertraulich",
-    "secret": "Geheimnis"
+    "secret": "Geheim"
   },
   "auditActions": {
     "create": "erstellt",
     "update": "bearbeitet",
     "delete": "gelöscht",
     "assess": "bewertet",
-    "login": "eingeloggt",
-    "acknowledge": "anerkannt",
+    "login": "angemeldet",
+    "acknowledge": "bestätigt",
     "deactivate": "deaktiviert"
   },
   "roles": {
-    "admin": "Systemadministrator",
-    "assessor": "Auditor & Assessor",
+    "admin": "System-Administrator",
+    "assessor": "Auditor & Bewerter",
     "it-staff": "IT-Mitarbeiter",
     "dpo": "Datenschutzbeauftragter",
-    "owner": "Asset-Besitzer",
-    "viewer": "Gast (schreibgeschützt)",
+    "owner": "Asset Verantwortlicher",
+    "viewer": "Gast (Leserechte)",
     "management": "Management",
     "employee": "Mitarbeiter",
     "none": "Keine Rolle"
@@ -90,30 +90,30 @@
   "frameworks": {
     "iso27001": "ISO 27001",
     "nis2": "NIS-2",
-    "gdpr": "DDR",
+    "gdpr": "DSGVO / GDPR",
     "bsi": "BSI",
     "c5": "BSI C5:2026",
     "tisax": "TISAX",
     "dora": "DORA",
     "ai_act": "EU AI Act",
-    "custom": "Eigene"
+    "custom": "Eigen"
   },
   "assetTypes": {
     "hardware": "Hardware",
     "software": "Software",
-    "information": "Informationen/Daten",
-    "process": "Verarbeiten",
-    "service": "Service",
+    "information": "Information/Daten",
+    "process": "Prozess",
+    "service": "Dienst",
     "personal": "Personal",
     "application": "Anwendung",
     "data": "Daten",
-    "ai_application": "AI Anwendung (AI Act)",
-    "ai_agent": "AI Agent / Autonomous System",
-    "other": "Andere"
+    "ai_application": "KI-Anwendung (AI Act)",
+    "ai_agent": "KI-Agent / Autonomes System",
+    "other": "Sonstiges"
   },
   "filters": {
     "all": "Alle",
-    "searchPlaceholder": "Suche...",
+    "searchPlaceholder": "Suchen...",
     "noResults": "Keine Ergebnisse gefunden",
     "activeFilters_one": "{{count}} aktiver Filter",
     "activeFilters_other": "{{count}} aktive Filter"
@@ -127,16 +127,16 @@
     "type": "Typ",
     "category": "Kategorie",
     "tags": "Tags",
-    "assignee": "Zugewiesen",
+    "assignee": "Zugewiesen an",
     "createdAt": "Erstellt",
     "updatedAt": "Aktualisiert",
     "notes": "Notizen",
-    "owner": "Besitzer",
+    "owner": "Verantwortlicher",
     "dueDate": "Fälligkeitsdatum"
   },
   "cmdPalette": {
     "searchPlaceholder": "Assets, Risiken, Aufgaben, Dokumente…",
-    "loading": "Lade…",
+    "loading": "Wird geladen…",
     "noResults": "Keine Ergebnisse für „{{query}}“",
     "noItems": "Keine Einträge vorhanden",
     "navigate": "navigieren",
@@ -150,7 +150,6 @@
       "policy": "Dokument"
     }
   },
-
   "ui": {
     "addEntry": "+ \"{{value}}\" neu eintragen",
     "new": "Neu",
