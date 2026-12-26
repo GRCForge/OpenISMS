@@ -255,7 +255,7 @@ For installations rolled out by configuration management:
 | Variable | Description |
 |---|---|
 | `OIDC_ENABLED` | `true` / `false` |
-| `OIDC_DISPLAY_NAME` | Label of the login button |
+| `OIDC_DISPLAY_NAME` | Name on the login button: `Keycloak` becomes "Sign in with Keycloak"; a complete button text such as "Log in with Keycloak" is shown as is |
 | `OIDC_ISSUER` | Issuer URL |
 | `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | Client credentials |
 | `OIDC_SCOPES` | Requested scopes |
