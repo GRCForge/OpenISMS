@@ -37,14 +37,19 @@ and for the AI integration see [MCP.md](MCP.md).
 
 ## 1. Navigation at a glance
 
-The sidebar is organised in five groups. Entries are hidden when the user's
+The sidebar is organised in six groups. Entries are hidden when the user's
 role or permission matrix does not allow them, or when their module is off.
+
+Groups can be folded; the group of the current page always stays open. The star
+beside an entry puts it into **Favourites** at the top. Both are remembered per
+browser.
 
 | Group | Pages |
 |---|---|
 | **Cockpit** | Dashboard · My Area · Management Report |
-| **Governance** | Compliance · Controls · Policies · Processing Register (VVT) · Data Subject Requests · Legal Requirements · ISO 27001 · BSI IT-Grundschutz · NIS-2 · BSI C5 · TISAX · EU AI Act |
-| **Operations** | Assets · Vulnerabilities (CVEs) · Network Discovery · Threat Landscape · Risks · Incidents · Tasks · DORA · Pentests |
+| **Governance** | Compliance · Controls · Policies · Processing Register (VVT) · Data Subject Requests · Legal Requirements |
+| **Frameworks** | ISO 27001 · BSI IT-Grundschutz · NIS-2 · BSI C5 · TISAX · EU AI Act · DORA |
+| **Operations** | Assets · Vulnerabilities (CVEs) · Network Discovery · Threat Landscape · Risks · Incidents · Tasks · Pentests |
 | **Resources** | Vendors · Contacts · Topology · Relationship Analysis · Assessments · Reminders · BCM |
 | **System** | Import · Administration |
 
@@ -718,10 +723,13 @@ and after values. Each entry carries an HMAC-SHA256 signature, and
 
 - **Languages:** English, German, Spanish (translations managed with Crowdin)
 - **Progressive Web App:** installable on desktop and mobile, with app shortcuts
-- **Command palette** (`Ctrl+K` / `⌘K`) across assets, risks, tasks and policies
+- **Command palette** (`Ctrl+K` / `⌘K`) across pages, assets, risks, tasks and
+  policies; without a query it offers the favourites
 - **Keyboard shortcuts:** `N` new entry · `/` focus search · `Esc` close dialog
 - **Mobile:** bottom navigation with the five most-used areas; tables switch to
   cards on small screens
+- **Confirmation before deleting:** names the record and what else is affected
+- **Unsaved changes:** closing a form or leaving the page asks first
 - Contextual help texts and entry actions on every empty page
 
 ---
