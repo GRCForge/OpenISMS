@@ -37,7 +37,7 @@ router.get('/trends', async (req, res) => {
 
     // Fetch raw data created in last 12 months for bucketing
     const [incidents, risks, assets, tasksDone, controls, allReminders, allAssessments, allTasks] = await Promise.all([
-      Incident.findAll({ where: { created_at: { [Op.gte]: twelveMonthsAgo } }, attributes: ['created_at', 'severity', 'status'], raw: true }),
+      Incident.findAll({ where: { deleted: false, created_at: { [Op.gte]: twelveMonthsAgo } }, attributes: ['created_at', 'severity', 'status'], raw: true }),
       Risk.findAll({ where: { created_at: { [Op.gte]: twelveMonthsAgo } }, attributes: ['created_at', 'inherent_level'], raw: true }),
       Asset.findAll({ where: { created_at: { [Op.gte]: twelveMonthsAgo } }, attributes: ['created_at'], raw: true }),
       Task.findAll({ where: { status: 'done', completed_at: { [Op.gte]: twelveMonthsAgo } }, attributes: ['completed_at'], raw: true }),
@@ -63,14 +63,14 @@ router.get('/trends', async (req, res) => {
     const [totalAssets, resolvedIncidents, kpis, openIncidents, allRisks] = await Promise.all([
       Asset.count({ where: { status: { [Op.ne]: 'decommissioned' } } }),
       Incident.findAll({
-        where: { status: { [Op.in]: ['resolved', 'closed'] }, updated_at: { [Op.gte]: ninetyDaysAgo } },
+        where: { deleted: false, status: { [Op.in]: ['resolved', 'closed'] }, updated_at: { [Op.gte]: ninetyDaysAgo } },
         attributes: ['created_at', 'updated_at'], raw: true,
       }),
       Kpi.findAll({
         include: [{ model: KpiMeasurement, as: 'measurements', order: [['measured_at', 'DESC']], limit: 6 }],
         order: [['title', 'ASC']],
       }),
-      Incident.count({ where: { status: { [Op.in]: ['reported', 'investigating', 'contained'] } } }),
+      Incident.count({ where: { deleted: false, status: { [Op.in]: ['reported', 'investigating', 'contained'] } } }),
       // Das RISIKOREGISTER, nicht die CIA-Bewertungen der Assets. Beides hiess
       // bisher "offene hohe Risiken" und meinte Verschiedenes - der Bericht
       // zaehlte Assessments, das MCP-Werkzeug Risiken. Fuer eine Kennzahl, die

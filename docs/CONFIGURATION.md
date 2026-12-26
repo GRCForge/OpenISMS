@@ -154,7 +154,7 @@ Copy `.env.example` to `.env`; it documents every variable in detail.
 | `JWT_SECRET` | Signs session tokens. Random, ≥ 32 characters |
 | `SESSION_SECRET` | Signs the short-lived session cookie. Random, ≥ 32 characters |
 | `ENCRYPTION_KEY` | Encrypts stored secrets and TOTP seeds; key for audit log signatures. Random, ≥ 32 characters |
-| `APP_URL` | Public URL, e.g. `https://isms.example.com`. Used for CORS, SSO callbacks, passkeys, e-mail links and MCP. Comma-separated for several URLs |
+| `APP_URL` | Public URL, e.g. `https://isms.example.com`. Used for CORS, SSO callbacks, passkeys, e-mail links and MCP. Comma-separated for several URLs; links and the SSO callback use the first |
 
 ### Web and security
 

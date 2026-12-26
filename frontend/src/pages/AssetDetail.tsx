@@ -329,6 +329,8 @@ export const AssetDetail: React.FC = () => {
   };
 
   useEffect(() => {
+    // /assets/1 -> /assets/2 keeps this component: a discarded draft must not move along.
+    setComment(''); setMeetingDate(''); setReplyingTo(null);
     loadAsset(); loadDocs(); loadComments();
     api.get('/users').then(r => setUsers(r.data)).catch(() => setUsers([]));
     api.get('/groups').then(r => setGroups(r.data)).catch(() => setGroups([]));

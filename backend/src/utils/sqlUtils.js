@@ -16,4 +16,11 @@ function escapeLike(s) {
   return String(s).replace(/[\\%_]/g, c => `\\${c}`);
 }
 
-module.exports = { escapeLike };
+// Regular expression for Op.regexp: the address as a whole. A plain
+// ILIKE '%10.0.0.1%' also finds 10.0.0.15 and 110.0.0.1.
+function ipPattern(ip) {
+  const part = String(ip).includes(':') ? '0-9A-Fa-f:' : '0-9';
+  return `(^|[^${part}])${String(ip).replace(/[^0-9A-Za-z]/g, c => `\\${c}`)}([^${part}]|$)`;
+}
+
+module.exports = { escapeLike, ipPattern };

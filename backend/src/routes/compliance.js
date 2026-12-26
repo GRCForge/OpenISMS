@@ -480,8 +480,9 @@ router.post('/trainings/:id/contest', authenticate, requirePermission('complianc
       status: 'open',
       priority: 'high',
       assigned_role: 'assessor',
-      related_type: 'training',
-      related_id: item.id
+      // The course, as everywhere else for 'training' (orphan cleanup, course deletion).
+      related_type: item.training_id ? 'training' : null,
+      related_id: item.training_id || null
     });
     
     res.json(item);

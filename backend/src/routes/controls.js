@@ -23,7 +23,8 @@ const includeAll = [
   { model: Policy, as: 'policies', through: { attributes: [] } },
 ];
 // Contracts are hidden from users who are only IT staff or viewers (as in GET /api/policies).
-const includeFor = (user) => (onlyRoles(user, 'it-staff', 'viewer')
+const seesNoContracts = (user) => onlyRoles(user, 'it-staff', 'viewer');
+const includeFor = (user) => (seesNoContracts(user)
   ? [{ ...includeAll[0], where: { category: { [Op.ne]: 'contract' } }, required: false }]
   : includeAll);
 
@@ -49,8 +50,14 @@ router.get('/', authenticate, requirePermission('controls','view','admin','owner
   } catch (e) { serverError(res, e, 'controls'); }
 });
 
-const applyLinks = async (control, body) => {
-  if (Array.isArray(body.policy_ids)) await control.setPolicies(body.policy_ids);
+// The list replaces the linked policies. A user who does not see contracts did not
+// get them in the form either, so linked contracts stay instead of being removed.
+const applyLinks = async (control, body, user) => {
+  if (!Array.isArray(body.policy_ids)) return;
+  const hidden = seesNoContracts(user)
+    ? await control.getPolicies({ where: { category: 'contract' }, attributes: ['id'], joinTableAttributes: [] })
+    : [];
+  await control.setPolicies([...new Set([...body.policy_ids.map(Number), ...hidden.map((p) => p.id)])]);
 };
 
 // SoA-Pflege: Status + Begruendung (Anwendbarkeit)
@@ -67,7 +74,7 @@ router.put('/:id', authenticate, requirePermission('controls','edit','admin','as
       ...(description !== undefined && { description }),
       ...(type !== undefined && { type }),
     });
-    if (policy_ids !== undefined) await applyLinks(control, req.body);
+    if (policy_ids !== undefined) await applyLinks(control, req.body, req.user);
     // Sync status back to module-specific table (best-effort)
     if (status !== undefined && control.framework === 'iso27001' && control.code && SOA_TO_ISO[status]) {
       Iso27001Control.update(
@@ -87,7 +94,7 @@ router.post('/', authenticate, requirePermission('controls','create','admin'), a
     const { code, title, description, type, status, policy_ids } = req.body;
     if (!title) return res.status(400).json({ error: 'Titel ist erforderlich' });
     const control = await Control.create({ framework: 'custom', code: code || null, title, description, type: type || 'organizational', status: status || 'planned' });
-    if (policy_ids) await applyLinks(control, req.body);
+    if (policy_ids) await applyLinks(control, req.body, req.user);
     await auditFromReq(req, 'create', 'control', control.id, control.title, {});
     const full = await Control.findByPk(control.id, { include: includeFor(req.user) });
     res.status(201).json(full);

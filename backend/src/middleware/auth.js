@@ -67,7 +67,10 @@ const authenticate = async (req, res, next) => {
         return res.status(401).json({ error: 'API Token expired' });
       }
 
-      const user = await User.findByPk(dbToken.user_id, { attributes: { exclude: ['password_hash'] } });
+      // Same exclusions as for session tokens below: GET /auth/me returns req.user.
+      const user = await User.findByPk(dbToken.user_id, {
+        attributes: { exclude: ['password_hash', 'totp_secret', 'reset_password_token', 'reset_password_expires'] },
+      });
       if (!user || !user.active) return res.status(401).json({ error: 'Unauthorized' });
 
       req.user = await attachAccess(user);

@@ -1952,7 +1952,7 @@ server.tool(
       ...args,
       detected_at: args.detected_at || new Date(),
       status: 'reported',
-      reporter_id: mcpUser?.id ?? null,
+      reporter_id: mcpUser?.id || null, // MCP_SECRET has the pseudo id 0
     });
     if (Array.isArray(asset_ids)) await incident.setAssets(asset_ids);
     await logAudit('create', 'incident', incident.id, incident.title, args, mcpUser);
@@ -2225,7 +2225,7 @@ server.tool(
     ] = await Promise.all([
       Asset.count({ where: { status: { [Op.ne]: 'decommissioned' } } }),
       Asset.count({ where: { status: 'active' } }),
-      Incident.count({ where: { status: { [Op.notIn]: ['resolved','closed'] } } }),
+      Incident.count({ where: { deleted: false, status: { [Op.notIn]: ['resolved','closed'] } } }),
       Risk.count({ where: { status: { [Op.notIn]: ['accepted','closed'] }, residual_level: 'critical' } }),
       Risk.count({ where: { status: { [Op.notIn]: ['accepted','closed'] }, residual_level: 'high' } }),
       Reminder.count({ where: { status: 'overdue' } }),
@@ -2666,7 +2666,7 @@ server.tool(
 
     const vendors = staff
       ? await Vendor.findAll({ where, include: [{ model: VendorContact, as: 'contacts' }], order: [['name', 'ASC']] })
-      : await Vendor.findAll({ where, attributes: ['id', 'name', 'type', 'criticality'], order: [['name', 'ASC']] });
+      : await Vendor.findAll({ where, attributes: ['id', 'name', 'type', 'risk_level'], order: [['name', 'ASC']] });
 
     return { content: [{ type: 'text', text: JSON.stringify(vendors, null, 2) }] };
   }
@@ -2843,7 +2843,7 @@ server.tool(
 
     const isNetworkScan = item.source === 'network-scan';
     const searchWhere = isNetworkScan && item.ip
-      ? { name: { [Op.iLike]: `%${item.ip}%` } }
+      ? { name: { [Op.regexp]: require('../utils/sqlUtils').ipPattern(item.ip) } }
       : { name: item.name };
 
     const existing = await Asset.findOne({
@@ -3684,12 +3684,18 @@ server.tool(
     const taskOr = [{ assigned_to_id: userId }];
     if (groupIds.length > 0) taskOr.push({ assigned_to_group_id: { [Op.in]: groupIds } });
 
+    // Same visibility as isms_list_policies; this tool also answers users without a role.
+    const { decide } = require('../services/permissionService');
+    const { BUILTIN_ROLES } = require('../services/accessService');
+    const seesPolicies = await decide(mcpUser, 'policies', 'view', BUILTIN_ROLES);
+    const policyWhere = { status: 'active', ...(seesNoContracts(mcpUser) ? { category: { [Op.ne]: 'contract' } } : {}) };
+
     const [ownedAssets, myTasks, unreadNotifs, trainings, allPolicies, acks] = await Promise.all([
       Asset.findAll({ where: { owner_id: userId, status: 'active' }, attributes: ['id', 'name', 'type', 'classification'] }),
       Task.findAll({ where: { [Op.or]: taskOr, status: { [Op.notIn]: ['done', 'cancelled'] } }, order: [['due_date', 'ASC']] }),
       Notification.findAll({ where: { user_id: userId, read: false }, limit: 10 }),
       UserTraining.findAll({ where: { user_id: userId }, order: [['created_at', 'DESC']] }),
-      Policy.findAll({ where: { status: 'active' }, attributes: ['id', 'title', 'version'] }),
+      !seesPolicies ? [] : Policy.findAll({ where: policyWhere, attributes: ['id', 'title', 'version'] }),
       PolicyAcknowledgment.findAll({ where: { user_id: userId } }),
     ]);
 
@@ -5281,7 +5287,7 @@ server.tool(
       const bsiOn = !!(await getModules()).bsi_grundschutz && await ok('bsi_grundschutz', 'view', viewers);
       const catalog = reportsSvc.reportCatalog(bsiOn ? await bsiDomains.listDomains() : []);
       if (!(await ok('risks', 'view', viewers))) catalog.risk_reports = [];
-      const base = (process.env.APP_URL || '').replace(/\/+$/, '');
+      const base = require('../utils/appUrl').appUrl();
       if (/^https?:\/\/[^\s/]+$/.test(base)) {
         for (const r of catalog.risk_reports) r.url = `${base}${r.path}`;
         for (const d of catalog.bsi_reference_documents) for (const r of d.documents) r.url = `${base}${r.path}`;

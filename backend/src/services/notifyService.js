@@ -1,4 +1,5 @@
 const { Notification } = require('../models');
+const { appUrl } = require('../utils/appUrl');
 
 const sendPush = async (userId, title, body, link, notificationId) => {
   try {
@@ -8,7 +9,7 @@ const sendPush = async (userId, title, body, link, notificationId) => {
     const raw = await getSetting('vapid_keys');
     if (!raw) return;
     const keys = JSON.parse(raw);
-    const vapidContact = process.env.VAPID_EMAIL || process.env.APP_URL || 'https://openisms.local';
+    const vapidContact = process.env.VAPID_EMAIL || appUrl('https://openisms.local');
     let mailto = 'mailto:admin@openisms.local';
     if (vapidContact) {
       if (vapidContact.startsWith('http')) {

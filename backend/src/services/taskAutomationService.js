@@ -181,7 +181,9 @@ async function runMfaEnforcementAutomation() {
   const usersWithPasskey = new Set(passkeyRows.map(r => r.user_id));
 
   for (const user of users) {
-    const hasMfa = user.totp_enabled || usersWithPasskey.has(user.id);
+    // SSO users sign in at the identity provider and cannot set up TOTP or a
+    // passkey here (routes/auth.js, routes/passkey.js).
+    const hasMfa = user.sso_user || user.totp_enabled || usersWithPasskey.has(user.id);
 
     const taskTitle = `MFA einrichten: ${user.name}`;
     if (!hasMfa) {
@@ -411,6 +413,7 @@ async function runCriticalIncidentAutomation() {
 
   const incidents = await Incident.findAll({
     where: {
+      deleted: false,
       severity: { [Op.in]: ['high', 'critical'] },
       status: { [Op.in]: ['reported', 'investigating'] },
       created_at: { [Op.lt]: threeDaysAgo },

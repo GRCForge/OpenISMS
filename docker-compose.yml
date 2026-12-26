@@ -22,6 +22,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-isms}
       POSTGRES_USER: ${POSTGRES_USER:-isms_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD muss gesetzt sein}
+      # The PostgreSQL 18 images keep their data in /var/lib/postgresql/18/docker
+      # and refuse to start while a volume is mounted at the former path. Naming
+      # the path keeps the data in postgres_data.
+      PGDATA: /var/lib/postgresql/data
     # AGE muss beim Start des Servers geladen sein, nicht erst beim ersten
     # Zugriff: LOAD 'age' ist einem normalen Benutzer nicht erlaubt, und ohne
     # vorgeladene Bibliothek scheitert jede Cypher-Abfrage mit "Zugriff auf

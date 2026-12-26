@@ -45,12 +45,13 @@ const { User } = require('../models');
 const { auditFromReq } = require('../services/auditService');
 const { getOidcRaw, getGeneral, isOidcUsable } = require('../services/settingsService');
 const { geltendeMappings, gruppeDesMappings } = require('../services/oidcMappings');
+const { appUrl } = require('../utils/appUrl');
 const { applySsoGroups } = require('../services/ssoGroupSync');
 const { buildConfig, getCallbackUrl, client } = require('../services/oidcService');
-const { isExplicitlyUnverified, emailDomainAllowed, mayLinkExistingAccount } = require('../services/oidcIdentity');
+const { isExplicitlyUnverified, emailDomainAllowed, mayLinkExistingAccount, isMicrosoftIssuer } = require('../services/oidcIdentity');
 
 const frontendBase = (req) => {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+  if (process.env.APP_URL) return appUrl();
   // Development fallback: only trust the Host header for loopback addresses.
   // Production deployments must set APP_URL — the OIDC callback URL must be fixed.
   const host = req.get('host') || 'localhost:8080';
@@ -190,7 +191,7 @@ router.get('/callback', async (req, res) => {
       // claim work for every IdP, not just Entra.
       avatar_url = (await inlineRemoteAvatar(avatar_url)) || null;
     }
-    if (!avatar_url && tokenSet.access_token) {
+    if (!avatar_url && tokenSet.access_token && isMicrosoftIssuer(config.serverMetadata().issuer)) {
       try {
         // Try getting full resolution photo first, fall back to 240x240 if needed
         let photoRes = await fetch('https://graph.microsoft.com/v1.0/me/photo/$value', {

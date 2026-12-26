@@ -29,7 +29,7 @@ const isValidBase64Url = (value) => {
 // sonst bestimmt ein Phishing-Proxy selbst, welchen Origin der Server beim
 // Verify akzeptiert, und die Phishing-Resistenz von WebAuthn ist ausgehebelt.
 // Browser-Origin wird daher gegen die APP_URL-Allowlist (wie CORS) geprüft.
-const ALLOWED_WEBAUTHN_ORIGINS = (process.env.APP_URL || 'http://localhost:3000').split(',').map(s => s.trim());
+const ALLOWED_WEBAUTHN_ORIGINS = (process.env.APP_URL || 'http://localhost:3000').split(',').map(s => s.trim().replace(/\/$/, ''));
 
 const getRpConfig = (req) => {
   let origin = process.env.WEBAUTHN_ORIGIN;

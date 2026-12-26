@@ -13,6 +13,7 @@ const registry = require('../services/integrations');
 const datei = require('../services/integrations/datei');
 const { authenticate, requireWriteAccess, requirePermission } = require('../middleware/auth');
 const { serverError, requestError } = require('../utils/httpError');
+const { ipPattern } = require('../utils/sqlUtils');
 
 // ── Port → service map ────────────────────────────────────────────────────────
 
@@ -286,7 +287,7 @@ async function detectHostSystem(ip, openPorts) {
 
 router.get('/agent', authenticate, requirePermission('discovery','access','admin','it-staff'), (req, res) => {
   const platform = (req.query.platform || 'windows').toLowerCase();
-  const appUrl   = (process.env.APP_URL || `http://localhost:${process.env.PORT || 3001}`).replace(/\/$/, '');
+  const appUrl   = require('../utils/appUrl').appUrl(`http://localhost:${process.env.PORT || 3001}`);
   const date     = new Date().toISOString().split('T')[0];
 
   if (platform === 'linux') {
@@ -559,7 +560,7 @@ router.post('/staged/:id/approve', authenticate, requirePermission('discovery','
 
       const isNetworkScan = item.source === 'network-scan';
       const searchWhere = isNetworkScan && item.ip
-        ? { name: { [Op.iLike]: `%${escapeLike(item.ip)}%` } }
+        ? { name: { [Op.regexp]: ipPattern(item.ip) } }
         : { name: { [Op.iLike]: escapeLike(item.name) } };
 
       const existing = await Asset.findOne({
@@ -853,7 +854,7 @@ router.post('/import', authenticate, requirePermission('discovery','access','adm
 
         // Skip if already exists as a non-decommissioned asset
         const existingAsset = await Asset.findOne({
-          where: { name: { [Op.iLike]: `%${escapeLike(host.ip)}%` }, status: { [Op.ne]: 'decommissioned' } }
+          where: { name: { [Op.regexp]: ipPattern(host.ip) }, status: { [Op.ne]: 'decommissioned' } }
         });
         if (existingAsset) { skipped++; continue; }
 

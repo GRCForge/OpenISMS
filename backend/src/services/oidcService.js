@@ -1,5 +1,6 @@
 const client = require('openid-client');
 const { getOidcConfig } = require('./settingsService');
+const { appUrl } = require('../utils/appUrl');
 
 // Gecachte OIDC-Configuration (Discovery ist teuer). Der Cache wird invalidiert,
 // wenn sich die Config-Signatur aendert bzw. via invalidate() aus der Admin-Route.
@@ -11,8 +12,7 @@ const { getOidcConfig } = require('./settingsService');
 let cached = null;
 
 const getCallbackUrl = () => {
-  const appUrl = (process.env.APP_URL || 'http://localhost:8080').replace(/\/$/, '');
-  return `${appUrl}/api/auth/oidc/callback`;
+  return `${appUrl('http://localhost:8080')}/api/auth/oidc/callback`;
 };
 
 const buildConfig = async () => {

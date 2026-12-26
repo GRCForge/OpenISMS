@@ -27,10 +27,10 @@ router.get('/kpis', authenticate, requirePermission('review','view','admin','own
       Risk.count(),
       Control.findAll({ attributes: ['status', [fn('COUNT', col('id')), 'count']], group: ['status'], raw: true }),
       Control.count(),
-      Incident.findAll({ attributes: ['severity', [fn('COUNT', col('id')), 'count']], group: ['severity'], raw: true }),
-      Incident.count({ where: { status: { [Op.notIn]: ['resolved', 'closed'] } } }),
-      Incident.count({ where: { nis2_reportable: true } }),
-      Incident.count(),
+      Incident.findAll({ where: { deleted: false }, attributes: ['severity', [fn('COUNT', col('id')), 'count']], group: ['severity'], raw: true }),
+      Incident.count({ where: { deleted: false, status: { [Op.notIn]: ['resolved', 'closed'] } } }),
+      Incident.count({ where: { deleted: false, nis2_reportable: true } }),
+      Incident.count({ where: { deleted: false } }),
       Reminder.count({ where: { status: 'overdue' } }),
     ]);
 
