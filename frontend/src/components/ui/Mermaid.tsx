@@ -32,16 +32,8 @@ export const Mermaid: React.FC<MermaidProps> = ({ chart, className = '' }) => {
         lineColor: isDark ? '#64748b' : '#94a3b8',
         fontSize: '14px',
       },
-      flowchart: { useMaxWidth: true, htmlLabels: false, curve: 'basis' },
+      flowchart: { useMaxWidth: true, curve: 'basis' },
     });
-
-    // Parse "click <nodeId> href <url>" directives so we can re-apply them after
-    // strict mode strips them from the rendered SVG.
-    const clickMap = new Map<string, string>();
-    for (const line of chart.split('\n')) {
-      const m = line.match(/^\s*click\s+(\S+)\s+href\s+"([^"]+)"/);
-      if (m) clickMap.set(m[1], m[2]);
-    }
 
     const id = `mermaid-svg-${counter++}`;
     mermaid
@@ -54,24 +46,11 @@ export const Mermaid: React.FC<MermaidProps> = ({ chart, className = '' }) => {
           setError(true);
           return;
         }
+        // `click <node> href <url>` arrives as a plain <a href> around the node,
+        // also with securityLevel 'strict' (mermaid 13); unsafe targets are
+        // dropped by the scrubbing in lib/mermaid.ts.
         bindFunctions?.(ref.current);
         setError(false);
-
-        // Post-process: attach click navigation to nodes.
-        // SVG node ids have the form "flowchart-{nodeId}-{index}".
-        if (clickMap.size > 0) {
-          ref.current.querySelectorAll<SVGGElement>('g.node').forEach(node => {
-            const match = node.id.match(/^flowchart-(.+)-\d+$/);
-            const nodeKey = match?.[1];
-            if (nodeKey && clickMap.has(nodeKey)) {
-              node.style.cursor = 'pointer';
-              node.addEventListener('click', () => {
-                const url = clickMap.get(nodeKey)!;
-                if (url.startsWith('/')) window.location.href = url; // only relative paths allowed
-              });
-            }
-          });
-        }
       })
       .catch(() => {
         if (!cancelled) setError(true);
