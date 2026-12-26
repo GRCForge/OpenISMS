@@ -1177,8 +1177,8 @@ const BackupRestore: React.FC = () => {
             </div>
             <p className="text-sm text-gray-600 dark:text-slate-400">{t('backup.confirm_modal.warning')}</p>
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('backup.confirm_modal.input_label')}<span className="font-mono text-red-600">WIEDERHERSTELLEN</span></label>
-              <input
+              <label htmlFor="admin-confirm-modal-input" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('backup.confirm_modal.input_label')}<span className="font-mono text-red-600">WIEDERHERSTELLEN</span></label>
+              <input id="admin-confirm-modal-input"
                 type="text"
                 value={confirmText}
                 onChange={e => setConfirmText(e.target.value)}
@@ -1514,11 +1514,12 @@ const LlmSettings: React.FC = () => {
         <div className="border dark:border-slate-700 rounded-lg p-4 space-y-4">
           {cfg.provider !== 'ollama' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.api_key')}</label>
+              <label htmlFor="admin-llm-api-key" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.api_key')}</label>
               {activeCfg.hasApiKey && (
                 <p className="text-xs text-green-600 dark:text-green-400 mb-1 flex items-center gap-1"><CheckCircle2 size={12} />{t('llm.api_key_set')}</p>
               )}
               <Input
+                id="admin-llm-api-key"
                 type="password"
                 placeholder={activeCfg.hasApiKey ? '••••••••' : t('llm.api_key_placeholder')}
                 value={apiKeys[cfg.provider] || ''}
@@ -1528,8 +1529,8 @@ const LlmSettings: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.model')}</label>
-            <Input
+            <label htmlFor="admin-llm-model" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('llm.model')}</label>
+            <Input id="admin-llm-model"
               value={activeCfg.model || ''}
               onChange={e => setCfg(c => ({ ...c, [cfg.provider]: { ...activeCfg, model: e.target.value } }))}
               list={`model-suggestions-${cfg.provider}`}

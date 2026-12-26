@@ -313,8 +313,8 @@ export const Controls: React.FC = () => {
                 <>
                   <Input label={t('form.title')} value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} />
                   <Select label={t('form.type')} value={editing.type} onChange={e => setEditing({ ...editing, type: e.target.value as any })} options={Object.entries(typeLabels).map(([v, l]) => ({ value: v, label: l }))} />
-                  <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-                    <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.description || ''} onChange={e => setEditing({ ...editing, description: e.target.value })} /></div>
+                  <div className="flex flex-col gap-1"><label htmlFor="controls-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+                    <textarea id="controls-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.description || ''} onChange={e => setEditing({ ...editing, description: e.target.value })} /></div>
                 </>
               ) : (
                 <div className="p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800 text-sm text-gray-600 dark:text-slate-300 leading-relaxed">
@@ -323,8 +323,8 @@ export const Controls: React.FC = () => {
                 </div>
               )}
               <Select label={t('form.soaStatus')} value={editing.status} onChange={e => setEditing({ ...editing, status: e.target.value as ControlStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} />
-              <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.justification')}</label>
-                <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.applicability_justification || ''} onChange={e => setEditing({ ...editing, applicability_justification: e.target.value })} placeholder={t('form.justificationPlaceholder')} /></div>
+              <div className="flex flex-col gap-1"><label htmlFor="controls-form-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.justification')}</label>
+                <textarea id="controls-form-justification" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={editing.applicability_justification || ''} onChange={e => setEditing({ ...editing, applicability_justification: e.target.value })} placeholder={t('form.justificationPlaceholder')} /></div>
             </div>
 
             <div className="space-y-4">
@@ -372,8 +372,8 @@ export const Controls: React.FC = () => {
             <Input label={t('createModal.code')} value={newCtrl.code} onChange={e => setNewCtrl({ ...newCtrl, code: e.target.value })} placeholder={t('createModal.codePlaceholder')} />
             <Input label={`${t('form.title')} *`} value={newCtrl.title} onChange={e => setNewCtrl({ ...newCtrl, title: e.target.value })} />
             <Select label={t('form.type')} value={newCtrl.type} onChange={e => setNewCtrl({ ...newCtrl, type: e.target.value })} options={Object.entries(typeLabels).map(([v, l]) => ({ value: v, label: l }))} />
-            <div className="flex flex-col gap-1"><label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={newCtrl.description} onChange={e => setNewCtrl({ ...newCtrl, description: e.target.value })} /></div>
+            <div className="flex flex-col gap-1"><label htmlFor="controls-form-description-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+              <textarea id="controls-form-description-2" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={4} value={newCtrl.description} onChange={e => setNewCtrl({ ...newCtrl, description: e.target.value })} /></div>
           </div>
 
           <div className="space-y-4">

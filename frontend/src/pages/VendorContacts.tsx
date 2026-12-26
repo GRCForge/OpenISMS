@@ -224,9 +224,9 @@ export const VendorContacts: React.FC = () => {
 
       <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editContact ? t('modal.editTitle') : t('modal.newTitle')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-4 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-2xl border dark:border-slate-800">
+          <div role="group" aria-labelledby="vendor-contacts-company" className="space-y-4 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-2xl border dark:border-slate-800">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold dark:text-slate-200 uppercase tracking-wider">{t('form.company')}</label>
+              <span id="vendor-contacts-company" className="text-xs font-bold dark:text-slate-200 uppercase tracking-wider">{t('form.company')}</span>
               {!editContact && (
                 <button type="button" onClick={() => setIsNewVendor(!isNewVendor)} className="text-xs text-blue-600 dark:text-blue-400 font-bold hover:underline flex items-center gap-1">
                   {isNewVendor ? t('form.switchToExisting') : t('form.switchToNew')}
@@ -241,7 +241,7 @@ export const VendorContacts: React.FC = () => {
                   options={typeOptions} />
               </div>
             ) : (
-              <Select value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))}
+              <Select aria-labelledby="vendor-contacts-company" value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))}
                 options={[{ value: '', label: t('form.selectCompany') }, ...vendors.map(v => ({ value: String(v.id), label: v.name }))]} required />
             )}
           </div>
@@ -257,8 +257,8 @@ export const VendorContacts: React.FC = () => {
             <Input label={t('form.phone')} value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+49 123 456789" />
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('form.notesPlaceholder')} />
+              <label htmlFor="vendor-contacts-form-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+              <textarea id="vendor-contacts-form-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('form.notesPlaceholder')} />
             </div>
           </div>
 

@@ -322,8 +322,8 @@ export const DataFlows: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.dataCategoriesLabel')}</label>
-            <input
+            <label htmlFor="data-flows-form-data-categories" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.dataCategoriesLabel')}</label>
+            <input id="data-flows-form-data-categories"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={form.data_categories.join(', ')}
               onChange={e => setForm(f => ({ ...f, data_categories: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
@@ -350,8 +350,8 @@ export const DataFlows: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="data-flows-form-notes" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.notes')}</label>
+            <textarea id="data-flows-form-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={2}
               value={form.notes}

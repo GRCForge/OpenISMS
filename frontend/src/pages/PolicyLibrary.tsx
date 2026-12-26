@@ -586,8 +586,8 @@ export const PolicyLibrary: React.FC = () => {
                   options={Object.entries(templateCategoryLabels).map(([v, l]) => ({ value: v, label: t(l) }))} 
                 />
                 <div className="md:col-span-2 flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('descriptionPurposeLabel')}</label>
-                  <textarea 
+                  <label htmlFor="policy-library-description-purpose" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('descriptionPurposeLabel')}</label>
+                  <textarea id="policy-library-description-purpose" 
                     className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" 
                     rows={3} 
                     value={templateForm.description} 
@@ -596,8 +596,8 @@ export const PolicyLibrary: React.FC = () => {
                   />
                 </div>
                 <div className="md:col-span-2 p-4 bg-purple-50 dark:bg-purple-900/10 rounded-2xl border-2 border-dashed border-purple-200 dark:border-purple-800">
-                  <label className="text-sm font-bold text-purple-800 dark:text-purple-300 block mb-3">{t('uploadFileLabel')}</label>
-                  <input 
+                  <label htmlFor="policy-library-upload-file" className="text-sm font-bold text-purple-800 dark:text-purple-300 block mb-3">{t('uploadFileLabel')}</label>
+                  <input id="policy-library-upload-file" 
                     type="file" 
                     onChange={e => setFile(e.target.files?.[0] || null)} 
                     required 
@@ -635,17 +635,17 @@ export const PolicyLibrary: React.FC = () => {
                 </div>
 
                 <div className="md:col-span-2 flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('shortDescriptionLabel')}</label>
-                  <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+                  <label htmlFor="policy-library-short-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('shortDescriptionLabel')}</label>
+                  <textarea id="policy-library-short-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
                 </div>
 
                 <div className="md:col-span-2 p-4 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border-2 border-dashed border-blue-200 dark:border-blue-800">
-                  <label className="text-sm font-bold text-blue-800 dark:text-blue-300 block mb-3">{editPolicy ? t('uploadNewFileLabel') : t('uploadFileLabel')}</label>
-                  <input type="file" onChange={e => setFile(e.target.files?.[0] || null)} required={!editPolicy} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:uppercase file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+                  <label htmlFor="policy-library-upload-new-file" className="text-sm font-bold text-blue-800 dark:text-blue-300 block mb-3">{editPolicy ? t('uploadNewFileLabel') : t('uploadFileLabel')}</label>
+                  <input id="policy-library-upload-new-file" type="file" onChange={e => setFile(e.target.files?.[0] || null)} required={!editPolicy} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:uppercase file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('scopeAssetsLabel', { count: form.asset_ids.length })}</label>
+                <div role="group" aria-labelledby="policy-library-scope-assets" className="space-y-3">
+                  <span id="policy-library-scope-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Server size={14}/> {t('scopeAssetsLabel', { count: form.asset_ids.length })}</span>
                   <div className="max-h-48 overflow-y-auto p-2 border dark:border-slate-700 rounded-xl bg-gray-50/30 dark:bg-slate-800/20 space-y-1">
                     {assets.map(a => (
                       <label key={a.id} className="flex items-center gap-2 p-1.5 hover:bg-white dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-all border border-transparent hover:border-gray-200 dark:hover:border-slate-700">
@@ -658,8 +658,8 @@ export const PolicyLibrary: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Shield size={14}/> {t('coveredControlsLabel', { count: form.control_ids.length })}</label>
+                <div role="group" aria-labelledby="policy-library-covered-controls" className="space-y-3">
+                  <span id="policy-library-covered-controls" className="text-sm font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-2"><Shield size={14}/> {t('coveredControlsLabel', { count: form.control_ids.length })}</span>
                   <div className="relative">
                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" size={12} />
                      <input type="text" placeholder={t('searchControlPlaceholder')} value={controlSearch} onChange={e => setControlSearch(e.target.value)} className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden" />

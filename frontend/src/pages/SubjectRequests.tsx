@@ -449,15 +449,15 @@ export const SubjectRequests: React.FC = () => {
 
           {form.extended_until && (
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.extensionReason')}</label>
-              <textarea value={form.extension_reason} onChange={e => setForm(f => ({ ...f, extension_reason: e.target.value }))} rows={2}
+              <label htmlFor="subject-requests-modal-extension-reason" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.extensionReason')}</label>
+              <textarea id="subject-requests-modal-extension-reason" value={form.extension_reason} onChange={e => setForm(f => ({ ...f, extension_reason: e.target.value }))} rows={2}
                 className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.description')}</label>
-            <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3}
+            <label htmlFor="subject-requests-modal-description" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.description')}</label>
+            <textarea id="subject-requests-modal-description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3}
               className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
           </div>
 
@@ -469,15 +469,15 @@ export const SubjectRequests: React.FC = () => {
               ))}
             </Select>
             <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.decision')}</label>
-              <textarea value={form.decision} onChange={e => setForm(f => ({ ...f, decision: e.target.value }))} rows={2}
+              <label htmlFor="subject-requests-modal-decision" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.decision')}</label>
+              <textarea id="subject-requests-modal-decision" value={form.decision} onChange={e => setForm(f => ({ ...f, decision: e.target.value }))} rows={2}
                 className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.notes')}</label>
-            <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2}
+            <label htmlFor="subject-requests-modal-notes" className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">{t('modal.notes')}</label>
+            <textarea id="subject-requests-modal-notes" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2}
               className="w-full text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
           </div>
 

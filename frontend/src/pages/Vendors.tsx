@@ -492,8 +492,8 @@ export const Vendors: React.FC = () => {
             <Input label={t('vendors:modal.address')} value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder={t('vendors:modal.addressPlaceholder')} />
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:modal.notes')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('vendors:modal.notesPlaceholder')} />
+              <label htmlFor="vendors-modal-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:modal.notes')}</label>
+              <textarea id="vendors-modal-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={t('vendors:modal.notesPlaceholder')} />
             </div>
           </div>
 
@@ -566,13 +566,13 @@ export const Vendors: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.fourthPartyRisks')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={assessForm.fourth_party_risks} onChange={e => setAssessForm(f => ({ ...f, fourth_party_risks: e.target.value }))} placeholder={t('vendors:assess.fourthPartyPlaceholder')} />
+              <label htmlFor="vendors-assess-fourth-party-risks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.fourthPartyRisks')}</label>
+              <textarea id="vendors-assess-fourth-party-risks" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={assessForm.fourth_party_risks} onChange={e => setAssessForm(f => ({ ...f, fourth_party_risks: e.target.value }))} placeholder={t('vendors:assess.fourthPartyPlaceholder')} />
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.assessmentNotes')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={assessForm.assessment_notes} onChange={e => setAssessForm(f => ({ ...f, assessment_notes: e.target.value }))} placeholder={t('vendors:assess.assessmentNotesPlaceholder')} />
+              <label htmlFor="vendors-assess-assessment-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:assess.assessmentNotes')}</label>
+              <textarea id="vendors-assess-assessment-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={assessForm.assessment_notes} onChange={e => setAssessForm(f => ({ ...f, assessment_notes: e.target.value }))} placeholder={t('vendors:assess.assessmentNotesPlaceholder')} />
             </div>
           </div>
 
@@ -791,8 +791,8 @@ export const Vendors: React.FC = () => {
                 placeholder={t('vendors:docs.descriptionPlaceholder')}
               />
               <div className="md:col-span-2 flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:docs.file')}</label>
-                <input
+                <label htmlFor="vendors-docs-file" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('vendors:docs.file')}</label>
+                <input id="vendors-docs-file"
                   type="file"
                   onChange={e => setDocFile(e.target.files?.[0] || null)}
                   className="block w-full text-sm text-gray-500 dark:text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-300"

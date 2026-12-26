@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -78,25 +78,33 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   };
 
   const { cleanLabel, isRequired } = parseLabel(label, required);
+  const buttonId = useId();
+  const labelId = `${buttonId}-label`;
+  const valueId = `${buttonId}-value`;
 
   return (
     <div className={`flex flex-col gap-1.5 w-full relative ${className}`} ref={containerRef}>
       {cleanLabel && (
-        <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+        <label id={labelId} htmlFor={buttonId} className="text-sm font-semibold text-gray-700 dark:text-slate-300">
           {cleanLabel}
-          {isRequired && <span className="text-red-500 ml-1 font-bold">*</span>}
+          {isRequired && <span aria-hidden="true" className="text-red-500 ml-1 font-bold">*</span>}
         </label>
       )}
       
+      {/* Label and chosen value together: a button named by its label alone
+          would keep the current selection to itself. */}
       <button
         type="button"
+        id={buttonId}
+        aria-labelledby={cleanLabel ? `${labelId} ${valueId}` : undefined}
+        aria-expanded={isOpen}
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={`px-3 py-2 bg-white dark:bg-slate-800 border border-gray-500 dark:border-slate-500 rounded-lg text-sm text-gray-900 dark:text-slate-100 flex items-center justify-between text-left cursor-pointer w-full focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all ${
           disabled ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-slate-900' : ''
         }`}
       >
-        <span className="truncate">{displayLabel}</span>
+        <span id={valueId} className="truncate">{displayLabel}</span>
         <ChevronDown size={16} className={`text-gray-500 dark:text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
@@ -108,6 +116,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               ref={inputRef}
               type="text"
               placeholder={t('ui.search')}
+              aria-label={cleanLabel ? `${cleanLabel}: ${t('ui.search')}` : t('ui.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white"

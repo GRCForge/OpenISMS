@@ -1331,8 +1331,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleCreateKpi} className="space-y-4">
           <Input label={t('kpiModal.titleLabel')} value={kpiForm.title} onChange={e => setKpiForm({ ...kpiForm, title: e.target.value })} required placeholder={t('kpiModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={kpiForm.description} onChange={e => setKpiForm({ ...kpiForm, description: e.target.value })} placeholder={t('kpiModal.descriptionPlaceholder')} />
+            <label htmlFor="compliance-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
+            <textarea id="compliance-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={kpiForm.description} onChange={e => setKpiForm({ ...kpiForm, description: e.target.value })} placeholder={t('kpiModal.descriptionPlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label={t('kpiModal.targetLabel')} value={kpiForm.target} onChange={e => setKpiForm({ ...kpiForm, target: e.target.value })} required placeholder={t('kpiModal.targetPlaceholder')} />
@@ -1351,8 +1351,8 @@ export const Compliance: React.FC = () => {
           <Input label={t('measureModal.valueLabel')} value={measureForm.value} onChange={e => setMeasureForm({ ...measureForm, value: e.target.value })} required placeholder={t('measureModal.valuePlaceholder')} />
           <Input label={t('measureModal.dateLabel')} type="date" value={measureForm.measured_at} onChange={e => setMeasureForm({ ...measureForm, measured_at: e.target.value })} required />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('remarks')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={measureForm.notes} onChange={e => setMeasureForm({ ...measureForm, notes: e.target.value })} placeholder={t('measureModal.notesPlaceholder')} />
+            <label htmlFor="compliance-remarks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('remarks')}</label>
+            <textarea id="compliance-remarks" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={measureForm.notes} onChange={e => setMeasureForm({ ...measureForm, notes: e.target.value })} placeholder={t('measureModal.notesPlaceholder')} />
           </div>
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setMeasureModal(null)} className="flex-1 justify-center">{t('cancel')}</Button>
@@ -1366,8 +1366,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleCreateAudit} className="space-y-4">
           <Input label={t('auditModal.titleLabel')} value={auditForm.title} onChange={e => setAuditForm({ ...auditForm, title: e.target.value })} required placeholder={t('auditModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('auditModal.scopeLabel')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={auditForm.scope} onChange={e => setAuditForm({ ...auditForm, scope: e.target.value })} placeholder={t('auditModal.scopePlaceholder')} />
+            <label htmlFor="compliance-audit-modal-scope" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('auditModal.scopeLabel')}</label>
+            <textarea id="compliance-audit-modal-scope" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={2} value={auditForm.scope} onChange={e => setAuditForm({ ...auditForm, scope: e.target.value })} placeholder={t('auditModal.scopePlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select label={t('table.type')} value={auditForm.audit_type} onChange={e => setAuditForm({ ...auditForm, audit_type: e.target.value as any })} options={[{ value: 'internal', label: t('auditSection.types.internal') }, { value: 'external', label: t('auditSection.types.external') }, { value: 'certification', label: t('auditSection.types.certification') }]} />
@@ -1391,8 +1391,8 @@ export const Compliance: React.FC = () => {
         <form onSubmit={handleAddFinding} className="space-y-4">
           <Input label={t('findingModal.titleLabel')} value={findingForm.title} onChange={e => setFindingForm({ ...findingForm, title: e.target.value })} required placeholder={t('findingModal.titlePlaceholder')} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('findingModal.descriptionLabel')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={findingForm.description} onChange={e => setFindingForm({ ...findingForm, description: e.target.value })} placeholder={t('findingModal.descriptionPlaceholder')} />
+            <label htmlFor="compliance-finding-modal-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('findingModal.descriptionLabel')}</label>
+            <textarea id="compliance-finding-modal-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={findingForm.description} onChange={e => setFindingForm({ ...findingForm, description: e.target.value })} placeholder={t('findingModal.descriptionPlaceholder')} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select label={t('table.severity')} value={findingForm.severity} onChange={e => setFindingForm({ ...findingForm, severity: e.target.value as any })} options={[{ value: 'major', label: t('findingModal.severityOptions.major') }, { value: 'minor', label: t('findingModal.severityOptions.minor') }, { value: 'observation', label: t('findingModal.severityOptions.observation') }]} />
@@ -1437,8 +1437,8 @@ export const Compliance: React.FC = () => {
             placeholder={t('masterTrainingModal.titlePlaceholder')}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
-            <textarea
+            <label htmlFor="compliance-description-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('description')}</label>
+            <textarea id="compliance-description-2"
               className="bg-white dark:bg-slate-800 border border-gray-500 dark:border-slate-500 rounded-xl p-3 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={3}
               value={masterTrainingForm.description}

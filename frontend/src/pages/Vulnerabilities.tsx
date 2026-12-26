@@ -184,16 +184,16 @@ export const Vulnerabilities: React.FC = () => {
           {editSource === 'cve' && <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:vulns.cveEntryHint')}</p>}
           <Input label={`${t('risks:vulns.titleLabel')} *`} value={form.title} required disabled={!canManage} onChange={e => setForm({ ...form, title: e.target.value })} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.description')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={form.description} disabled={!canManage} onChange={e => setForm({ ...form, description: e.target.value })} />
+            <label htmlFor="vulnerabilities-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.description')}</label>
+            <textarea id="vulnerabilities-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white" rows={3} value={form.description} disabled={!canManage} onChange={e => setForm({ ...form, description: e.target.value })} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <Select label={t('risks:vulns.severityLabel')} value={form.severity} disabled={!canManage} onChange={e => setForm({ ...form, severity: e.target.value as VulnerabilitySeverity | '' })} options={[{ value: '', label: '–' }, ...SEVERITIES.map(s => ({ value: s, label: t(`risks:vulns.severity.${s}`) }))]} />
             <Input label="CVSS" type="number" min={0} max={10} step={0.1} value={form.cvss_score} disabled={!canManage} onChange={e => setForm({ ...form, cvss_score: e.target.value })} />
             <Select label={t('risks:table.status')} value={form.status} disabled={!canManage} onChange={e => setForm({ ...form, status: e.target.value as VulnerabilityStatus })} options={STATUSES.map(s => ({ value: s, label: t(`risks:vulns.status.${s}`) }))} />
           </div>
-          <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:vulns.assets')} ({form.asset_ids.length})</label>
+          <div role="group" aria-labelledby="vulnerabilities-vulns-assets" className="space-y-1">
+            <span id="vulnerabilities-vulns-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:vulns.assets')} ({form.asset_ids.length})</span>
             <div className="relative flex items-center">
               <Search className="absolute left-3 text-gray-500" size={14} />
               <input type="text" value={assetFilter} onChange={e => setAssetFilter(e.target.value)} placeholder={t('risks:form.assetFilter')} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg dark:text-white" />

@@ -240,8 +240,8 @@ export const Groups: React.FC = () => {
             placeholder={t('form.namePlaceholder')}
           />
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.description')}</label>
-            <textarea
+            <label htmlFor="groups-form-description" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.description')}</label>
+            <textarea id="groups-form-description"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={2}
               value={form.description}
@@ -249,8 +249,8 @@ export const Groups: React.FC = () => {
               placeholder={t('form.descriptionPlaceholder')}
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t('form.color')}</label>
+          <div role="group" aria-labelledby="groups-form-color">
+            <span id="groups-form-color" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t('form.color')}</span>
             <div className="flex gap-2 flex-wrap">
               {COLORS.map(c => (
                 <button
@@ -263,8 +263,8 @@ export const Groups: React.FC = () => {
               ))}
             </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.roles')}</label>
+          <div role="group" aria-labelledby="groups-form-roles">
+            <span id="groups-form-roles" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('form.roles')}</span>
             <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">{canManageRoles ? t('form.rolesHint') : t('form.rolesNoPermission')}</p>
             <RolePicker value={form.roles} onChange={roles => setForm(f => ({ ...f, roles }))} customRoles={customRoles} disabled={!canManageRoles} />
           </div>

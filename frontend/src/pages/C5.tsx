@@ -348,8 +348,8 @@ export const C5: React.FC = () => {
             <Input label={t('modal.evidence')} value={editForm.evidence || ''} onChange={e => setEditForm(f => ({ ...f, evidence: e.target.value }))} placeholder={t('modal.evidencePlaceholder')} />
             <Input label={t('modal.lastReview')} type="date" value={editForm.last_review_date || ''} onChange={e => setEditForm(f => ({ ...f, last_review_date: e.target.value }))} />
             <div>
-              <label className="block text-sm font-medium dark:text-slate-200 mb-1">{t('modal.notes')}</label>
-              <textarea value={editForm.notes || ''} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} rows={3} className="w-full border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder={t('modal.notesPlaceholder')} />
+              <label htmlFor="c5-modal-notes" className="block text-sm font-medium dark:text-slate-200 mb-1">{t('modal.notes')}</label>
+              <textarea id="c5-modal-notes" value={editForm.notes || ''} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} rows={3} className="w-full border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder={t('modal.notesPlaceholder')} />
             </div>
             {editItem && (
               <div className="pt-2 border-t border-gray-100 dark:border-slate-800">

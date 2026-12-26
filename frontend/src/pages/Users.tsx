@@ -225,8 +225,8 @@ export const Users: React.FC = () => {
             <Input label={t('users:form.emailLabel')} type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required placeholder={t('users:form.emailPlaceholder')} />
             <Input label={t('users:form.departmentLabel')} value={form.department} onChange={e => setForm({ ...form, department: e.target.value })} placeholder={t('users:form.departmentPlaceholder')} />
 
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('users:form.groups')}</label>
+            <div role="group" aria-labelledby="users-form-groups" className="md:col-span-2">
+              <span id="users-form-groups" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t('users:form.groups')}</span>
               <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">{t('users:form.groupsHint')}</p>
               {groups.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-slate-400">{t('users:form.noGroupsYet')}</p>

@@ -511,8 +511,8 @@ export const Assets: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('assets:form.placeholders.description')} />
+              <label htmlFor="assets-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.description')}</label>
+              <textarea id="assets-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('assets:form.placeholders.description')} />
             </div>
 
             <Select label={t('assets:form.type')} value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} required options={[{ value: '', label: t('assets:form.placeholders.select') }, ...typeOptions]} />
@@ -533,8 +533,8 @@ export const Assets: React.FC = () => {
             />
             <SearchableSelect label={t('assets:form.externalVendor')} value={form.vendor_id} onChange={val => setForm({ ...form, vendor_id: val })} options={[{ value: '', label: t('assets:form.placeholders.own') }, ...vendors.map(v => ({ value: String(v.id), label: v.name }))]} />
 
-            <div className="md:col-span-2 space-y-3 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.frameworks')}</label>
+            <div role="group" aria-labelledby="assets-form-frameworks" className="md:col-span-2 space-y-3 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border dark:border-slate-800">
+              <span id="assets-form-frameworks" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('assets:form.frameworks')}</span>
               <div className="flex flex-wrap gap-4">
                 {fwOptions.filter(fw => fw.value !== 'gdpr' || isEnabled('dsgvo')).map(fw => (
                   <label key={fw.value} className={`flex items-center gap-2 ${isItStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>

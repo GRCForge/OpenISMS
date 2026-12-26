@@ -1754,8 +1754,8 @@ export const AssetDetail: React.FC = () => {
           </div>
           
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.descriptionUsage')}</label>
-            <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={editForm.description || ''} onChange={e => setEditForm({ ...editForm, description: e.target.value })} placeholder={t('detail.descriptionPlaceholder')} />
+            <label htmlFor="asset-detail-detail-description-usage" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.descriptionUsage')}</label>
+            <textarea id="asset-detail-detail-description-usage" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={editForm.description || ''} onChange={e => setEditForm({ ...editForm, description: e.target.value })} placeholder={t('detail.descriptionPlaceholder')} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1825,13 +1825,13 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.statusDuties')}</label>
+            <div role="group" aria-labelledby="asset-detail-detail-status-duties" className="space-y-3">
+              <span id="asset-detail-detail-status-duties" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.statusDuties')}</span>
               <div className="space-y-3">
                 <Select label={t('detail.vvtStatus')} value={editForm.vvt_status || 'none'} onChange={e => setEditForm({ ...editForm, vvt_status: e.target.value })} options={Object.entries(vvtLabels).map(([v, l]) => ({ value: v, label: l }))} />
                 
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.linkedVvtEntries')}</label>
+                <div role="group" aria-labelledby="asset-detail-detail-linked-vvt-entries" className="space-y-1.5">
+                  <span id="asset-detail-detail-linked-vvt-entries" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.linkedVvtEntries')}</span>
                   <div className="max-h-40 overflow-y-auto bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg p-2 space-y-1 custom-scrollbar">
                     {vvtEntriesList.length === 0 ? (
                       <p className="text-xs text-gray-500 p-2 dark:text-gray-400">{t('detail.noVvtEntries')}</p>
@@ -2074,16 +2074,16 @@ export const AssetDetail: React.FC = () => {
           </section>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.findingsJustification')}</label>
-            <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.findingsPlaceholder')} value={assessForm.notes} onChange={e => setAssessForm(f => ({ ...f, notes: e.target.value }))} />
+            <label htmlFor="asset-detail-detail-findings-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.findingsJustification')}</label>
+            <textarea id="asset-detail-detail-findings-justification" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.findingsPlaceholder')} value={assessForm.notes} onChange={e => setAssessForm(f => ({ ...f, notes: e.target.value }))} />
           </div>
 
           <section className="p-3 rounded-xl border dark:border-slate-800 space-y-3">
             <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">{t('detail.riskTreatment')}</h3>
             <Select label={t('detail.mitigationAction')} value={assessForm.risk_treatment} onChange={e => setAssessForm(f => ({ ...f, risk_treatment: e.target.value }))} options={Object.entries(treatmentLabels).map(([v, l]) => ({ value: v, label: l }))} />
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.mitigationNotesLabel')}</label>
-              <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.mitigationPlaceholder')} value={assessForm.mitigation} onChange={e => setAssessForm(f => ({ ...f, mitigation: e.target.value }))} />
+              <label htmlFor="asset-detail-detail-mitigation-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.mitigationNotesLabel')}</label>
+              <textarea id="asset-detail-detail-mitigation-notes" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} placeholder={t('detail.mitigationPlaceholder')} value={assessForm.mitigation} onChange={e => setAssessForm(f => ({ ...f, mitigation: e.target.value }))} />
             </div>
           </section>
 
@@ -2091,14 +2091,14 @@ export const AssetDetail: React.FC = () => {
             <section className="p-3 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-900/10 space-y-3">
               <h3 className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400 flex items-center gap-1.5"><AlertTriangle size={13} /> {t('detail.riskAcceptanceFields')}</h3>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.acceptanceJustificationLabel')} <span className="text-red-500 font-bold ml-1">*</span></label>
-                <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} required placeholder={t('detail.acceptanceJustificationPlaceholder')} value={assessForm.treatment_justification} onChange={e => setAssessForm(f => ({ ...f, treatment_justification: e.target.value }))} />
+                <label htmlFor="asset-detail-detail-acceptance-justification" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.acceptanceJustificationLabel')} <span className="text-red-500 font-bold ml-1">*</span></label>
+                <textarea id="asset-detail-detail-acceptance-justification" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} required placeholder={t('detail.acceptanceJustificationPlaceholder')} value={assessForm.treatment_justification} onChange={e => setAssessForm(f => ({ ...f, treatment_justification: e.target.value }))} />
               </div>
               <Input label={t('detail.acceptedByNameRole')} value={assessForm.accepted_by} onChange={e => setAssessForm(f => ({ ...f, accepted_by: e.target.value }))} placeholder={t('detail.acceptedByPlaceholder')} required={assessForm.risk_treatment === 'accept'} />
               <Input label={t('detail.validUntilLabel')} type="date" value={assessForm.accepted_until} onChange={e => setAssessForm(f => ({ ...f, accepted_until: e.target.value }))} />
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.signedAcceptanceDoc')} <span className="text-red-500 font-bold ml-1">*</span> <span className="text-xs text-red-500">{t('detail.requiredField')}</span></label>
-                <input type="file" accept=".pdf,.docx,.doc" onChange={e => setRaDocFile(e.target.files?.[0] ?? null)} className="text-sm text-gray-600 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 dark:file:bg-blue-900/30 dark:file:text-blue-300 hover:file:bg-blue-100" />
+                <label htmlFor="asset-detail-detail-signed-acceptance-doc" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.signedAcceptanceDoc')} <span className="text-red-500 font-bold ml-1">*</span> <span className="text-xs text-red-500">{t('detail.requiredField')}</span></label>
+                <input id="asset-detail-detail-signed-acceptance-doc" type="file" accept=".pdf,.docx,.doc" onChange={e => setRaDocFile(e.target.files?.[0] ?? null)} className="text-sm text-gray-600 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 dark:file:bg-blue-900/30 dark:file:text-blue-300 hover:file:bg-blue-100" />
                 {raDocFile && <p className="text-xs text-green-600 dark:text-green-400">{raDocFile.name} ausgewählt</p>}
               </div>
             </section>
@@ -2161,19 +2161,19 @@ export const AssetDetail: React.FC = () => {
                 <Input label={t('detail.vvtNameLabel')} value={vvtForm.name} onChange={v => setVvtForm({ ...vvtForm, name: v.target.value })} required placeholder={t('detail.vvtNamePlaceholder')} />
               </div>
               <div className="md:col-span-2 flex flex-col gap-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtPurposeLabel')}</label>
-                <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.purpose} onChange={e => setVvtForm({ ...vvtForm, purpose: e.target.value })} />
+                <label htmlFor="asset-detail-detail-vvt-purpose" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtPurposeLabel')}</label>
+                <textarea id="asset-detail-detail-vvt-purpose" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.purpose} onChange={e => setVvtForm({ ...vvtForm, purpose: e.target.value })} />
               </div>
               <Input label={t('detail.vvtLegalBasisLabel')} value={vvtForm.legal_basis} onChange={v => setVvtForm({ ...vvtForm, legal_basis: v.target.value })} />
               <Select label="Status" value={vvtForm.status} onChange={v => setVvtForm({ ...vvtForm, status: v.target.value as any })} options={[{value: 'draft', label: t('detail.vvtDraft')}, {value: 'active', label: t('detail.vvtActive')}, {value: 'archived', label: t('detail.vvtArchived')}]} />
               <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataCategoriesLabel')}</label>
-                  <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_categories} onChange={e => setVvtForm({ ...vvtForm, data_categories: e.target.value })} placeholder={t('detail.vvtDataCategoriesPlaceholder')} />
+                  <label htmlFor="asset-detail-detail-vvt-data-categories" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataCategoriesLabel')}</label>
+                  <textarea id="asset-detail-detail-vvt-data-categories" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_categories} onChange={e => setVvtForm({ ...vvtForm, data_categories: e.target.value })} placeholder={t('detail.vvtDataCategoriesPlaceholder')} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataSubjectsLabel')}</label>
-                  <textarea className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_subjects} onChange={e => setVvtForm({ ...vvtForm, data_subjects: e.target.value })} placeholder={t('detail.vvtDataSubjectsPlaceholder')} />
+                  <label htmlFor="asset-detail-detail-vvt-data-subjects" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('detail.vvtDataSubjectsLabel')}</label>
+                  <textarea id="asset-detail-detail-vvt-data-subjects" className="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={vvtForm.data_subjects} onChange={e => setVvtForm({ ...vvtForm, data_subjects: e.target.value })} placeholder={t('detail.vvtDataSubjectsPlaceholder')} />
                 </div>
               </div>
               <Select label={t('detail.vvtResponsibleLabel')} value={vvtForm.responsible_id} onChange={v => setVvtForm({ ...vvtForm, responsible_id: v.target.value })} options={[{ value: '', label: t('form.placeholders.pleaseSelect') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} />

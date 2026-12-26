@@ -84,8 +84,8 @@ export const TriageProfilesSettings: React.FC = () => {
 
                 {isOpen && (
                   <div className="p-4 space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('triageProfiles.criteria')}</label>
+                    <div role="group" aria-labelledby={`triage-${key}-criteria`} className="space-y-2">
+                      <span id={`triage-${key}-criteria`} className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('triageProfiles.criteria')}</span>
                       {p.requirements.length === 0 && <p className="text-xs text-gray-500 italic dark:text-gray-400">{t('triageProfiles.noCriteria')}</p>}
                       {p.requirements.map((r, idx) => (
                         <div key={idx} className="flex items-center gap-2">
@@ -106,9 +106,11 @@ export const TriageProfilesSettings: React.FC = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('triageProfiles.reference')}</label>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t('triageProfiles.referenceHint')}</p>
+                      <label htmlFor={`triage-${key}-reference`} className="text-xs font-semibold text-gray-600 dark:text-slate-300">{t('triageProfiles.reference')}</label>
+                      <p id={`triage-${key}-reference-hint`} className="text-xs text-gray-500 dark:text-gray-400">{t('triageProfiles.referenceHint')}</p>
                       <textarea
+                        id={`triage-${key}-reference`}
+                        aria-describedby={`triage-${key}-reference-hint`}
                         value={p.reference}
                         onChange={e => update(key, { reference: e.target.value })}
                         rows={5}

@@ -134,8 +134,9 @@ export const Import: React.FC = () => {
           <CardBody className="space-y-6 p-8">
             <div className="max-w-md mx-auto space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium dark:text-slate-200">{t('step1.whatToImport')}</label>
+                <label htmlFor="import-entity-type" className="text-sm font-medium dark:text-slate-200">{t('step1.whatToImport')}</label>
                 <Select
+                  id="import-entity-type"
                   value={entityType}
                   onChange={(e) => setEntityType(e.target.value as EntityType)}
                   options={[
@@ -212,10 +213,11 @@ export const Import: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                   {preview.fields.map(field => (
                     <div key={field.key} className="space-y-1">
-                      <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                      <label htmlFor={`import-map-${field.key}`} className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         {field.label} {field.required && <span className="text-red-500">*</span>}
                       </label>
                       <Select
+                        id={`import-map-${field.key}`}
                         value={mapping[field.key] || ''}
                         onChange={(e) => setMapping({ ...mapping, [field.key]: e.target.value })}
                         options={[

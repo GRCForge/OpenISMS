@@ -732,8 +732,8 @@ export const Risks: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.description')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('risks:form.descriptionPlaceholder')} />
+              <label htmlFor="risks-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.description')}</label>
+              <textarea id="risks-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('risks:form.descriptionPlaceholder')} />
             </div>
 
             <Select label={t('risks:form.category')} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} options={[{ value: '', label: t('risks:form.select') }, ...categories.filter(c => c.active || c.key === form.category).map(c => ({ value: c.key, label: c.active ? categoryLabel(c) : `${categoryLabel(c)} (${t('risks:categoriesAdmin.inactive')})` }))]} />
@@ -798,12 +798,12 @@ export const Risks: React.FC = () => {
                 return (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1">
-                      <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:assessment.likelihoodRationale')}{lNeeded ? ' *' : ''}</label>
-                      <textarea className={area} rows={2} required={lNeeded} value={form.likelihood_rationale} onChange={e => setForm({ ...form, likelihood_rationale: e.target.value })} placeholder={t('risks:assessment.likelihoodRationalePlaceholder')} />
+                      <label htmlFor="risks-assessment-likelihood-rationale" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:assessment.likelihoodRationale')}{lNeeded ? ' *' : ''}</label>
+                      <textarea id="risks-assessment-likelihood-rationale" className={area} rows={2} required={lNeeded} value={form.likelihood_rationale} onChange={e => setForm({ ...form, likelihood_rationale: e.target.value })} placeholder={t('risks:assessment.likelihoodRationalePlaceholder')} />
                     </div>
                     <div className="flex flex-col gap-1">
-                      <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:assessment.impactRationale')}{iNeeded ? ' *' : ''}</label>
-                      <textarea className={area} rows={2} required={iNeeded} value={form.impact_rationale} onChange={e => setForm({ ...form, impact_rationale: e.target.value })} placeholder={t('risks:assessment.impactRationalePlaceholder')} />
+                      <label htmlFor="risks-assessment-impact-rationale" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:assessment.impactRationale')}{iNeeded ? ' *' : ''}</label>
+                      <textarea id="risks-assessment-impact-rationale" className={area} rows={2} required={iNeeded} value={form.impact_rationale} onChange={e => setForm({ ...form, impact_rationale: e.target.value })} placeholder={t('risks:assessment.impactRationalePlaceholder')} />
                     </div>
                     {(lNeeded || iNeeded) && origValues && <p className="md:col-span-2 text-xs text-amber-700 dark:text-amber-400">{t('risks:assessment.rationaleHint')}</p>}
                   </div>
@@ -815,8 +815,8 @@ export const Risks: React.FC = () => {
               })()}
             </section>
 
-            <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.affectedAssets', { count: form.asset_ids.length })}</label>
+            <div role="group" aria-labelledby="risks-form-affected-assets" className="md:col-span-2 space-y-2">
+              <span id="risks-form-affected-assets" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.affectedAssets', { count: form.asset_ids.length })}</span>
               <div className="relative flex items-center mb-1">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('risks:form.assetFilter')} value={assetSearch} onChange={e => setAssetSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -835,8 +835,8 @@ export const Risks: React.FC = () => {
               </div>
             </div>
 
-            <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.relevantThreats', { count: form.threat_ids.length })}</label>
+            <div role="group" aria-labelledby="risks-form-relevant-threats" className="md:col-span-2 space-y-2">
+              <span id="risks-form-relevant-threats" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.relevantThreats', { count: form.threat_ids.length })}</span>
               <div className="relative flex items-center mb-1">
                 <Search className="absolute left-3 text-gray-500 dark:text-gray-400" size={14} />
                 <input type="text" placeholder={t('risks:form.threatFilter')} value={threatSearch} onChange={e => setThreatSearch(e.target.value)} className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden dark:text-white" />
@@ -915,8 +915,8 @@ export const Risks: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-1">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.treatmentPlan')}</label>
-              <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.treatment_plan} onChange={e => setForm({ ...form, treatment_plan: e.target.value })} />
+              <label htmlFor="risks-form-treatment-plan" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.treatmentPlan')}</label>
+              <textarea id="risks-form-treatment-plan" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.treatment_plan} onChange={e => setForm({ ...form, treatment_plan: e.target.value })} />
             </div>
 
             {editId ? (
@@ -926,8 +926,8 @@ export const Risks: React.FC = () => {
               <p className="md:col-span-2 text-xs text-gray-500 italic dark:text-gray-400">{t('risks:items.saveFirst')}</p>
             )}
 
-            <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.linkedControls', { count: form.controls.length })}</label>
+            <div role="group" aria-labelledby="risks-form-linked-controls" className="md:col-span-2 space-y-2">
+              <span id="risks-form-linked-controls" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('risks:form.linkedControls', { count: form.controls.length })}</span>
               <Input placeholder={t('risks:form.controlSearch')} value={controlSearch} onChange={e => setControlSearch(e.target.value)} />
               <div className="max-h-44 overflow-y-auto border dark:border-slate-700 rounded-xl p-2 space-y-0.5 bg-white dark:bg-slate-900/50">
                 {visControls.slice(0, 60).map(c => {

@@ -636,8 +636,8 @@ export const Dora: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.findings')}</label>
-            <textarea
+            <label htmlFor="dora-form-findings" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.findings')}</label>
+            <textarea id="dora-form-findings"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={testForm.findings}
@@ -647,8 +647,8 @@ export const Dora: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.remediation')}</label>
-            <textarea
+            <label htmlFor="dora-form-remediation" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.remediation')}</label>
+            <textarea id="dora-form-remediation"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={testForm.remediation}
@@ -665,8 +665,8 @@ export const Dora: React.FC = () => {
             disabled={!canWrite}
           />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="dora-form-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="dora-form-notes"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={testForm.notes}
@@ -805,8 +805,8 @@ export const Dora: React.FC = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea
+            <label htmlFor="dora-form-notes-2" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="dora-form-notes-2"
               className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden"
               rows={2}
               value={form.notes}

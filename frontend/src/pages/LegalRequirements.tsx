@@ -236,8 +236,8 @@ export const LegalRequirements: React.FC = () => {
             <Select label={t('form.status')} value={form.status} onChange={e => setForm({ ...form, status: e.target.value as LegalRequirementStatus })} options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))} disabled={!canWrite} />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('form.descriptionPlaceholder')} disabled={!canWrite} />
+            <label htmlFor="legal-requirements-form-description" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.description')}</label>
+            <textarea id="legal-requirements-form-description" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('form.descriptionPlaceholder')} disabled={!canWrite} />
           </div>
           <Input label={t('form.referenceUrl')} value={form.reference_url} onChange={e => setForm({ ...form, reference_url: e.target.value })} placeholder="https://..." disabled={!canWrite} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -246,8 +246,8 @@ export const LegalRequirements: React.FC = () => {
           </div>
           <SearchableSelect label={t('form.owner')} value={form.owner_id} onChange={val => setForm({ ...form, owner_id: val })} options={[{ value: '', label: t('form.ownerNone') }, ...users.filter(u => u.active).map(u => ({ value: String(u.id), label: u.name }))]} disabled={!canWrite} />
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
-            <textarea className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
+            <label htmlFor="legal-requirements-form-notes" className="text-sm font-semibold text-gray-700 dark:text-slate-300">{t('form.notes')}</label>
+            <textarea id="legal-requirements-form-notes" className="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 text-sm dark:text-white focus:ring-2 focus:ring-blue-500 outline-hidden" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} disabled={!canWrite} />
           </div>
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('form.cancel')}</Button>
