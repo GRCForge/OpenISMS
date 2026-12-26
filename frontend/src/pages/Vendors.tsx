@@ -20,6 +20,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const emptyVendor = { name: '', type: 'software', website: '', phone: '', address: '', notes: '' };
 
@@ -84,6 +85,8 @@ export const Vendors: React.FC = () => {
     assessment_notes: ''
   });
   const [assessing, setAssessing] = useState(false);
+  const unsaved = useUnsavedChanges(modalOpen, form);
+  const unsavedAssessment = useUnsavedChanges(assessModalOpen, assessForm);
 
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [selectedVendorForDocs, setSelectedVendorForDocs] = useState<Vendor | null>(null);
@@ -476,7 +479,7 @@ export const Vendors: React.FC = () => {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editVendor ? t('vendors:modal.editTitle') : t('vendors:modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editVendor ? t('vendors:modal.editTitle') : t('vendors:modal.newTitle')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
@@ -495,14 +498,14 @@ export const Vendors: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('vendors:modal.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('vendors:modal.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('vendors:modal.saving') : t('vendors:modal.save')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Risk Assessment Modal */}
-      <Modal open={assessModalOpen} onClose={() => setAssessModalOpen(false)} title={t('vendors:assess.title', { name: assessVendor?.name || '' })} size="xl">
+      <Modal open={assessModalOpen} onClose={() => unsavedAssessment.guardClose(() => setAssessModalOpen(false))} title={t('vendors:assess.title', { name: assessVendor?.name || '' })} size="xl">
         <form onSubmit={handleAssess} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
 
@@ -574,7 +577,7 @@ export const Vendors: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setAssessModalOpen(false)} className="flex-1 justify-center">{t('vendors:assess.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedAssessment.guardClose(() => setAssessModalOpen(false))} className="flex-1 justify-center">{t('vendors:assess.cancel')}</Button>
             <Button type="submit" disabled={assessing || !canWrite} className="flex-1 justify-center">{assessing ? t('vendors:assess.saving') : t('vendors:assess.save')}</Button>
           </div>
         </form>

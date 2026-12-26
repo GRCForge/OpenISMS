@@ -1,11 +1,12 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route, Navigate, useRouteError } from 'react-router';
 import { AuthProvider } from './contexts/AuthContext';
 import { ModulesProvider } from './contexts/ModulesContext';
 import { PermissionsProvider } from './contexts/PermissionsContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ConfirmProvider } from './contexts/ConfirmContext';
+import { UnsavedChangesProvider } from './contexts/UnsavedChangesContext';
 import { CommandPaletteProvider } from './contexts/CommandPaletteContext';
 import { CommandPalette } from './components/CommandPalette';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -57,6 +58,73 @@ const ThreatIntel = lazy(() => import('./pages/ThreatIntel').then(m => ({ defaul
 const C5 = lazy(() => import('./pages/C5').then(m => ({ default: m.C5 })));
 const Graph = lazy(() => import('./pages/Graph').then(m => ({ default: m.Graph })));
 
+const RootLayout: React.FC = () => (
+  <UnsavedChangesProvider>
+    <Suspense fallback={<div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>}>
+      <Outlet />
+    </Suspense>
+    <CommandPalette />
+  </UnsavedChangesProvider>
+);
+
+// A data router renders its own error page by default. Passing the error on
+// keeps the behaviour the app had with <BrowserRouter>.
+const RethrowError: React.FC = () => { throw useRouteError(); };
+
+// A data router, because only that one can block a navigation (useBlocker in
+// UnsavedChangesContext). Routes have no loaders or actions.
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<RootLayout />} errorElement={<RethrowError />}>
+    <Route path="/login" element={<Login />} />
+    <Route path="/auth/callback" element={<AuthCallback />} />
+    <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+      <Route index element={<Dashboard />} />
+      <Route path="assets" element={<Assets />} />
+      <Route path="cves" element={<RoleGate roles={['admin', 'assessor', 'it-staff']}><Cves /></RoleGate>} />
+      <Route path="assets/:id" element={<AssetDetail />} />
+      <Route path="topology" element={<Topology />} />
+      <Route path="graph" element={<Graph />} />
+      <Route path="risks" element={<Risks />} />
+      <Route path="risks/treatment-plan" element={<RiskTreatmentPlan />} />
+      <Route path="risks/monitoring" element={<RiskMonitoring />} />
+      <Route path="vulnerabilities" element={<Vulnerabilities />} />
+      <Route path="controls" element={<Controls />} />
+      <Route path="incidents" element={<Incidents />} />
+      <Route path="assessments" element={<Assessments />} />
+      <Route path="reminders" element={<Reminders />} />
+      <Route path="users" element={<RoleGate roles={['admin']}><Users /></RoleGate>} />
+      <Route path="audit-log" element={<RoleGate roles={['admin', 'assessor']}><AuditLogPage /></RoleGate>} />
+      <Route path="admin" element={<RoleGate roles={['admin']}><Admin /></RoleGate>} />
+      <Route path="compliance" element={<Compliance />} />
+      <Route path="policies" element={<PolicyLibrary />} />
+      <Route path="templates" element={<Navigate to="/policies?tab=templates" replace />} />
+      <Route path="groups" element={<RoleGate roles={['admin']}><Groups /></RoleGate>} />
+      <Route path="import" element={<RoleGate roles={['admin']}><Import /></RoleGate>} />
+      <Route path="vendors" element={<Vendors />} />
+      <Route path="contacts" element={<VendorContacts />} />
+      <Route path="report" element={<ManagementReport />} />
+      <Route path="my" element={<MyArea />} />
+      <Route path="vvt" element={<ModuleGate module="dsgvo"><Vvt /></ModuleGate>} />
+      <Route path="tasks" element={<Tasks />} />
+      <Route path="dataflows" element={<ModuleGate module="dsgvo"><DataFlows /></ModuleGate>} />
+      <Route path="discovery" element={<ModuleGate module="discovery"><RoleGate roles={['admin']}><NetworkDiscovery /></RoleGate></ModuleGate>} />
+      <Route path="subject-requests" element={<ModuleGate module="dsgvo"><SubjectRequests /></ModuleGate>} />
+      <Route path="legal-requirements" element={<RoleGate roles={['admin', 'assessor', 'dpo']}><LegalRequirements /></RoleGate>} />
+      <Route path="tisax" element={<ModuleGate module="tisax"><Tisax /></ModuleGate>} />
+      <Route path="dora" element={<ModuleGate module="dora"><Dora /></ModuleGate>} />
+      <Route path="ai-act" element={<ModuleGate module="ai_act"><AiAct /></ModuleGate>} />
+      <Route path="bcm" element={<ModuleGate module="bcm"><Bcm /></ModuleGate>} />
+      <Route path="pentests" element={<ModuleGate module="pentest"><Pentests /></ModuleGate>} />
+      <Route path="iso27001" element={<ModuleGate module="iso27001"><Iso27001 /></ModuleGate>} />
+      <Route path="bsi-grundschutz" element={<ModuleGate module="bsi_grundschutz"><BsiGrundschutz /></ModuleGate>} />
+      <Route path="nis2" element={<ModuleGate module="nis2"><Nis2 /></ModuleGate>} />
+      <Route path="threat-intel" element={<ModuleGate module="threat_intel"><ThreatIntel /></ModuleGate>} />
+      <Route path="c5" element={<ModuleGate module="c5"><C5 /></ModuleGate>} />
+    </Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Route>
+));
+
 const App: React.FC = () => (
   <AuthProvider>
     <PermissionsProvider>
@@ -65,60 +133,7 @@ const App: React.FC = () => (
       <CommandPaletteProvider>
       <ToastProvider>
       <ConfirmProvider>
-      <BrowserRouter>
-        <Suspense fallback={<div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>}>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<Dashboard />} />
-              <Route path="assets" element={<Assets />} />
-              <Route path="cves" element={<RoleGate roles={['admin', 'assessor', 'it-staff']}><Cves /></RoleGate>} />
-              <Route path="assets/:id" element={<AssetDetail />} />
-              <Route path="topology" element={<Topology />} />
-              <Route path="graph" element={<Graph />} />
-              <Route path="risks" element={<Risks />} />
-              <Route path="risks/treatment-plan" element={<RiskTreatmentPlan />} />
-              <Route path="risks/monitoring" element={<RiskMonitoring />} />
-              <Route path="vulnerabilities" element={<Vulnerabilities />} />
-              <Route path="controls" element={<Controls />} />
-              <Route path="incidents" element={<Incidents />} />
-              <Route path="assessments" element={<Assessments />} />
-              <Route path="reminders" element={<Reminders />} />
-              <Route path="users" element={<RoleGate roles={['admin']}><Users /></RoleGate>} />
-              <Route path="audit-log" element={<RoleGate roles={['admin', 'assessor']}><AuditLogPage /></RoleGate>} />
-              <Route path="admin" element={<RoleGate roles={['admin']}><Admin /></RoleGate>} />
-              <Route path="compliance" element={<Compliance />} />
-              <Route path="policies" element={<PolicyLibrary />} />
-              <Route path="templates" element={<Navigate to="/policies?tab=templates" replace />} />
-              <Route path="groups" element={<RoleGate roles={['admin']}><Groups /></RoleGate>} />
-              <Route path="import" element={<RoleGate roles={['admin']}><Import /></RoleGate>} />
-              <Route path="vendors" element={<Vendors />} />
-              <Route path="contacts" element={<VendorContacts />} />
-              <Route path="report" element={<ManagementReport />} />
-              <Route path="my" element={<MyArea />} />
-              <Route path="vvt" element={<ModuleGate module="dsgvo"><Vvt /></ModuleGate>} />
-              <Route path="tasks" element={<Tasks />} />
-              <Route path="dataflows" element={<ModuleGate module="dsgvo"><DataFlows /></ModuleGate>} />
-              <Route path="discovery" element={<ModuleGate module="discovery"><RoleGate roles={['admin']}><NetworkDiscovery /></RoleGate></ModuleGate>} />
-              <Route path="subject-requests" element={<ModuleGate module="dsgvo"><SubjectRequests /></ModuleGate>} />
-              <Route path="legal-requirements" element={<RoleGate roles={['admin', 'assessor', 'dpo']}><LegalRequirements /></RoleGate>} />
-              <Route path="tisax" element={<ModuleGate module="tisax"><Tisax /></ModuleGate>} />
-              <Route path="dora" element={<ModuleGate module="dora"><Dora /></ModuleGate>} />
-              <Route path="ai-act" element={<ModuleGate module="ai_act"><AiAct /></ModuleGate>} />
-              <Route path="bcm" element={<ModuleGate module="bcm"><Bcm /></ModuleGate>} />
-              <Route path="pentests" element={<ModuleGate module="pentest"><Pentests /></ModuleGate>} />
-              <Route path="iso27001" element={<ModuleGate module="iso27001"><Iso27001 /></ModuleGate>} />
-              <Route path="bsi-grundschutz" element={<ModuleGate module="bsi_grundschutz"><BsiGrundschutz /></ModuleGate>} />
-              <Route path="nis2" element={<ModuleGate module="nis2"><Nis2 /></ModuleGate>} />
-              <Route path="threat-intel" element={<ModuleGate module="threat_intel"><ThreatIntel /></ModuleGate>} />
-              <Route path="c5" element={<ModuleGate module="c5"><C5 /></ModuleGate>} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-        <CommandPalette />
-      </BrowserRouter>
+        <RouterProvider router={router} />
       </ConfirmProvider>
       </ToastProvider>
       </CommandPaletteProvider>

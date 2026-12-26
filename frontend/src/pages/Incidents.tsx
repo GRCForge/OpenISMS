@@ -22,6 +22,7 @@ import { useFileDownload } from '../hooks/useFileDownload';
 import { hasWriteAccess } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 // i18next 27 typisiert t() strenger (strictInterpolationChecks); eine eigene
 // Signatur (key, opts?) ist nicht mehr zuweisungskompatibel. Daher den von
@@ -89,6 +90,7 @@ export const Incidents: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
+  const unsaved = useUnsavedChanges(modalOpen, form);
   const [saving, setSaving] = useState(false);
 
   const [assetSearch, setAssetSearch] = useState('');
@@ -391,7 +393,7 @@ export const Incidents: React.FC = () => {
         </CardBody>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('incidents:modal.editTitle') : t('incidents:modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('incidents:modal.editTitle') : t('incidents:modal.newTitle')} size="xl">
         <form onSubmit={save} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2 grid grid-cols-2 gap-4">
@@ -530,7 +532,7 @@ export const Incidents: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('incidents:buttons.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('incidents:buttons.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('incidents:buttons.saving') : t('incidents:buttons.save')}</Button>
           </div>
         </form>

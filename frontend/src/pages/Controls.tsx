@@ -17,6 +17,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useModules } from '../contexts/ModulesContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 import { nameList } from '../lib/confirmText';
 
 // Maps controls.framework value → module key in ModulesContext
@@ -27,6 +28,8 @@ const statusColor: Record<string, string> = {
   planned: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
   not_applicable: 'bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400',
 };
+
+const emptyControl = { code: '', title: '', description: '', type: 'organizational', policy_ids: [] as number[] };
 
 export const Controls: React.FC = () => {
   const { user } = useAuth();
@@ -66,7 +69,9 @@ export const Controls: React.FC = () => {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<any | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [newCtrl, setNewCtrl] = useState({ code: '', title: '', description: '', type: 'organizational', policy_ids: [] as number[] });
+  const [newCtrl, setNewCtrl] = useState(emptyControl);
+  const unsavedEdit = useUnsavedChanges(!!editing, editing);
+  const unsavedNew = useUnsavedChanges(createOpen, newCtrl);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const load = () => {
@@ -132,7 +137,7 @@ export const Controls: React.FC = () => {
     try {
       await api.post('/controls', newCtrl);
       setCreateOpen(false);
-      setNewCtrl({ code: '', title: '', description: '', type: 'organizational', policy_ids: [] });
+      setNewCtrl(emptyControl);
       load();
     }
     catch (err: any) { toast.error(err.response?.data?.error || t('toast.error')); }
@@ -299,7 +304,7 @@ export const Controls: React.FC = () => {
       </Card>
 
       {/* Edit / Justification Modal */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `${editing.code || ''} ${editing.title}`.trim() : ''} size="xl">
+      <Modal open={!!editing} onClose={() => unsavedEdit.guardClose(() => setEditing(null))} title={editing ? `${editing.code || ''} ${editing.title}`.trim() : ''} size="xl">
         {editing && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
             <div className="space-y-4">
@@ -352,7 +357,7 @@ export const Controls: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 flex gap-3 pt-4 border-t dark:border-slate-800">
-              <Button variant="secondary" onClick={() => setEditing(null)} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
+              <Button variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditing(null))} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
               <Button onClick={saveEdit} disabled={!canWrite} className="flex-1 justify-center">{t('buttons.save')}</Button>
             </div>
           </div>
@@ -360,7 +365,7 @@ export const Controls: React.FC = () => {
       </Modal>
 
       {/* Create custom control */}
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('createModal.title')} size="xl">
+      <Modal open={createOpen} onClose={() => unsavedNew.guardClose(() => { setCreateOpen(false); setNewCtrl(emptyControl); })} title={t('createModal.title')} size="xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase text-gray-500 tracking-wider dark:text-gray-400">{t('form.basicInfo')}</h3>
@@ -393,7 +398,7 @@ export const Controls: React.FC = () => {
           </div>
 
           <div className="md:col-span-2 flex gap-3 pt-4 border-t dark:border-slate-800">
-            <Button variant="secondary" onClick={() => setCreateOpen(false)} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
+            <Button variant="secondary" onClick={() => unsavedNew.guardClose(() => { setCreateOpen(false); setNewCtrl(emptyControl); })} className="flex-1 justify-center">{t('buttons.cancel')}</Button>
             <Button onClick={createCustom} disabled={!newCtrl.title || !canWrite} className="flex-1 justify-center">{t('buttons.create')}</Button>
           </div>
         </div>

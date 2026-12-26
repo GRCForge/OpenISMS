@@ -16,6 +16,7 @@ import { usePermissions } from '../contexts/PermissionsContext';
 import { useToast } from '../contexts/ToastContext';
 import { hasRole } from '../lib/permissions';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const SEVERITIES: VulnerabilitySeverity[] = ['critical', 'high', 'medium', 'low', 'none'];
 const STATUSES: VulnerabilityStatus[] = ['open', 'mitigated', 'closed'];
@@ -52,6 +53,7 @@ export const Vulnerabilities: React.FC = () => {
   const [editId, setEditId] = useState<number | null>(null);
   const [editSource, setEditSource] = useState<'manual' | 'cve'>('manual');
   const [form, setForm] = useState({ ...emptyForm });
+  const unsaved = useUnsavedChanges(modalOpen, form);
   const [detail, setDetail] = useState<Vulnerability | null>(null);
   const [assetFilter, setAssetFilter] = useState('');
 
@@ -177,7 +179,7 @@ export const Vulnerabilities: React.FC = () => {
         </Table>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('risks:vulns.edit') : t('risks:vulns.new')} size="lg">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('risks:vulns.edit') : t('risks:vulns.new')} size="lg">
         <form onSubmit={save} className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
           {editSource === 'cve' && <p className="text-xs text-gray-500 dark:text-slate-400">{t('risks:vulns.cveEntryHint')}</p>}
           <Input label={`${t('risks:vulns.titleLabel')} *`} value={form.title} required disabled={!canManage} onChange={e => setForm({ ...form, title: e.target.value })} />
@@ -218,7 +220,7 @@ export const Vulnerabilities: React.FC = () => {
             </div>
           )}
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('risks:buttons.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('risks:buttons.cancel')}</Button>
             {canManage && <Button type="submit" className="flex-1 justify-center">{t('risks:buttons.saveChanges')}</Button>}
           </div>
         </form>

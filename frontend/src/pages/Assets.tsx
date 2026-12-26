@@ -26,6 +26,7 @@ import { useModules } from '../contexts/ModulesContext';
 import { hasRole, hasWriteAccess } from '../lib/permissions';
 import i18n from '../i18n';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 import { nameList } from '../lib/confirmText';
 
 const emptyForm = { name: '', type: 'application', description: '', classification: 'internal', owner_id: '', assessor_id: '', version: '', vendor: '', location: '', vendor_id: '', hosting_type: 'on-premise', lifecycle_status: 'production', dsfa_required: 'false', nis2_relevant: 'false' };
@@ -108,6 +109,7 @@ export const Assets: React.FC = () => {
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState<any>(emptyForm);
   const [frameworks, setFrameworks] = useState<string[]>(emptyFrameworks);
+  const unsaved = useUnsavedChanges(modalOpen, { form, frameworks });
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -501,7 +503,7 @@ export const Assets: React.FC = () => {
         </CardBody>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('assets:edit') : t('assets:new')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('assets:edit') : t('assets:new')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
@@ -556,7 +558,7 @@ export const Assets: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('common:actions.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('common:actions.cancel')}</Button>
             <Button type="submit" disabled={saving} className="flex-1 justify-center">{saving ? t('assets:form.saving') : t('assets:form.save')}</Button>
           </div>
         </form>

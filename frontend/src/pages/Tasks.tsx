@@ -19,6 +19,7 @@ import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 import { nameList } from '../lib/confirmText';
 
 const statusMeta: Record<TaskStatus, { color: string; icon: React.FC<any> }> = {
@@ -97,6 +98,7 @@ export const Tasks: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | null>(null);
   const [form, setForm] = useState<typeof emptyForm>(emptyForm);
+  const unsaved = useUnsavedChanges(modalOpen, form);
   const [saving, setSaving] = useState(false);
 
   const load = (all = showAll) => {
@@ -527,7 +529,7 @@ export const Tasks: React.FC = () => {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editTask ? t('tasks:form.editTitle') : t('tasks:form.newTitle')} size="md">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editTask ? t('tasks:form.editTitle') : t('tasks:form.newTitle')} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label={t('tasks:form.titleLabel')}
@@ -600,7 +602,7 @@ export const Tasks: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-2 border-t dark:border-slate-700">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1">{t('common:actions.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1">{t('common:actions.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('tasks:form.saving') : t('tasks:form.save')}</Button>
           </div>
         </form>

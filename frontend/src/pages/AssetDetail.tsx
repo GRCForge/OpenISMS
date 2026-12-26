@@ -38,6 +38,7 @@ import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { Skeleton, SkeletonDetailHeader } from '../components/ui/Skeleton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 import { commentExcerpt } from '../lib/confirmText';
 
 const catColors: Record<string, string> = { contract: 'bg-blue-100 text-blue-800', dpa: 'bg-purple-100 text-purple-800', policy: 'bg-green-100 text-green-800', guideline: 'bg-teal-100 text-teal-800', procedure: 'bg-indigo-100 text-indigo-800', certificate: 'bg-yellow-100 text-yellow-800', risk_report: 'bg-orange-100 text-orange-800', risk_acceptance: 'bg-red-100 text-red-800', other: 'bg-gray-100 text-gray-700' };
@@ -107,6 +108,8 @@ const isOnline = (lastSeen?: string) => {
   return (now.getTime() - lastSeenDate.getTime()) < 5 * 60 * 1000; // 5 minutes
 };
 
+const emptyAssessment = { confidentiality: '3', integrity: '3', availability: '3', notes: '', mitigation: '', risk_treatment: 'mitigate', treatment_justification: '', accepted_by: '', accepted_until: '' };
+
 export const AssetDetail: React.FC = () => {
   const { t } = useTranslation(['assets', 'common', 'documentanalysis']);
   const confirm = useConfirm();
@@ -162,7 +165,7 @@ export const AssetDetail: React.FC = () => {
   const [docModalOpen, setDocModalOpen] = useState(false);
   const [linkDocModalOpen, setLinkDocModalOpen] = useState(false);
   
-  const [assessForm, setAssessForm] = useState({ confidentiality: '3', integrity: '3', availability: '3', notes: '', mitigation: '', risk_treatment: 'mitigate', treatment_justification: '', accepted_by: '', accepted_until: '' });
+  const [assessForm, setAssessForm] = useState(emptyAssessment);
   const [raDocFile, setRaDocFile] = useState<File | null>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [editFrameworks, setEditFrameworks] = useState<string[]>([]);
@@ -174,6 +177,10 @@ export const AssetDetail: React.FC = () => {
   const [replyingTo, setReplyingTo] = useState<AssetComment | null>(null);
   const [saving, setSaving] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const unsavedEdit = useUnsavedChanges(!!editSection, { editForm, editFrameworks, editVvtIds });
+  const unsavedAssessment = useUnsavedChanges(assessModalOpen, { assessForm, file: raDocFile?.name });
+  // Not a dialog: the comment box counts as open all the time.
+  useUnsavedChanges(true, { comment, meetingDate });
   const [analysisDoc, setAnalysisDoc] = useState<{ id: number; original_name: string } | null>(null);
   const [assetRisks, setAssetRisks] = useState<any[]>([]);
   const [mentionSearch, setMentionSearch] = useState<string | null>(null);
@@ -204,6 +211,8 @@ export const AssetDetail: React.FC = () => {
     try {
       await api.post(`/assets/${id}/resolve-cpe`, { cpe, title });
       setEditForm((prev: any) => ({ ...prev, cpe, cpe_title: title }));
+      // Already saved by the request above.
+      unsavedEdit.patchBaseline(b => ({ ...b, editForm: { ...b.editForm, cpe, cpe_title: title } }));
       toast.success(t('toast.cpeSaved', { title }));
       loadAsset();
     } catch (err: any) { toast.error(err.response?.data?.error || t('toast.errorSaving')); }
@@ -462,6 +471,12 @@ export const AssetDetail: React.FC = () => {
       setAssessModalOpen(false); setRaDocFile(null); loadAsset(); loadDocs();
     } catch (err: any) { toast.error(err.response?.data?.error || t('toast.genericError')); }
     finally { setSaving(false); }
+  };
+
+  const closeAssessment = () => {
+    setAssessModalOpen(false);
+    setAssessForm(emptyAssessment);
+    setRaDocFile(null);
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -1729,7 +1744,7 @@ export const AssetDetail: React.FC = () => {
       </Modal>
 
       {/* Modal 1: Stammdaten & Governance */}
-      <Modal open={editSection === 'basics'} onClose={() => setEditSection(null)} title={t('detail.editBasicsTitle')} size="xl">
+      <Modal open={editSection === 'basics'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editBasicsTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
@@ -1773,14 +1788,14 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('common:status.saving') : t('common:actions.save')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Modal 2: Compliance & Datenschutz */}
-      <Modal open={editSection === 'compliance'} onClose={() => setEditSection(null)} title={t('detail.editComplianceTitle')} size="xl">
+      <Modal open={editSection === 'compliance'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editComplianceTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -1852,14 +1867,14 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveFile')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Modal 3: Security Status */}
-      <Modal open={editSection === 'security'} onClose={() => setEditSection(null)} title={t('detail.editSecurityTitle')} size="xl">
+      <Modal open={editSection === 'security'} onClose={() => unsavedEdit.guardClose(() => setEditSection(null))} title={t('detail.editSecurityTitle')} size="xl">
         <form onSubmit={handleEdit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select label={t('detail.patchStatus')} value={editForm.patch_status || 'up-to-date'} onChange={e => setEditForm({ ...editForm, patch_status: e.target.value })} options={Object.entries(patchStatusLabels).map(([v, l]) => ({ value: v, label: l }))} />
@@ -2007,7 +2022,7 @@ export const AssetDetail: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setEditSection(null)} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedEdit.guardClose(() => setEditSection(null))} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveFile')}</Button>
           </div>
         </form>
@@ -2049,7 +2064,7 @@ export const AssetDetail: React.FC = () => {
          </div>
       </Modal>
 
-      <Modal open={assessModalOpen} onClose={() => setAssessModalOpen(false)} title={t('detail.ciaRatingTitle')} size="md">
+      <Modal open={assessModalOpen} onClose={() => unsavedAssessment.guardClose(() => closeAssessment())} title={t('detail.ciaRatingTitle')} size="md">
         <form onSubmit={handleAssess} className="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
           <section className="p-3 rounded-xl border dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/20 space-y-3">
             <h3 className="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">{t('detail.ciaAssessment')}</h3>
@@ -2090,7 +2105,7 @@ export const AssetDetail: React.FC = () => {
           )}
 
           <div className="flex gap-3 pt-2 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => { setAssessModalOpen(false); setRaDocFile(null); }} className="flex-1">{t('detail.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsavedAssessment.guardClose(() => closeAssessment())} className="flex-1">{t('detail.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('form.saving') : t('detail.saveAssessment')}</Button>
           </div>
         </form>

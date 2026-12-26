@@ -20,6 +20,7 @@ import { hasRole, onlyRoles, hasWriteAccess } from '../lib/permissions';
 import { DocumentAnalysisModal } from '../components/DocumentAnalysisModal';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const categoryLabels = {
   policy: 'categoryLabels.policy',
@@ -105,6 +106,7 @@ export const PolicyLibrary: React.FC = () => {
     category: 'general' as Template['category'],
   });
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const unsaved = useUnsavedChanges(modalOpen, { form, templateForm, file: file?.name });
   const [analysisPolicy, setAnalysisPolicy] = useState<Policy | null>(null);
   const [controlSearch, setControlSearch] = useState('');
   const [myAcks, setMyAcks] = useState<{ policy_id: number; acknowledged_at: string }[]>([]);
@@ -538,7 +540,7 @@ export const PolicyLibrary: React.FC = () => {
         )}
       </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editPolicy ? t('updateDocument') : (docType === 'template' ? t('uploadTemplate') : t('createDocument'))} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editPolicy ? t('updateDocument') : (docType === 'template' ? t('uploadTemplate') : t('createDocument'))} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             {!editPolicy && (
@@ -681,7 +683,7 @@ export const PolicyLibrary: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-900">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('cancelBtn')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('cancelBtn')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('savingStatus') : (editPolicy ? t('updateBtn') : (docType === 'template' ? t('uploadTemplate') : t('createBtn')))}</Button>
           </div>
         </form>

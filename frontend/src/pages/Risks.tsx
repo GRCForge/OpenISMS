@@ -30,6 +30,7 @@ import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 interface ScenarioForm { asset_ids: number[]; threat_id: number | null; vulnerability_id: number | null; description: string; }
 
@@ -189,6 +190,7 @@ export const Risks: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({ ...emptyRisk });
+  const unsaved = useUnsavedChanges(modalOpen, { form, overrideReason: overrideForm.reason });
   const [saving, setSaving] = useState(false);
   const [controlSearch, setControlSearch] = useState('');
   // Detail of the risk being edited (scenarios, treatment items, acceptance requests).
@@ -339,7 +341,10 @@ export const Risks: React.FC = () => {
     api.get(`/risks/${r.id}`).then(d => {
       setDetail(d.data || null);
       const sc = (d.data?.scenarios || []) as NonNullable<Risk['scenarios']>;
-      setForm(f => ({ ...f, scenarios: sc.map(x => ({ asset_ids: (x.assets || []).map(a => a.id), threat_id: x.threat?.id ?? null, vulnerability_id: x.vulnerability?.id ?? null, description: x.description || '' })) }));
+      const scenarios = sc.map(x => ({ asset_ids: (x.assets || []).map(a => a.id), threat_id: x.threat?.id ?? null, vulnerability_id: x.vulnerability?.id ?? null, description: x.description || '' }));
+      setForm(f => ({ ...f, scenarios }));
+      // Loaded, not typed: must not count as an unsaved change.
+      unsaved.patchBaseline(b => ({ ...b, form: { ...b.form, scenarios } }));
     }).catch(() => { /* list data stays usable */ });
     setAssetSearch('');
     setThreatSearch('');
@@ -719,7 +724,7 @@ export const Risks: React.FC = () => {
         </div>
       </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editId ? t('risks:modal.editTitle') : t('risks:modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editId ? t('risks:modal.editTitle') : t('risks:modal.newTitle')} size="xl">
         <form onSubmit={save} className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
@@ -1013,7 +1018,7 @@ export const Risks: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('risks:buttons.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('risks:buttons.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('risks:buttons.saving') : (editId ? t('risks:buttons.saveChanges') : t('risks:buttons.createRisk'))}</Button>
           </div>
         </form>

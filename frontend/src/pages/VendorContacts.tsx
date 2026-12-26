@@ -15,6 +15,7 @@ import { useToast } from '../contexts/ToastContext';
 import { hasWriteAccess, hasRole } from '../lib/permissions';
 import { IconButton } from '../components/ui/IconButton';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useUnsavedChanges } from '../contexts/UnsavedChangesContext';
 
 const emptyContact = { name: '', email: '', phone: '', role: '', notes: '', vendor_id: '' };
 const emptyVendor = { name: '', type: 'software' as any };
@@ -52,6 +53,7 @@ export const VendorContacts: React.FC = () => {
 
   const [isNewVendor, setIsNewVendor] = useState(false);
   const [newVendorForm, setNewVendorForm] = useState(emptyVendor);
+  const unsaved = useUnsavedChanges(modalOpen, { form, newVendorForm });
 
   const load = async () => {
     try {
@@ -220,7 +222,7 @@ export const VendorContacts: React.FC = () => {
         </Table>
       </Card>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editContact ? t('modal.editTitle') : t('modal.newTitle')} size="xl">
+      <Modal open={modalOpen} onClose={() => unsaved.guardClose(() => setModalOpen(false))} title={editContact ? t('modal.editTitle') : t('modal.newTitle')} size="xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4 p-4 bg-gray-50 dark:bg-slate-800/40 rounded-2xl border dark:border-slate-800">
             <div className="flex items-center justify-between mb-2">
@@ -261,7 +263,7 @@ export const VendorContacts: React.FC = () => {
           </div>
 
           <div className="flex gap-3 pt-4 border-t dark:border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1 justify-center">{t('form.cancel')}</Button>
+            <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1 justify-center">{t('form.cancel')}</Button>
             <Button type="submit" disabled={saving || !canWrite} className="flex-1 justify-center">{saving ? t('form.saving') : (editContact ? t('form.save') : t('form.create'))}</Button>
           </div>
         </form>
