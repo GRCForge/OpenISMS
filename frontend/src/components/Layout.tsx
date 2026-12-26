@@ -1,21 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, Outlet, useNavigate } from 'react-router';
+import { useLocation, Outlet, useNavigate } from 'react-router';
 import {
-  Shield, LayoutDashboard, Server, ClipboardCheck, Bell,
-  Users, LogOut, Menu, ChevronRight, CheckCircle,
-  Upload, AlertTriangle, Building2, Sun, Moon, FileText, Network, Settings, ShieldAlert, ShieldCheck, Bug, AlertOctagon, BarChart3, BookOpen, CheckSquare, Fingerprint, Trash2, LayoutList, Radar, Copy, Check, KeyRound, Search, UserCheck, Scale,
-  Zap, Bot, LifeBuoy, Target, Car, PanelLeftClose, PanelLeftOpen, Share2, Radio
+  Shield, LogOut, Menu, AlertTriangle, Sun, Moon, Fingerprint, Trash2,
+  Copy, Check, KeyRound, Search, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import { usePermissions } from '../contexts/PermissionsContext';
-import { useModules } from '../contexts/ModulesContext';
-import type { ModuleKey } from '../contexts/ModulesContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useCommandPalette } from '../contexts/CommandPaletteContext';
 import { useKeyShortcut } from '../hooks/useKeyShortcut';
 import { NotificationBell } from './NotificationBell';
 import { BottomNav } from './BottomNav';
+import { SidebarNav } from './SidebarNav';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
@@ -24,98 +20,11 @@ import { IsmsLogo } from './IsmsLogo';
 import api from '../lib/api';
 import { startRegistration, PasskeyCancelledError } from '../lib/webauthn';
 import { IconButton } from './ui/IconButton';
-import { hasRole, onlyRoles } from '../lib/permissions';
+import { onlyRoles } from '../lib/permissions';
 import { useConfirm } from '../contexts/ConfirmContext';
-
-interface NavItem {
-  path: string;
-  icon: React.FC<any>;
-  labelKey: string;
-  adminOnly?: boolean;
-  roles?: string[];
-  badge?: number;
-  module?: ModuleKey;
-  /**
-   * Permission that governs this entry, as [module, action] in the backend's
-   * matrix. Where the matrix defines it, it decides; where it says nothing, the
-   * roles/adminOnly rule below still applies. Without this the sidebar decided
-   * from role lists alone while the API decided from the matrix, so the two drift
-   * apart the moment an admin edits it.
-   */
-  perm?: [string, string];
-}
-
-interface NavGroup {
-  groupKey: string;
-  items: NavItem[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    groupKey: 'cockpit',
-    items: [
-      { path: '/',       icon: LayoutDashboard, labelKey: 'dashboard' },
-      { path: '/my',     icon: LayoutList,      labelKey: 'my' },
-      { path: '/report', icon: BarChart3,        labelKey: 'report', perm: ['reports','view'] },
-    ],
-  },
-  {
-    groupKey: 'governance',
-    items: [
-      { path: '/compliance',         icon: CheckCircle,  labelKey: 'compliance', perm: ['compliance','view'] },
-      { path: '/controls',           icon: ShieldCheck,  labelKey: 'controls', perm: ['controls','view'] },
-      { path: '/policies',           icon: FileText,     labelKey: 'policies', perm: ['policies','view'] },
-      { path: '/vvt',                icon: BookOpen,     labelKey: 'vvt',               module: 'dsgvo', perm: ['vvt','view'] },
-      { path: '/subject-requests',   icon: UserCheck,    labelKey: 'subjectRequests',   roles: ['admin', 'dpo', 'assessor'], module: 'dsgvo', perm: ['subject_requests','view'] },
-      { path: '/legal-requirements', icon: Scale,        labelKey: 'legalRequirements', roles: ['admin', 'assessor', 'dpo'], perm: ['legal_requirements','view'] },
-      { path: '/iso27001',           icon: ShieldCheck,  labelKey: 'iso27001',          module: 'iso27001', roles: ['admin', 'assessor', 'it-staff'], perm: ['iso27001','view'] },
-      { path: '/bsi-grundschutz',    icon: BookOpen,     labelKey: 'bsiGrundschutz',    module: 'bsi_grundschutz', roles: ['admin', 'assessor'], perm: ['bsi_grundschutz','view'] },
-      { path: '/nis2',               icon: AlertOctagon, labelKey: 'nis2',              module: 'nis2', roles: ['admin', 'assessor', 'dpo'], perm: ['nis2','view'] },
-      { path: '/c5',                 icon: Shield,       labelKey: 'c5',                module: 'c5', roles: ['admin', 'assessor', 'it-staff'], perm: ['c5','view'] },
-      { path: '/tisax',              icon: Car,          labelKey: 'tisax',             module: 'tisax', roles: ['admin', 'assessor'], perm: ['tisax','view'] },
-      { path: '/ai-act',             icon: Bot,          labelKey: 'aiAct',             module: 'ai_act', roles: ['admin', 'assessor', 'dpo'], perm: ['ai_act','view'] },
-    ],
-  },
-  {
-    groupKey: 'operations',
-    items: [
-      { path: '/assets',    icon: Server,       labelKey: 'assets', perm: ['assets','view'] },
-      { path: '/cves',      icon: AlertTriangle, labelKey: 'cves', module: 'discovery', roles: ['admin', 'assessor', 'it-staff'], perm: ['assets','cve'] },
-      { path: '/discovery', icon: Radar,        labelKey: 'discovery',  adminOnly: true, module: 'discovery', perm: ['discovery','access'] },
-      { path: '/threat-intel', icon: Radio,     labelKey: 'threatIntel', module: 'threat_intel', perm: ['threat_intel','view'] },
-      { path: '/risks',     icon: ShieldAlert,  labelKey: 'risks', perm: ['risks','view'] },
-      { path: '/vulnerabilities', icon: Bug,   labelKey: 'vulnerabilities', roles: ['admin', 'assessor', 'it-staff', 'dpo', 'owner', 'management'], perm: ['vulnerabilities','view'] },
-      { path: '/incidents', icon: AlertOctagon, labelKey: 'incidents', perm: ['incidents','view'] },
-      { path: '/tasks',     icon: CheckSquare,  labelKey: 'tasks', perm: ['tasks','view'] },
-      { path: '/dora',      icon: Zap,          labelKey: 'dora',       module: 'dora', roles: ['admin', 'assessor', 'it-staff'], perm: ['dora','view'] },
-      { path: '/pentests',  icon: Target,       labelKey: 'pentests',   module: 'pentest', roles: ['admin', 'assessor', 'it-staff'], perm: ['pentests','view'] },
-    ],
-  },
-  {
-    groupKey: 'resources',
-    items: [
-      { path: '/vendors',     icon: Building2,      labelKey: 'vendors', perm: ['vendors','view'] },
-      { path: '/contacts',    icon: Users,          labelKey: 'contacts' },
-      { path: '/topology',    icon: Network,        labelKey: 'topology', perm: ['assets','view'] },
-      { path: '/graph',       icon: Share2,         labelKey: 'graph', perm: ['graph','view'] },
-      { path: '/assessments', icon: ClipboardCheck, labelKey: 'assessments', perm: ['assessments','view'] },
-      { path: '/reminders',   icon: Bell,           labelKey: 'reminders', perm: ['reminders','view'] },
-      { path: '/bcm',         icon: LifeBuoy,       labelKey: 'bcm',  module: 'bcm', roles: ['admin', 'assessor'], perm: ['bcm','view'] },
-    ],
-  },
-  {
-    groupKey: 'system',
-    items: [
-      { path: '/import', icon: Upload,   labelKey: 'import', adminOnly: true, perm: ['import','access'] },
-      { path: '/admin',  icon: Settings, labelKey: 'admin',  adminOnly: true },
-    ],
-  },
-];
 
 export const Layout: React.FC = () => {
   const { user, logout } = useAuth();
-  const { isEnabled } = useModules();
-  const { can } = usePermissions();
   const { theme, toggleTheme } = useTheme();
   const { openPalette } = useCommandPalette();
   const { t } = useTranslation(['nav', 'profile', 'common']);
@@ -327,8 +236,6 @@ export const Layout: React.FC = () => {
     } catch (e: any) { setPasskeyMsg({ ok: false, text: e.response?.data?.error || t('common:status.error') }); }
   };
 
-  const isActive = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
-
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-200">
       {sidebarOpen && (
@@ -351,71 +258,7 @@ export const Layout: React.FC = () => {
           )}
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-2 custom-scrollbar">
-          {NAV_GROUPS.map(group => {
-            const visibleItems = group.items.filter(i => {
-              if (onlyRoles(user, 'employee')) {
-                return i.path === '/my';
-              }
-              // Module toggle first: an entry for a module this installation
-              // does not run is not a permission question.
-              if (i.module && !isEnabled(i.module)) return false;
-              const roleAllows = (!i.adminOnly || hasRole(user, 'admin'))
-                && (!i.roles || hasRole(user, i.roles));
-              if (i.perm) return can(i.perm[0], i.perm[1], roleAllows);
-              return roleAllows;
-            });
-            if (!visibleItems.length) return null;
-            return (
-              <div key={group.groupKey}>
-                {!sidebarCollapsed && (
-                  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-widest px-2 mb-1">
-                    {t(`nav:groups.${group.groupKey}`)}
-                  </p>
-                )}
-                <div className="space-y-0.5">
-                  {visibleItems.map(item => {
-                    const active = isActive(item.path);
-                    const showBadge = item.path === '/reminders' && overdueCount > 0;
-                    const isEmployee = item.path === '/my' && onlyRoles(user, 'employee');
-                    const lk = isEmployee ? 'myEmployee' : item.labelKey;
-                    const label = t(`nav:items.${lk}.label`);
-                    const hint = t(`nav:items.${lk}.hint`);
-                    const IconComponent = isEmployee ? BookOpen : item.icon;
-                    return (
-                      <Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)}
-                        title={sidebarCollapsed ? label : hint}
-                        className={`relative flex items-center ${sidebarCollapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-3 py-1'} rounded-lg text-sm transition-all ${
-                          active
-                            ? 'bg-blue-600 text-white shadow-xs'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}>
-                        <IconComponent size={15} className="shrink-0" />
-                        {!sidebarCollapsed && (
-                          <>
-                            <div className="flex-1 min-w-0">
-                              <span className="block truncate leading-tight font-medium">{label}</span>
-                            </div>
-                            {showBadge && (
-                              <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center shrink-0">
-                                {overdueCount}
-                              </span>
-                            )}
-                            {active && !showBadge && <ChevronRight size={12} className="shrink-0 opacity-70" />}
-                          </>
-                        )}
-                        {sidebarCollapsed && showBadge && (
-                          <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
+        <SidebarNav collapsed={sidebarCollapsed} overdueCount={overdueCount} onNavigate={() => setSidebarOpen(false)} />
 
         {/* User section */}
         <div className={`border-t border-gray-200/60 dark:border-slate-700/60 ${sidebarCollapsed ? 'p-2' : 'p-4'}`}>

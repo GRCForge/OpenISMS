@@ -143,6 +143,7 @@
     "open": "öffnen",
     "close": "schließen",
     "types": {
+      "page": "Seite",
       "asset": "Asset",
       "risk": "Risiko",
       "task": "Aufgabe",

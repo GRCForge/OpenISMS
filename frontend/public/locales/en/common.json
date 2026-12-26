@@ -156,6 +156,7 @@
     "open": "open",
     "close": "close",
     "types": {
+      "page": "Page",
       "asset": "Asset",
       "risk": "Risk",
       "task": "Task",
