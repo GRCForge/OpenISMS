@@ -1,26 +1,26 @@
 {
   "title": "BSI C5:2026",
-  "subtitle": "Cloud Compliance Kriterien Katalog — {{total}} Kriterien · 18 Domänen",
-  "subtitleEmpty": "Cloud-Compliance-Kriterienkatalog — 174 Kriterien in 18 Domänen",
+  "subtitle": "Cloud Computing Compliance Criteria Catalogue — {{total}} Kriterien · 18 Domains",
+  "subtitleEmpty": "Cloud Computing Compliance Criteria Catalogue — 174 Kriterien in 18 Domains",
   "status": {
-    "not_started": "Nicht gestartet",
+    "not_started": "Nicht begonnen",
     "in_progress": "In Bearbeitung",
-    "implemented": "Implementiert",
+    "implemented": "Umgesetzt",
     "not_applicable": "Nicht anwendbar"
   },
   "stats": {
-    "total": "Gesamte Kriterien",
-    "implemented": "Implementiert",
+    "total": "Kriterien gesamt",
+    "implemented": "Umgesetzt",
     "inProgress": "In Bearbeitung",
-    "compliance": "Compliance-Rate"
+    "compliance": "Compliance-Quote"
   },
   "kpi": {
-    "pqc": "Post-Quanten-Kryptografie (PQC)",
+    "pqc": "Post-Quantum Crypto (PQC)",
     "cc": "Confidential Computing (CC)",
-    "sharpen": "Strenge Anforderungen",
-    "implemented": "implementiert",
-    "sharpenCount": "{{count}} Kriterien mit der Variante „schärfen“",
-    "sharpenTooltip": "Strenge Anforderung verfügbar"
+    "sharpen": "Verschärfte Anforderungen",
+    "implemented": "umgesetzt",
+    "sharpenCount": "{{count}} Kriterien mit Sharpen-Variante",
+    "sharpenTooltip": "Verschärfte Anforderung verfügbar"
   },
   "filter": {
     "allDomains": "Alle Domains",
@@ -31,15 +31,15 @@
     "criteriaCount": "{{count}} Kriterien"
   },
   "empty": {
-    "notLoaded": "Der C5:2026 Katalog wurde noch nicht geladen.",
-    "loading": "Lade…",
+    "notLoaded": "Der C5:2026-Katalog wurde noch nicht geladen.",
+    "loading": "Lädt…",
     "loadButton": "Katalog laden (174 Kriterien)"
   },
   "modal": {
-    "status": "Implementierungsstatus",
+    "status": "Umsetzungsstatus",
     "responsible": "Verantwortliche Person",
     "nobody": "— Keine —",
-    "evidence": "Beweise",
+    "evidence": "Nachweise / Evidence",
     "evidencePlaceholder": "Dokumentenreferenzen, Links, Beschreibungen…",
     "lastReview": "Letzte Prüfung",
     "notes": "Notizen",
@@ -47,7 +47,7 @@
     "crossRefs": "Querverweise",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "saving": "Speichern…",
+    "saving": "Speichert…",
     "edit": "Bearbeiten"
   },
   "toast": {

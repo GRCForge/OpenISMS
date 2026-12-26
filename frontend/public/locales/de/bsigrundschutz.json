@@ -1,50 +1,50 @@
 {
   "title": "BSI IT-Grundschutz",
-  "subtitle": "IT-Grundschutz Compendium · {{count}} Anforderungen",
+  "subtitle": "IT-Grundschutz-Kompendium · {{count}} Anforderungen",
   "status": {
     "not_started": "Offen",
-    "in_progress": "In Bearbeitung",
-    "implemented": "Implementiert",
+    "in_progress": "In Umsetzung",
+    "implemented": "Umgesetzt",
     "not_applicable": "Nicht anwendbar",
     "not_implemented": "Nicht umgesetzt"
   },
   "level": {
-    "basis": "Einfache",
+    "basis": "Basis",
     "standard": "Standard",
-    "erhoehter_schutzbedarf": "Hoher Schutz",
+    "erhoehter_schutzbedarf": "Erhöhter Schutzbedarf",
     "normal_sdt": "Normal (SdT)",
     "erhoeht": "Erhöht"
   },
   "stats": {
     "total": "Gesamt",
-    "implemented": "Implementiert",
-    "inProgress": "In Bearbeitung",
+    "implemented": "Umgesetzt",
+    "inProgress": "In Umsetzung",
     "open": "Offen"
   },
   "filter": {
-    "searchPlaceholder": "Anforderungsnummer, Modul oder Titel...",
+    "searchPlaceholder": "Anforderungs-ID, Baustein oder Titel suchen...",
     "allStatus": "Alle Status",
-    "allLevels": "Alle Schutzniveaus",
-    "allLayers": "Alle Ebenen"
+    "allLevels": "Alle Schutzbedarfe",
+    "allLayers": "Alle Schichten"
   },
   "table": {
-    "reqId": "Anforderungsnummer",
+    "reqId": "Anforderungs-ID",
     "title": "Titel",
-    "level": "Schutzstufe",
+    "level": "Schutzbedarf",
     "status": "Status",
     "lastReview": "Letzte Prüfung",
     "reqCount": "{{count}} Anf."
   },
   "empty": {
-    "title": "Noch keine BSI IT-Grundschutzanforderungen",
-    "description": "Laden Sie den integrierten BSI IT-Grundschutz Katalog, um mit der Tracking-Implementierung zu beginnen.",
+    "title": "Noch keine BSI-IT-Grundschutz-Anforderungen vorhanden",
+    "description": "Laden Sie den integrierten BSI-IT-Grundschutz-Katalog, um mit der Umsetzungsverfolgung zu beginnen.",
     "loadButton": "BSI-Katalog laden",
     "loading": "Katalog wird geladen..."
   },
   "filterEmpty": "Keine Anforderungen entsprechen den Filterkriterien.",
   "editTitle": "Bearbeiten",
   "modal": {
-    "status": "Implementierungsstatus",
+    "status": "Umsetzungsstatus",
     "responsible": "Verantwortliche Person",
     "nobody": "– niemand –",
     "lastReview": "Letzte Prüfung",

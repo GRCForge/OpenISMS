@@ -1,66 +1,66 @@
 {
   "title": "NIS-2 · Art. 21 Sicherheitsmaßnahmen",
-  "subtitle": "Netzwerk- und Informationssicherheitsrichtlinie 2 · {{count}} Maßnahmen",
+  "subtitle": "Network and Information Security Directive 2 · {{count}} Maßnahmen",
   "status": {
-    "not_started": "Öffnen",
-    "in_progress": "In Bearbeitung",
-    "implemented": "Implementiert",
+    "not_started": "Offen",
+    "in_progress": "In Umsetzung",
+    "implemented": "Umgesetzt",
     "not_applicable": "Nicht anwendbar"
   },
   "stats": {
     "total": "Gesamt",
-    "implemented": "Implementiert",
-    "inProgress": "In Bearbeitung",
-    "open": "Öffnen",
+    "implemented": "Umgesetzt",
+    "inProgress": "In Umsetzung",
+    "open": "Offen",
     "applicable": "Anwendbar",
     "rate": "Erfüllungsquote",
     "maturity": "Reifegrad {{level}} von 5"
   },
   "entity": {
     "essential": {
-      "title": "Wesentliche Entitäten (Anhang I)",
-      "description": "Energie, Transport, Banken, Finanzmarktinfrastruktur, Gesundheit, Trinkwasser, digitale Infrastruktur, IKT-Dienstleistungen, Raum, öffentliche Verwaltung."
+      "title": "Wesentliche Einrichtungen (Anhang I)",
+      "description": "Energie, Transport, Bankwesen, Finanzmarktinfrastruktur, Gesundheitswesen, Trinkwasser, Abwasser, digitale Infrastruktur, IKT-Dienstleistungen, Weltraum, öffentliche Verwaltung."
     },
     "important": {
-      "title": "Wichtige Entitäten (Anhang II)",
-      "description": "Post- und Kurierdienstleistungen, Abfallbewirtschaftung, Chemikalien, Lebensmittel, Herstellung, digitale Dienstleistungen, Forschung. Alle Maßnahmen gemäß Artikel 21 gelten für beide Kategorien."
+      "title": "Wichtige Einrichtungen (Anhang II)",
+      "description": "Post- und Kurierdienste, Abfallwirtschaft, Chemie, Lebensmittel, verarbeitendes Gewerbe, digitale Dienste, Forschung. Alle Art.-21-Maßnahmen gelten für beide Kategorien."
     }
   },
   "filter": {
-    "searchPlaceholder": "Artikelreferenz, Titel oder Kategorie...",
+    "searchPlaceholder": "Artikel-Referenz, Titel oder Kategorie suchen...",
     "allStatus": "Alle Status",
     "allCategories": "Alle Kategorien",
     "onlyApplicable": "Nur anwendbare"
   },
   "table": {
     "article": "Artikel",
-    "measure": "Messen",
+    "measure": "Maßnahme",
     "status": "Status",
-    "deadline": "Deadline",
+    "deadline": "Frist",
     "lastReview": "Letzte Prüfung",
-    "measureCount": "{{count}} Messungen",
+    "measureCount": "{{count}} Maßnahmen",
     "obligation": "Pflicht"
   },
   "description": {
     "show": "Beschreibung anzeigen",
     "hide": "Beschreibung ausblenden",
-    "evidence": "Beweise: ",
+    "evidence": "Nachweis: ",
     "references": "Quellen"
   },
   "empty": {
-    "title": "Noch keine NIS-2-Maßnahmen",
-    "description": "Laden Sie den integrierten NIS-2-Katalog (Art. 21), um mit der Umsetzung und Nachverfolgung zu beginnen.",
-    "loadButton": "NIS-2 Katalog laden",
+    "title": "Noch keine NIS-2-Maßnahmen vorhanden",
+    "description": "Laden Sie den integrierten NIS-2-Katalog (Art. 21), um mit der Umsetzungsverfolgung zu beginnen.",
+    "loadButton": "NIS-2-Katalog laden",
     "loading": "Katalog wird geladen..."
   },
-  "filterEmpty": "Keine Messungen entsprechen den Filterkriterien.",
+  "filterEmpty": "Keine Maßnahmen entsprechen den Filterkriterien.",
   "modal": {
-    "status": "Implementierungsstatus",
+    "status": "Umsetzungsstatus",
     "responsible": "Verantwortliche Person",
     "nobody": "– niemand –",
-    "evidence": "Beweise",
-    "evidencePlaceholder": "Verweis auf Dokumente, Richtlinien oder Maßnahmen",
-    "deadline": "Deadline",
+    "evidence": "Nachweis / Evidence",
+    "evidencePlaceholder": "Referenz auf Dokumente, Richtlinien oder Maßnahmen",
+    "deadline": "Frist (Deadline)",
     "lastReview": "Letzte Prüfung",
     "notes": "Notizen",
     "cancel": "Abbrechen",
@@ -79,7 +79,7 @@
     "incidentResponse": "Vorfallbewältigung",
     "businessContinuity": "Business Continuity",
     "supplychainSecurity": "Lieferkettensicherheit",
-    "acquisitionSecurity": "Sicherheit im Erwerb",
+    "acquisitionSecurity": "Sicherheit beim Erwerb",
     "measureEffectiveness": "Wirksamkeit von Maßnahmen",
     "cyberHygiene": "Cyberhygiene & Schulungen",
     "cryptography": "Kryptografie",
@@ -94,56 +94,56 @@
   },
   "measures": {
     "Art. 21(2)(a)": {
-      "title": "Richtlinien zur Risikoanalyse und Sicherheit des Informationssystems",
+      "title": "Konzepte für die Risikoanalyse und die Sicherheit von Informationssystemen",
       "description": "Festlegung und Umsetzung von Richtlinien zur Risikoanalyse und Sicherheit des Informationssystems."
     },
     "Art. 21(2)(b)": {
-      "title": "Vorfall-Behandlung",
+      "title": "Bewältigung von Sicherheitsvorfällen",
       "description": "Richtlinien und Verfahren für die Behandlung von Vorfällen (Prävention, Erkennung und Reaktion)."
     },
     "Art. 21(2)(c)": {
-      "title": "Business Continuity und Krisenmanagement",
-      "description": "Maßnahmen für die Kontinuität der Unternehmen wie das Backup-Management und die Katastrophenerholung und das Krisenmanagement."
+      "title": "Aufrechterhaltung des Betriebs und Krisenmanagement",
+      "description": "Maßnahmen zur Aufrechterhaltung des Betriebs, etwa Backup-Management und Wiederherstellung nach einem Notfall, sowie Krisenmanagement."
     },
     "Art. 21(2)(d)": {
-      "title": "Versorgungskettensicherheit",
-      "description": "Die Sicherheit der Lieferkette, einschließlich sicherheitsbezogener Aspekte in Bezug auf die Beziehungen zwischen jedem Unternehmen und seinen direkten Lieferanten oder Dienstleistern."
+      "title": "Sicherheit der Lieferkette",
+      "description": "Sicherheit der Lieferkette einschließlich sicherheitsbezogener Aspekte der Beziehungen zwischen den einzelnen Einrichtungen und ihren unmittelbaren Anbietern oder Diensteanbietern."
     },
     "Art. 21(2)(e)": {
-      "title": "Sicherheit bei Akquisition, Entwicklung und Wartung",
-      "description": "Sicherheit bei der Erfassung, Entwicklung und Wartung von Netz- und Informationssystemen, einschließlich Umgang mit Schwachstellen und Offenlegung."
+      "title": "Sicherheit bei Erwerb, Entwicklung und Wartung",
+      "description": "Sicherheit bei Erwerb, Entwicklung und Wartung von Netz- und Informationssystemen, einschließlich Management und Offenlegung von Schwachstellen."
     },
     "Art. 21(2)(f)": {
       "title": "Bewertung der Wirksamkeit von Risikomanagement-Maßnahmen",
-      "description": "Richtlinien und Verfahren zur Bewertung der Wirksamkeit von Maßnahmen des Risikomanagements im Bereich der Cybersicherheit."
+      "description": "Konzepte und Verfahren zur Bewertung der Wirksamkeit von Risikomanagementmaßnahmen im Bereich der Cybersicherheit."
     },
     "Art. 21(2)(g)": {
-      "title": "Cyber-Hygiene und -Schulung",
-      "description": "Grundlegende Cyber-Hygienepraktiken und Cyber-Sicherheits-Training."
+      "title": "Cyberhygiene und Schulungen",
+      "description": "Grundlegende Verfahren der Cyberhygiene und Schulungen zur Cybersicherheit."
     },
     "Art. 21(2)(h)": {
-      "title": "Verwendung von Kryptographie und Verschlüsselung",
+      "title": "Einsatz von Kryptografie und Verschlüsselung",
       "description": "Konzepte und Verfahren für den Einsatz von Kryptografie und gegebenenfalls Verschlüsselung."
     },
     "Art. 21(2)(i)": {
-      "title": "Personalsicherheit, Zugangskontrolle und Vermögensverwaltung",
-      "description": "Personalsicherheit, Zugangskontrollpolitik und Vermögensverwaltung."
+      "title": "Personalsicherheit, Zugriffskontrolle und Asset-Management",
+      "description": "Sicherheit des Personals, Konzepte für die Zugriffskontrolle und Management von Anlagen."
     },
     "Art. 21(2)(j)": {
       "title": "Multi-Faktor-Authentifizierung und gesicherte Kommunikation",
-      "description": "Einsatz von Multi-Faktor-Authentifizierung oder kontinuierlichen Authentifizierungslösungen, gesicherte Sprach-, Video- und Textkommunikation und gesicherte Notfall-Kommunikationssysteme innerhalb der Organisation, wo es angebracht ist."
+      "description": "Verwendung von Lösungen zur Multi-Faktor-Authentifizierung oder kontinuierlichen Authentifizierung, gesicherte Sprach-, Video- und Textkommunikation sowie gegebenenfalls gesicherte Notfallkommunikationssysteme innerhalb der Einrichtung."
     },
     "Art. 23(1)": {
-      "title": "Frühe Warnung für signifikante Vorfälle (innerhalb von 24h)",
-      "description": "Einreichung einer Frühwarnung ohne unnötige Verzögerung, und in jedem Fall innerhalb von 24 Stunden nach Kenntnis des bedeutenden Vorfalls."
+      "title": "Frühwarnung bei erheblichen Sicherheitsvorfällen (innerhalb von 24 h)",
+      "description": "Übermittlung einer Frühwarnung unverzüglich, in jedem Fall aber innerhalb von 24 Stunden nach Kenntnisnahme des erheblichen Sicherheitsvorfalls."
     },
     "Art. 23(2)": {
-      "title": "Ticket Benachrichtigung (innerhalb von 72 Stunde)",
-      "description": "Einreichung einer Meldung ohne unnötige Verzögerung, und in jedem Fall innerhalb von 72 Stunden nach Kenntnis des bedeutenden Vorfalls."
+      "title": "Meldung des Sicherheitsvorfalls (innerhalb von 72 h)",
+      "description": "Übermittlung einer Meldung über den Sicherheitsvorfall unverzüglich, in jedem Fall aber innerhalb von 72 Stunden nach Kenntnisnahme des erheblichen Sicherheitsvorfalls."
     },
     "Art. 23(4)": {
-      "title": "Abschlussbericht (spätestens einen Monat nach Benachrichtigung)",
-      "description": "Vorlage eines Abschlussberichts spätestens einen Monat nach Einreichung der Vorfallbenachrichtigung."
+      "title": "Abschlussbericht (spätestens einen Monat nach der Meldung)",
+      "description": "Übermittlung eines Abschlussberichts spätestens einen Monat nach Übermittlung der Meldung des Sicherheitsvorfalls."
     }
   },
   "obligation": {

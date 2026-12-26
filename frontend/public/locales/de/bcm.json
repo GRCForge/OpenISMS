@@ -10,16 +10,16 @@
     "approved": "Genehmigt"
   },
   "exerciseType": {
-    "tabletop": "Tischtop Übung",
+    "tabletop": "Tabletop-Übung",
     "simulation": "Simulation",
-    "technical_recovery": "Technische Wiederherstellung",
-    "full_failover": "Voller Fehler"
+    "technical_recovery": "Technischer Wiederanlauf",
+    "full_failover": "Voll-Failover"
   },
   "exerciseResult": {
     "pending": "Ausstehend",
-    "passed": "Übergeben",
-    "passed_with_findings": "Mit Findungen übergeben",
-    "failed": "Fehler"
+    "passed": "Bestanden",
+    "passed_with_findings": "Bestanden mit Findings",
+    "failed": "Nicht bestanden"
   },
   "errors": {
     "saveError": "Fehler beim Speichern",
@@ -34,12 +34,12 @@
     "exercises": "BCM – Übungsprotokoll"
   },
   "subtitle": {
-    "processes": "Business Continuity Management – kritische Geschäftsprozesse und Wiederherstellungsstrategien · {{count}} Einträge",
-    "exercises": "Notfall- und Wiederherstellungsübungen · {{count}} Einträge"
+    "processes": "Business Continuity Management – kritische Geschäftsprozesse und Wiederanlaufstrategien · {{count}} Einträge",
+    "exercises": "Notfall- und Wiederanlaufübungen · {{count}} Einträge"
   },
   "button": {
-    "addProcess": "Log-Prozess",
-    "addExercise": "Log Übung",
+    "addProcess": "Prozess erfassen",
+    "addExercise": "Übung erfassen",
     "cancel": "Abbrechen",
     "saving": "Speichern...",
     "update": "Aktualisieren",
@@ -54,22 +54,22 @@
     "critical": "Kritische Prozesse",
     "testOverdue": "Test überfällig",
     "approved": "Genehmigt",
-    "exercisesTotal": "Gesamte Übungen",
-    "passed": "Übergeben",
-    "withFindings": "Mit Funden",
-    "failed": "Fehler"
+    "exercisesTotal": "Übungen gesamt",
+    "passed": "Bestanden",
+    "withFindings": "Mit Findings",
+    "failed": "Nicht bestanden"
   },
   "filter": {
-    "searchPlaceholder": "Suche Prozess oder Wiederherstellungsstrategie...",
-    "allCriticalities": "Alle Kritiken",
+    "searchPlaceholder": "Prozess oder Wiederanlaufstrategie suchen...",
+    "allCriticalities": "Alle Kritikalitäten",
     "allStatus": "Alle Status"
   },
   "table": {
-    "process": "Verarbeiten",
-    "criticality": "Kritik",
+    "process": "Prozess",
+    "criticality": "Kritikalität",
     "rto_rpo": "RTO / RPO",
     "status": "Status",
-    "owner": "Besitzer",
+    "owner": "Verantwortlich",
     "nextTest": "Nächster Test",
     "title": "Titel",
     "exerciseType": "Übungsart",
@@ -80,41 +80,41 @@
   "noExercises": "Keine Übungen gefunden",
   "modal": {
     "editExercise": "Übung bearbeiten",
-    "addExercise": "Log Übung",
+    "addExercise": "Übung erfassen",
     "editProcess": "BCM-Prozess bearbeiten",
-    "addProcess": "BCM-Prozess protokollieren"
+    "addProcess": "BCM-Prozess erfassen"
   },
   "form": {
     "titleRequired": "Titel *",
-    "titlePlaceholder": "z. B. Disaster-Recovery-Datenträgerausfall",
+    "titlePlaceholder": "z. B. Notfallübung Rechenzentrumsausfall",
     "exerciseType": "Übungsart",
-    "process": "Verarbeiten",
+    "process": "Prozess",
     "noProcess": "— Kein Prozess —",
     "exerciseDate": "Übungsdatum",
     "result": "Ergebnis",
     "participants": "Teilnehmer",
-    "participantsPlaceholder": "z. B. IT-Team, Notruftruppe, Business Units",
-    "findings": "Findungen",
-    "findingsPlaceholder": "Identifizierte Schwachstellen und Erkenntnisse",
-    "actions": "Aktionen",
-    "actionsPlaceholder": "Abgeleitete Verbesserungsaktionen",
+    "participantsPlaceholder": "z. B. IT-Team, Notfallstab, Fachbereiche",
+    "findings": "Findings",
+    "findingsPlaceholder": "Festgestellte Schwachstellen und Auffälligkeiten",
+    "actions": "Maßnahmen",
+    "actionsPlaceholder": "Abgeleitete Verbesserungsmaßnahmen",
     "notes": "Notizen",
     "processNameRequired": "Prozessname *",
-    "processNamePlaceholder": "z. B. Auftragsabwicklung, IT-Notfall-Operationen",
+    "processNamePlaceholder": "z. B. Auftragsabwicklung, IT-Notfallbetrieb",
     "description": "Beschreibung",
     "descriptionPlaceholder": "Kurzbeschreibung des Geschäftsprozesses",
-    "criticality": "Kritik",
+    "criticality": "Kritikalität",
     "status": "Status",
-    "rto": "RTO (Hours)",
-    "rtoPlaceholder": "Recovery-Time Ziel in Stunden",
-    "rpo": "RPO (Hours)",
-    "rpoPlaceholder": "Erholungspunkt Ziel in Stunden",
+    "rto": "RTO (Stunden)",
+    "rtoPlaceholder": "Recovery Time Objective in Stunden",
+    "rpo": "RPO (Stunden)",
+    "rpoPlaceholder": "Recovery Point Objective in Stunden",
     "owner": "Verantwortliche Person",
     "noOwner": "– niemand –",
     "dependencies": "Abhängigkeiten",
     "dependenciesPlaceholder": "Systeme, Ressourcen und Prozesse, von denen dieser Prozess abhängt",
-    "recoveryStrategy": "Wiederherstellungsstrategie",
-    "recoveryStrategyPlaceholder": "Beschreibung der Notfall- und Wiedereinziehungsverfahren",
+    "recoveryStrategy": "Wiederanlaufstrategie",
+    "recoveryStrategyPlaceholder": "Beschreibung der Notfall- und Wiederanlaufmaßnahmen",
     "lastTest": "Letzter Test",
     "nextTest": "Nächster Test"
   },

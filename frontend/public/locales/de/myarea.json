@@ -1,31 +1,31 @@
 {
   "title": "Mein Bereich",
   "welcome": "Willkommen, {{name}}",
-  "openItems": "{{count}} offene Elemente",
-  "noPasskey": "Kein Passwort",
+  "openItems": "{{count}} offene Punkte",
+  "noPasskey": "Kein Passkey",
   "employee": {
-    "title": "Meine Trainings",
-    "subtitle": "Hier siehst du einen Überblick über deine abgeschlossenen Trainings. Du kannst Einträge bewerten, wenn du ein anderes Training besucht hast oder die Informationen falsch sind.",
-    "required": "Benötigt",
-    "completedAt": "Abgeschlossen am:",
+    "title": "Meine Schulungen",
+    "subtitle": "Hier sehen Sie eine Übersicht Ihrer absolvierten Schulungen. Sie können Einträge beanstanden, falls Sie an einer anderen Schulung teilgenommen haben oder die Angaben fehlerhaft sind.",
+    "required": "Pflicht",
+    "completedAt": "Absolviert am:",
     "expiresAt": "Gültig bis:",
-    "contested": "Gefecht",
-    "contest": "Wettbewerb",
-    "empty": "Keine Trainingseinträge gefunden",
-    "emptyDescription": "Es wurden noch keine Schulungsteilnehmer für Ihr Konto registriert."
+    "contested": "Beanstandet",
+    "contest": "Beanstanden",
+    "empty": "Keine Schulungseinträge vorhanden",
+    "emptyDescription": "Es wurden noch keine Schulungsteilnahmen für Ihr Konto hinterlegt."
   },
   "contestModal": {
-    "title": "Training Rekord des Wettbewerbs",
-    "hint": "Wenn Sie nicht an diesem Training teilgenommen haben, ist das Datum falsch, oder Sie haben eine andere Ausbildung besucht, können Sie dies hier erklären. Ein Compliance-Offizier wird Ihre Anfrage überprüfen.",
-    "hintTitle": "Hinweis zu Wettbewerben",
-    "selectedTraining": "Ausgewähltes Training",
+    "title": "Schulungsteilnahme beanstanden",
+    "hint": "Falls Sie an dieser Schulung nicht teilgenommen haben, das Datum falsch ist oder Sie eine andere Schulung besucht haben, können Sie dies hier begründen. Ein Compliance-Mitarbeiter prüft Ihre Anfrage.",
+    "hintTitle": "Hinweis zur Beanstandung",
+    "selectedTraining": "Ausgewählte Schulung",
     "registeredDate": "Registriertes Datum:",
-    "reasonLabel": "Begründung / Korrekturnotiz",
+    "reasonLabel": "Begründung / Korrekturhinweis",
     "reasonRequired": "*",
-    "reasonPlaceholder": "z.B. \"Ich habe zu diesem Zeitpunkt nicht an dieser Ausbildung teilgenommen, sondern stattdessen an der Data Protection Training B teilgenommen.\"",
+    "reasonPlaceholder": "z. B. 'Ich habe an diesem Tag nicht an dieser Schulung teilgenommen, sondern an der Datenschutz-Schulung B.'",
     "cancel": "Abbrechen",
-    "submit": "Wettbewerb abschicken",
-    "submitting": "Wird gesendet..."
+    "submit": "Beanstandung absenden",
+    "submitting": "Wird übermittelt..."
   },
   "tasks": {
     "title": "Meine Aufgaben",
@@ -33,14 +33,14 @@
     "allTasks": "Alle Aufgaben",
     "manageAll": "Alle Aufgaben verwalten",
     "empty": "Keine offenen Aufgaben",
-    "emptyDescription": "Super! Alles getan.",
+    "emptyDescription": "Super! Alles erledigt.",
     "overdueWarning_one": "{{count}} Aufgabe überfällig",
-    "overdueWarning_other": "{{count}} überfällige Aufgaben",
-    "overdueSuffix": "⚠ Überfällig",
+    "overdueWarning_other": "{{count}} Aufgaben überfällig",
+    "overdueSuffix": "⚠ Überfällig ·",
     "dueLabel": "Fällig",
     "markDone": "Als erledigt markieren",
-    "setInProgress": "Setze in Bearbeitung",
-    "done": "Fertig"
+    "setInProgress": "In Bearbeitung setzen",
+    "done": "Erledigt"
   },
   "priority": {
     "critical": "Kritisch",
@@ -49,30 +49,30 @@
     "low": "Niedrig"
   },
   "sections": {
-    "title": "Aktion erforderlich",
-    "showMore": "+{{count}} mehr → Alle anzeigen"
+    "title": "Handlungsbedarf",
+    "showMore": "+{{count}} weitere → Alle anzeigen"
   },
   "allClear": {
-    "title": "Alles klar",
-    "description": "Keine offenen Aufgaben oder Aktionselemente für Ihre Rolle."
+    "title": "Alles im grünen Bereich",
+    "description": "Keine offenen Aufgaben oder Handlungsbedarfe für Ihre Rolle."
   },
   "passkey": {
-    "title": "Kein Passwort konfiguriert",
-    "description": "Verbessern Sie Ihre Kontosicherheit mit einem Passwort. Klicken Sie auf Ihr Profilbild und wählen Sie \"Passwort hinzufügen\"."
+    "title": "Kein Passkey hinterlegt",
+    "description": "Erhöhen Sie die Sicherheit Ihres Kontos mit einem Passkey. Klicken Sie auf Ihr Profilbild und wählen Sie „Passkey hinzufügen“."
   },
   "roles": {
-    "admin": "Systemadministrator",
-    "assessor": "Auditor & Assessor",
+    "admin": "System-Administrator",
+    "assessor": "Auditor & Bewerter",
     "it-staff": "IT-Mitarbeiter",
     "dpo": "Datenschutzbeauftragter",
-    "owner": "Asset-Besitzer",
+    "owner": "Asset-Verantwortlicher",
     "viewer": "Gast",
     "employee": "Mitarbeiter",
     "none": "Keine Rolle"
   },
   "toast": {
-    "contestSuccess": "Wettbewerb erfolgreich eingereicht.",
-    "contestError": "Fehler beim Senden des Wettbewerbs.",
+    "contestSuccess": "Beanstandung erfolgreich eingereicht.",
+    "contestError": "Fehler beim Einreichen der Beanstandung.",
     "taskError": "Fehler beim Aktualisieren der Aufgabe"
   }
 }

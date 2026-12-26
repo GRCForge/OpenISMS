@@ -1,6 +1,6 @@
 {
   "riskLabels": {
-    "low": "Niedrig",
+    "low": "Gering",
     "medium": "Mittel",
     "high": "Hoch",
     "critical": "Kritisch"
@@ -9,47 +9,47 @@
     "public": "Öffentlich",
     "internal": "Intern",
     "confidential": "Vertraulich",
-    "secret": "Geheimnis"
+    "secret": "Geheim"
   },
   "treatmentLabels": {
-    "mitigate": "Abmildern",
+    "mitigate": "Reduzieren",
     "accept": "Akzeptieren",
-    "transfer": "Überweisung",
+    "transfer": "Übertragen",
     "avoid": "Vermeiden"
   },
   "riskStatusLabels": {
-    "open": "Öffnen",
-    "in_treatment": "In der Behandlung",
+    "open": "Offen",
+    "in_treatment": "In Behandlung",
     "accepted": "Akzeptiert",
     "closed": "Geschlossen"
   },
   "toast": {
-    "loadError": "Fehler beim Laden von {{count}} Datenbereichen.",
-    "success": "Management-Überprüfung genehmigt",
+    "loadError": "{{count}} Datenbereiche konnten nicht geladen werden.",
+    "success": "Management-Review freigegeben",
     "error": "Fehler"
   },
   "healthStatus": {
     "good": "Gut",
-    "needsImprovement": "Benötigt Verbesserungen",
+    "needsImprovement": "Verbesserungsbedarf",
     "critical": "Kritisch",
     "unavailable": "Nicht ermittelbar"
   },
   "controlPieLabels": {
-    "implemented": "Implementiert",
+    "implemented": "Umgesetzt",
     "planned": "Geplant",
     "na": "N/A"
   },
   "taskPieLabels": {
-    "open": "Öffnen",
+    "open": "Offen",
     "inProgress": "In Bearbeitung",
-    "done": "Abgeschlossen"
+    "done": "Erledigt"
   },
   "excel": {
     "headers": {
-      "kpi": "KPI",
+      "kpi": "Kennzahl",
       "value": "Wert",
-      "note": "Notiz",
-      "ref": "Referenz",
+      "note": "Hinweis",
+      "ref": "Ref",
       "title": "Titel",
       "inherentRisk": "Inhärentes Risiko",
       "treatment": "Behandlung",
@@ -58,24 +58,24 @@
       "type": "Typ",
       "classification": "Klassifizierung",
       "riskLevel": "Risiko-Level",
-      "owner": "Besitzer"
+      "owner": "Owner"
     },
     "summary": {
       "healthScore": "ISMS Health Score",
-      "totalAssets": "Gesamte Assets",
-      "assessedAssets": "Bewertete Assets",
+      "totalAssets": "Erfasste Assets",
+      "assessedAssets": "Assets bewertet",
       "criticalRisks": "Kritische Risiken",
-      "immediateMeasures": "Sofortige Maßnahmen",
+      "immediateMeasures": "Sofortmaßnahmen",
       "highRisks": "Hohe Risiken",
       "openRisks": "Offene Risiken (Register)",
-      "controlImplementation": "Steuerungsimplementierung",
-      "overdueReviews": "Überfällige Bewertungen",
-      "openIncidents": "Offene Störungen",
-      "mttr": "MTTR (Days)",
+      "controlImplementation": "Control-Umsetzung",
+      "overdueReviews": "Überfällige Reviews",
+      "openIncidents": "Offene Vorfälle",
+      "mttr": "MTTR (Tage)",
       "last90days": "letzte 90 Tage",
-      "taskCompletionRate": "Aufgabenabschlussrate",
-      "activeVvt": "Aktive VVT-Einträge",
-      "dsfaRequired": "{{count}} DPIA-erforderlich",
+      "taskCompletionRate": "Aufgaben-Erledigungsrate",
+      "activeVvt": "VVT-Einträge aktiv",
+      "dsfaRequired": "{{count}} DSFA-pflichtig",
       "reportDate": "Berichtsdatum",
       "rmOverdueReviews": "Risikoprüfungen überfällig",
       "rmKriBreaches": "Risiken mit KRI-Überschreitung",
@@ -87,50 +87,50 @@
     },
     "notAssessed": "Nicht bewertet",
     "sheets": {
-      "summary": "Management Zusammenfassung",
-      "assets": "Asset Register",
-      "risks": "Risiko-Register"
+      "summary": "Managementübersicht",
+      "assets": "Asset-Register",
+      "risks": "Risikoregister"
     }
   },
   "tabs": {
     "overview": "Übersicht",
-    "trends": "Trends",
+    "trends": "Entwicklung",
     "details": "Details"
   },
   "header": {
-    "title": "Managementbericht",
-    "asOf": "Ab {{date}}",
-    "released": "Veröffentlichter {{date}}",
-    "signOff": "Bewertung genehmigen",
+    "title": "Management Report",
+    "asOf": "Stand {{date}}",
+    "released": "Freigegeben {{date}}",
+    "signOff": "Review freigeben",
     "reloadTitle": "Daten neu laden",
     "refresh": "Aktualisieren",
     "excelExport": "Excel-Export"
   },
   "overview": {
-    "controls": "Steuerelemente",
-    "assessment": "Prüfung"
+    "controls": "Maßnahmen",
+    "assessment": "Bewertung"
   },
   "kpis": {
     "openHighRisks": {
-      "label": "Hohe Risiken öffnen",
+      "label": "Offene Hochrisiken",
       "sub": "{{critical}} kritisch · {{high}} hoch"
     },
     "controlImplementation": {
-      "label": "Steuerungsimplementierung"
+      "label": "Control-Umsetzung"
     },
     "assetAssessment": {
       "label": "Asset-Bewertung"
     },
     "overdueReviews": {
-      "label": "Überfällige Bewertungen"
+      "label": "Überfällige Reviews"
     },
     "openIncidents": {
-      "label": "Offene Störungen",
+      "label": "Offene Vorfälle",
       "sub": "{{count}} gesamt"
     },
     "mttr": {
-      "label": "MTTR (Days)",
-      "sub": "Ø Auflösungszeit (90d)"
+      "label": "MTTR (Tage)",
+      "sub": "Ø Entstörungszeit (90d)"
     },
     "tasksCompleted": {
       "label": "Aufgaben erledigt",
@@ -141,7 +141,7 @@
     },
     "vvtEntries": {
       "label": "VVT-Einträge",
-      "sub": "{{count}} DPIA-erforderlich"
+      "sub": "{{count}} DSFA-pflichtig"
     }
   },
   "charts": {
@@ -150,85 +150,85 @@
       "empty": "Keine Bewertungen"
     },
     "controlStatus": {
-      "title": "Kontrollstatus",
-      "empty": "Keine Steuerelemente"
+      "title": "Maßnahmen-Status",
+      "empty": "Keine Maßnahmen"
     },
     "taskStatus": {
-      "title": "Aufgabenstatus",
+      "title": "Aufgaben-Status",
       "empty": "Keine Aufgaben"
     }
   },
   "alerts": {
-    "expiringAcceptances": "Abgelaufene Risikoabnahmen (≤ 60 Tage)",
+    "expiringAcceptances": "Risikoakzeptanzen ablaufend (≤ 60 Tage)",
     "until": "bis {{date}}",
     "today": "Heute!",
-    "elevatedRiskAssets": "Vermögenswerte mit erhöhtem Risiko",
+    "elevatedRiskAssets": "Assets mit erhöhtem Risiko",
     "assetFallback": "Asset",
     "manualKpis": "Manuelle KPIs"
   },
   "kpiStatus": {
-    "onTarget": "Am Ziel",
+    "onTarget": "Im Ziel",
     "warning": "Warnung",
     "critical": "Kritisch"
   },
-  "kpis.target": "Target: {{target}}",
+  "kpis.target": "Ziel: {{target}}",
   "trends": {
-    "noData": "Keine Trenddaten verfügbar",
-    "noDataSub": "Daten werden automatisch ausgefüllt, wenn mehr Einträge hinzugefügt werden."
+    "noData": "Keine Trend-Daten verfügbar",
+    "noDataSub": "Daten werden mit zunehmenden Einträgen automatisch befüllt."
   },
   "trendCharts": {
-    "incidentsAndRisks": "Störungen & neue Risiken — letzte 12 Monate",
-    "incidents": "Störungen",
-    "criticalIncidents": "Kritische Störungen",
+    "incidentsAndRisks": "Vorfälle & neue Risiken — letzte 12 Monate",
+    "incidents": "Vorfälle",
+    "criticalIncidents": "Kritische Vorfälle",
     "newRisks": "Neue Risiken",
     "newAssets": "Neue Assets",
-    "completedTasks": "Abgeschlossen",
+    "completedTasks": "Erledigt",
     "newAssetsTitle": "Neue Assets pro Monat",
     "completedTasksTitle": "Erledigte Aufgaben pro Monat",
     "current": "Aktuell: {{value}}",
-    "targetLabel": "Target: {{target}}",
-    "targetRefLine": "Target {{target}}"
+    "targetLabel": "Ziel: {{target}}",
+    "targetRefLine": "Ziel {{target}}"
   },
   "details": {
     "nis2AssetsTitle": "NIS-2-relevante Assets ({{count}})",
     "notAssessed": "Nicht bewertet",
-    "privacyOverview": "Datenschutzübersicht (Art. 30 GDPR)",
-    "riskAcceptancesTitle": "Risiko-Akzeptanz (SBF)",
+    "privacyOverview": "Datenschutz-Übersicht (Art. 30 DSGVO)",
+    "riskAcceptancesTitle": "Risikoakzeptanzen (SBF)",
     "untilLabel": "bis {{date}}",
-    "overdueAssessmentsTitle": "Überfällige Sicherheitsprüfungen",
+    "overdueAssessmentsTitle": "Überfällige Sicherheitsbewertungen",
     "due": "Fällig: {{date}}",
-    "daysOverdue": "{{count}} Tage verspätet",
+    "daysOverdue": "{{count}} Tage überfällig",
     "overdueLabel": "Überfällig"
   },
   "privacy": {
     "processingActivities": {
-      "label": "Verarbeitende Aktivitäten",
+      "label": "Verarbeitungstätigkeiten",
       "sub": "{{count}} aktiv"
     },
     "specialCategories": {
-      "label": "Art. 9 — Sonderkategorien",
+      "label": "Art. 9 — Besondere Kategorien",
       "sub": "Erhöhte Schutzpflicht"
     },
     "thirdCountryTransfers": {
-      "label": "Transfers in Drittländer",
-      "sub": "Art. 44 DPR"
+      "label": "Drittlandübermittlungen",
+      "sub": "Art. 44 DSGVO"
     },
     "dsfaRequired": {
-      "label": "DPIA-erforderlich (Art. 35)",
-      "sub": "Folgenabschätzung zum Datenschutz"
+      "label": "DSFA-pflichtig (Art. 35)",
+      "sub": "Datenschutz-Folgenabschätzung"
     },
-    "dsfaRequiredTitle": "DPIA-erforderliche Aktivitäten (Art. 35)"
+    "dsfaRequiredTitle": "DSFA-pflichtige Tätigkeiten (Art. 35)"
   },
   "signOffModal": {
-    "title": "Genehmigung zum Management Review",
-    "description": "Sie bestätigen hiermit die Anerkennung des aktuellen Managementberichts gemäß ISO 27001 Abs. 9.3.",
-    "reportDate": "Berichtsdatum: {{date}}",
+    "title": "Management-Review Freigabe",
+    "description": "Hiermit bestätigen Sie die Kenntnisnahme des aktuellen Management-Reports gemäß ISO 27001 Kap. 9.3.",
+    "reportDate": "Berichtsstand: {{date}}",
     "healthScore": "ISMS Health Score: {{score}}/100 — {{label}}",
-    "notes": "Notizen (optional)",
-    "placeholder": "Entscheidungen, Aktionen, Kommentare...",
+    "notes": "Anmerkungen (optional)",
+    "placeholder": "Beschlüsse, Maßnahmen, Kommentare...",
     "cancel": "Abbrechen",
     "saving": "Speichern...",
-    "approve": "Bestätigen"
+    "approve": "Freigabe erteilen"
   },
   "healthScore": "ISMS Health Score"
 }
