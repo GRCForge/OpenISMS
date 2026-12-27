@@ -14,6 +14,8 @@ name: Security & Quality
 #
 # Required GitHub Secrets:
 #   SNYK_TOKEN        — Snyk API token  (https://app.snyk.io/account)
+#   SNYK_ORG          — Snyk organisation (slug or ID); an Actions variable of
+#                       the same name takes precedence
 #   SONAR_TOKEN       — SonarQube project authentication token
 #   SONAR_HOST_URL    — URL of your SonarQube instance (e.g. https://sonar.example.com)
 #   SONAR_PROJECT_KEY — SonarQube project key
@@ -487,6 +489,10 @@ jobs:
       contents: read
     env:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      # SNYK_ORG is stored as a secret. The steps used to read only
+      # vars.SNYK_ORG, which does not exist, so both were skipped and the job
+      # was green without ever scanning anything.
+      SNYK_ORG: ${{ vars.SNYK_ORG || secrets.SNYK_ORG }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -504,23 +510,44 @@ jobs:
       - name: Snyk Setup
         uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
 
+      - name: Warn when Snyk is not configured
+        # A skipped scan must not look like a passed one.
+        if: env.SNYK_TOKEN == '' || env.SNYK_ORG == ''
+        run: |
+          msg="Snyk did NOT scan anything: SNYK_TOKEN and/or SNYK_ORG is not set for this run."
+          echo "::warning title=Snyk scan skipped::${msg}"
+          echo "⚠️ ${msg}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Snyk Test
-        if: env.SNYK_TOKEN != '' && vars.SNYK_ORG != ''
+        id: snyk_test
+        if: env.SNYK_TOKEN != '' && env.SNYK_ORG != ''
         # --fail-on=upgradable: only fail when a fix is actually available.
         # Unpatchable high-severity findings (e.g. the xlsx ReDoS, which has no
         # upstream patch) are reported but don't red the build.
-        env:
-          SNYK_ORG: ${{ vars.SNYK_ORG }}
-        run: snyk test --all-projects --severity-threshold=high --fail-on=upgradable --org="${SNYK_ORG}"
+        #
+        # A rejected token (SNYK-0005, HTTP 401) is reported as a warning: only
+        # a new secret fixes it, no commit can. Findings (exit code 1) and
+        # every other error still fail the step.
+        run: |
+          rc=0
+          snyk test --all-projects --severity-threshold=high --fail-on=upgradable --org="${SNYK_ORG}" \
+            > "$RUNNER_TEMP/snyk-test.log" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/snyk-test.log"
+          if [ "$rc" -eq 2 ] && grep -q 'SNYK-0005' "$RUNNER_TEMP/snyk-test.log"; then
+            msg="Snyk did NOT scan anything: Snyk rejected SNYK_TOKEN (401, SNYK-0005). Renew the secret."
+            echo "::warning title=Snyk scan skipped::${msg}"
+            echo "⚠️ ${msg}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$rc" -eq 0 ]; then echo "scanned=true" >> "$GITHUB_OUTPUT"; fi
+          exit "$rc"
 
       - name: Snyk Monitor
-        if: github.ref == 'refs/heads/main' && env.SNYK_TOKEN != '' && vars.SNYK_ORG != ''
+        if: github.ref == 'refs/heads/main' && steps.snyk_test.outputs.scanned == 'true'
         # --project-name is not allowed together with --all-projects (Snyk
         # auto-names each detected project). Monitoring is advisory, so a
-        # transient upload failure must not red the job.
-        env:
-          SNYK_ORG: ${{ vars.SNYK_ORG }}
-        run: snyk monitor --all-projects --org="${SNYK_ORG}" || true
+        # transient upload failure must not red the job, but it is reported.
+        run: snyk monitor --all-projects --org="${SNYK_ORG}" || echo "::warning title=Snyk Monitor failed::The snapshot was not uploaded to Snyk, see the step log."
 
   # ── zizmor: Sicherheitsanalyse der GitHub-Actions-Workflows ──────────────
   # Prueft .github/workflows und .github/dependabot.yml (Pins, Rechte,
