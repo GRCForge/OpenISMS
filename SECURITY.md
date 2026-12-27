@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 3.11.x (latest release) | ✅ |
-| < 3.11 | ❌ |
+| 3.12.x (latest release) | ✅ |
+| < 3.12 | ❌ |
 
 Only the latest release receives security patches. Update to it before you
 report an issue, and check whether it is already fixed there.

@@ -257,6 +257,20 @@ and custom roles. Groups without roles are plain teams for task assignment and
 `users.role` is kept as a cache of the most privileged role for display and
 filtering (`none` if the user has no role). Access decisions never read it.
 
+### Access to single tasks
+The matrix decides whether a role may edit or delete tasks at all
+(`tasks.edit`, `tasks.delete`). Since v3.12.0 the task itself decides on which
+ones, in the UI, the REST API and the MCP server alike:
+
+| Action | Allowed for |
+|---|---|
+| View details, edit, complete, reassign | Creator, assignee, members of the assigned group, users with the assigned role, `assessor`, `admin` |
+| Delete | Creator, `assessor`, `admin` |
+
+The stored task counts, not the values in the request: nobody gains access by
+assigning a task to themselves. The task list still shows all tasks to everyone
+with `tasks.view`.
+
 ### Upgrading to v3.10.0
 The first start migrates automatically and keeps every user's access as it was:
 one group per role in use (*Administrators*, *Assessors*, …, *Role: <custom
@@ -340,7 +354,7 @@ step of your rollout.
   cross-site request forgery does not apply to the API. It is kept in the
   browser's local storage — which is why the strict Content-Security-Policy
   ([section 6](#6-security-headers-and-cors)) matters.
-- Deactivating a user blocks their tokens immediately.
+- Deactivating a user blocks their session and API tokens immediately.
 
 ### Multi-factor authentication
 - **TOTP** (RFC 6238) with an authenticator app. Each code can be used only once
@@ -384,6 +398,11 @@ encrypted. Settings that matter for security (**Administration → Security**):
 - A token acts with its owner's full role — there are no token scopes. Create
   tokens for dedicated users with the smallest role that works.
 - Always set an expiry date. Expired tokens are rejected and removed nightly.
+- A password reset — by e-mail link, by an administrator or through
+  `isms_update_user` — revokes all API tokens of the user (since v3.12.0); the
+  audit log records how many. Changing your own password keeps them, and the
+  profile shows how many are still valid: revoke them there if you suspect
+  misuse.
 - Tokens are accepted in the `Authorization: Bearer` header and in `X-API-Key`.
   Since v3.5.1 the REST API accepts a token in the query string only for
   server-sent event streams (`GET` with `Accept: text/event-stream`), because
@@ -455,6 +474,10 @@ Protect database and upload storage with disk or volume encryption, and keep
 - Only PDF and images are shown inline, with the content type set by the server;
   everything else is downloaded.
 - Contracts are hidden from the `it-staff` and `viewer` roles.
+- A document follows the visibility of its record (asset, vendor, incident,
+  pentest, audit, AI system), also in the AI analysis and over MCP. When the
+  record is deleted the document is kept; only administrators and assessors can
+  still reach it, through the API or MCP.
 
 ### Outbound connections
 | Target | Protection |

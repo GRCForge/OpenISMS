@@ -55,6 +55,10 @@ export const Tasks: React.FC = () => {
   const canWrite = can('tasks', 'create', hasWriteAccess(user));
   const toast = useToast();
 
+  // 403 = not creator, responsible, assessor or administrator: say so in the UI language.
+  const errorText = (err: any, denied: string, fallback: string): string =>
+    err?.response?.status === 403 ? denied : err?.response?.data?.error || fallback;
+
   const statusLabels: Record<TaskStatus, string> = {
     open: t('tasks:status.open'),
     in_progress: t('tasks:status.in_progress'),
@@ -170,7 +174,7 @@ export const Tasks: React.FC = () => {
       setModalOpen(false);
       load();
     } catch (err: any) {
-      toast.error(err.response?.data?.error || t('tasks:saveError'));
+      toast.error(errorText(err, t('tasks:editDenied'), t('tasks:saveError')));
     } finally { setSaving(false); }
   };
 
@@ -181,7 +185,7 @@ export const Tasks: React.FC = () => {
       setSelectedIds(prev => { const n = new Set(prev); n.delete(id); return n; });
       load();
     } catch (err: any) {
-      toast.error(err.response?.data?.error || t('tasks:deleteFailed'));
+      toast.error(errorText(err, t('tasks:deleteDenied'), t('tasks:deleteFailed')));
     }
   };
 
@@ -189,7 +193,9 @@ export const Tasks: React.FC = () => {
     try {
       await api.put(`/tasks/${task.id}`, { status: newStatus });
       load();
-    } catch { }
+    } catch (err: any) {
+      toast.error(errorText(err, t('tasks:editDenied'), t('tasks:updateError')));
+    }
   };
 
   // ── Multiselect ──────────────────────────────────────────
@@ -202,37 +208,40 @@ export const Tasks: React.FC = () => {
   };
 
   const toggleSelectAll = () => {
-    if (selectedIds.size > 0 && selectedIds.size >= filtered.length) {
+    if (allFilteredSelected) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(filtered.map(t => t.id)));
+      setSelectedIds(new Set(selectable.map(t => t.id)));
     }
   };
 
   const bulkMarkDone = async () => {
-    const ids = [...selectedIds];
+    const ids = tasks.filter(x => selectedIds.has(x.id) && x.can_edit).map(x => x.id);
     setBulkLoading(true);
     try {
       await Promise.all(ids.map(id => api.put(`/tasks/${id}`, { status: 'done' })));
       setSelectedIds(new Set());
       load();
       toast.success(t('tasks:markDoneSuccess', { count: ids.length }));
-    } catch {
-      toast.error(t('tasks:updateError'));
+    } catch (err: any) {
+      load();
+      toast.error(errorText(err, t('tasks:editDenied'), t('tasks:updateError')));
     } finally { setBulkLoading(false); }
   };
 
   const bulkDelete = async () => {
-    const ids = [...selectedIds];
-    if (!(await confirm({ action: 'delete', message: t('tasks:deleteSelected', { count: ids.length }), subject: nameList(tasks.filter(x => selectedIds.has(x.id)).map(x => x.title)), effects: ['permanent'] }))) return;
+    const targets = tasks.filter(x => selectedIds.has(x.id) && x.can_delete);
+    const ids = targets.map(x => x.id);
+    if (!(await confirm({ action: 'delete', message: t('tasks:deleteSelected', { count: ids.length }), subject: nameList(targets.map(x => x.title)), effects: ['permanent'] }))) return;
     setBulkLoading(true);
     try {
       await Promise.all(ids.map(id => api.delete(`/tasks/${id}`)));
       setSelectedIds(new Set());
       load();
       toast.success(t('tasks:deleteSuccess', { count: ids.length }));
-    } catch {
-      toast.error(t('tasks:saveError'));
+    } catch (err: any) {
+      load();
+      toast.error(errorText(err, t('tasks:deleteDenied'), t('tasks:deleteFailed')));
     } finally { setBulkLoading(false); }
   };
 
@@ -292,7 +301,9 @@ export const Tasks: React.FC = () => {
     overdue: tasks.filter(t => t.due_date && isPast(parseISO(t.due_date)) && !['done', 'cancelled'].includes(t.status)).length,
   };
 
-  const allFilteredSelected = filtered.length > 0 && filtered.every(t => selectedIds.has(t.id));
+  const selectable = filtered.filter(t => t.can_edit || t.can_delete);
+  const allFilteredSelected = selectable.length > 0 && selectable.every(t => selectedIds.has(t.id));
+  const selectedTasks = tasks.filter(t => selectedIds.has(t.id));
   const someSelected = selectedIds.size > 0;
 
   if (loading) return <div className="flex justify-center pt-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>;
@@ -394,12 +405,12 @@ export const Tasks: React.FC = () => {
             size="sm"
             variant="secondary"
             onClick={bulkMarkDone}
-            disabled={bulkLoading}
+            disabled={bulkLoading || !selectedTasks.some(x => x.can_edit)}
           >
             <CheckCircle2 size={14} />
             {t('tasks:bulk.markDone')}
           </Button>
-          {(hasRole(user, 'admin')) && (
+          {selectedTasks.some(x => x.can_delete) && (
             <Button
               size="sm"
               variant="danger"
@@ -432,15 +443,16 @@ export const Tasks: React.FC = () => {
           <div className="flex items-center gap-3 px-1 pb-1">
             <button
               onClick={toggleSelectAll}
-              className="shrink-0 text-gray-500 hover:text-blue-600 transition-colors dark:text-gray-400"
-              title={allFilteredSelected ? t('tasks:deselectAll') : t('tasks:selectAll', { count: filtered.length })}
+              disabled={selectable.length === 0}
+              className="shrink-0 text-gray-500 hover:text-blue-600 transition-colors dark:text-gray-400 disabled:opacity-40 disabled:pointer-events-none"
+              title={allFilteredSelected ? t('tasks:deselectAll') : t('tasks:selectAll', { count: selectable.length })}
             >
               {allFilteredSelected
                 ? <CheckSquare size={16} className="text-blue-600" />
                 : <Square size={16} />}
             </button>
             <span className="text-xs text-gray-500 dark:text-slate-400">
-              {allFilteredSelected ? t('tasks:deselectAll') : t('tasks:selectAll', { count: filtered.length })}
+              {allFilteredSelected ? t('tasks:deselectAll') : t('tasks:selectAll', { count: selectable.length })}
             </span>
           </div>
 
@@ -460,7 +472,8 @@ export const Tasks: React.FC = () => {
                   {/* Multiselect checkbox */}
                   <button
                     onClick={() => toggleSelect(t2.id)}
-                    className="shrink-0 text-gray-300 hover:text-blue-500 transition-colors"
+                    disabled={!t2.can_edit && !t2.can_delete}
+                    className="shrink-0 text-gray-300 hover:text-blue-500 transition-colors disabled:opacity-40 disabled:pointer-events-none"
                     title={t('tasks:selectTask')}
                   >
                     {isSelected
@@ -471,8 +484,9 @@ export const Tasks: React.FC = () => {
                   {/* Quick-done toggle */}
                   <button
                     onClick={() => quickStatus(t2, t2.status === 'done' ? 'open' : 'done')}
-                    className="shrink-0 text-gray-300 hover:text-green-500 transition-colors"
-                    title={t('tasks:bulk.markDone')}
+                    disabled={!t2.can_edit}
+                    className="shrink-0 text-gray-300 hover:text-green-500 transition-colors disabled:pointer-events-none"
+                    title={t2.can_edit ? t('tasks:bulk.markDone') : statusLabels[t2.status]}
                   >
                     <StatusIcon size={20} className={t2.status === 'done' ? 'text-green-500' : ''} />
                   </button>
@@ -517,8 +531,8 @@ export const Tasks: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    {canWrite && <IconButton label={t('common:actions.edit')} onClick={() => openEdit(t2)}><Pencil size={14} /></IconButton>}
-                    {canWrite && (hasRole(user, 'admin') || t2.created_by_id === user?.id) && (
+                    {t2.can_edit && <IconButton label={t('common:actions.edit')} onClick={() => openEdit(t2)}><Pencil size={14} /></IconButton>}
+                    {t2.can_delete && (
                       <IconButton label={t('common:actions.delete')} variant="danger" onClick={() => handleDelete(t2.id)}><Trash2 size={14} /></IconButton>
                     )}
                   </div>
@@ -603,7 +617,7 @@ export const Tasks: React.FC = () => {
 
           <div className="flex gap-3 pt-2 border-t dark:border-slate-700">
             <Button type="button" variant="secondary" onClick={() => unsaved.guardClose(() => setModalOpen(false))} className="flex-1">{t('common:actions.cancel')}</Button>
-            <Button type="submit" disabled={saving || !canWrite} className="flex-1">{saving ? t('tasks:form.saving') : t('tasks:form.save')}</Button>
+            <Button type="submit" disabled={saving || (editTask ? !editTask.can_edit : !canWrite)} className="flex-1">{saving ? t('tasks:form.saving') : t('tasks:form.save')}</Button>
           </div>
         </form>
       </Modal>

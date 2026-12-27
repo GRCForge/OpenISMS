@@ -127,14 +127,18 @@ const documentTests = async () => {
     Vendor: { 30: { id: 30 } },
   };
   const model = (name) => ({ findByPk: async (id) => rows[name][id] || null, findAll: async () => [], findOne: async () => null });
-  mock('models/index.js', { Asset: model('Asset'), Incident: model('Incident'), Vendor: model('Vendor'), Document: model('Asset'), User: model('Asset'), ApiToken: model('Asset') });
+  const PARENT_FIELDS = ['asset_id', 'vendor_id', 'incident_id', 'pentest_id', 'audit_id', 'ai_system_id'];
+  const Document = { ...model('Asset'), PARENT_FIELDS, getAttributes: () => ({ category: { values: ['other'] } }) };
+  mock('models/index.js', { Asset: model('Asset'), Incident: model('Incident'), Vendor: model('Vendor'), Document, User: model('Asset'), ApiToken: model('Asset') });
   // The matrix says nothing here: each role falls back to the route's role list
   // (permissionService.decide, allow-only across the user's roles).
   mock('services/permissionService.js', {
     can: async () => undefined,
     decide: async (user, module, action, fallback = []) => [user.role].some((r) => fallback.includes(r)),
   });
-  const { canAccessDocumentParent } = require(path.join(backendSrc, 'routes', 'documents.js'));
+  const { canAccessDocumentParent: check } = require(path.join(backendSrc, 'routes', 'documents.js'));
+  // As loaded from the database: every column present, the others null.
+  const canAccessDocumentParent = (r, doc) => check(r, { ...Object.fromEntries(PARENT_FIELDS.map((f) => [f, null])), ...doc });
   const req = (id, role) => ({ user: { id, role } });
 
   console.log('\nDokumente — Asset-Bezug:');

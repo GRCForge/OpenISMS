@@ -98,5 +98,7 @@
   "deleteSuccess_other": "{{count}} Aufgaben gelöscht",
   "saveError": "Fehler beim Speichern",
   "deleteFailed": "Löschen fehlgeschlagen",
-  "updateError": "Fehler beim Aktualisieren"
+  "updateError": "Fehler beim Aktualisieren",
+  "editDenied": "Diese Aufgabe können nur Ersteller, Zuständige, Assessoren und Administratoren bearbeiten.",
+  "deleteDenied": "Diese Aufgabe können nur Ersteller, Assessoren und Administratoren löschen."
 }

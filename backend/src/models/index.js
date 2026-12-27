@@ -470,6 +470,13 @@ AuditFinding.belongsTo(Task, { as: 'capaTask', foreignKey: 'capa_task_id' });
 AuditFinding.belongsTo(User, { as: 'assignee', foreignKey: 'assignee_id' });
 Audit.hasMany(Document, { foreignKey: 'audit_id' });
 Document.belongsTo(Audit, { foreignKey: 'audit_id' });
+// Documents outlive their record (ON DELETE SET NULL), as with vendors: they are
+// evidence. Without a record only administrators and assessors reach them
+// (routes/documents.js canAccessDocumentParent).
+PentestProject.hasMany(Document, { foreignKey: 'pentest_id' });
+Document.belongsTo(PentestProject, { foreignKey: 'pentest_id' });
+AiSystem.hasMany(Document, { foreignKey: 'ai_system_id' });
+Document.belongsTo(AiSystem, { foreignKey: 'ai_system_id' });
 
 // UserTraining associations
 UserTraining.belongsTo(User, { as: 'user', foreignKey: 'user_id' });

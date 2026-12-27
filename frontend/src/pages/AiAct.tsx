@@ -64,6 +64,8 @@ export const AiAct: React.FC = () => {
   const toast = useToast();
   const downloadFile = useFileDownload();
   const canWrite = can('ai_act', 'create', hasWriteAccess(user));
+  const canUploadDocs = can('documents', 'upload', canWrite);
+  const canDeleteDocs = can('documents', 'delete', canWrite);
   const canDelete = can('ai_act', 'delete', hasRole(user, 'admin') || hasRole(user, 'assessor'));
 
   const [items, setItems] = useState<AiActItem[]>([]);
@@ -590,7 +592,7 @@ export const AiAct: React.FC = () => {
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900 dark:text-white truncate" title={doc.original_name}>{doc.original_name}</p>
                         <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500 dark:text-slate-400">
-                          <span className="font-medium px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-slate-700 uppercase tracking-wider">{doc.category}</span>
+                          <span className="font-medium px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-slate-700 uppercase tracking-wider">{t(`docs.categories.${doc.category}`, { defaultValue: doc.category })}</span>
                           <span>{(doc.size / 1024).toFixed(0)} KB</span>
                           <span>• {new Date(doc.created_at).toLocaleDateString()}</span>
                           {doc.uploader && <span>• {doc.uploader.name}</span>}
@@ -607,7 +609,7 @@ export const AiAct: React.FC = () => {
                       >
                         <Download size={16} />
                       </button>
-                      {canWrite && (
+                      {canDeleteDocs && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}
                           className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
@@ -623,7 +625,7 @@ export const AiAct: React.FC = () => {
             )}
           </div>
 
-          {canWrite && (
+          {canUploadDocs && (
             <form onSubmit={handleDocUpload} className="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-200 dark:border-slate-700 space-y-4">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-2">{t('docs.uploadTitle')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

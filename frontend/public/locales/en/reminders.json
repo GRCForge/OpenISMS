@@ -43,7 +43,8 @@
     "sheetName": "Reminders"
   },
   "toast": {
-    "acknowledgeError": "Error acknowledging"
+    "acknowledgeError": "Error acknowledging",
+    "taskStaysOpen": "Reminder acknowledged. The linked task stays open because it is assigned to someone else."
   },
   "unknown": "Unknown"
 }

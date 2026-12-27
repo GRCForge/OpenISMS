@@ -5,11 +5,12 @@ const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const { TOTP, NobleCryptoPlugin, ScureBase32Plugin } = require('otplib');
 const qrcode = require('qrcode');
-const { User, AuditLog } = require('../models');
+const { User, AuditLog, sequelize } = require('../models');
 const { authenticate } = require('../middleware/auth');
 const { auditFromReq } = require('../services/auditService');
 const { appUrl } = require('../utils/appUrl');
 const { validate: validatePassword } = require('../services/passwordPolicy');
+const { revokeAllTokens, countValidTokens } = require('../services/apiTokenService');
 
 const authenticator = new TOTP({
   crypto: new NobleCryptoPlugin(),
@@ -349,7 +350,8 @@ router.post('/change-password', authenticate, async (req, res) => {
     const token = jwtSecret
       ? jwt.sign({ id: user.id, email: user.email, role: user.role }, jwtSecret, { expiresIn: '24h' })
       : undefined;
-    res.json({ message: 'Passwort geändert', token });
+    // API tokens stay valid after a voluntary change; the UI points them out.
+    res.json({ message: 'Passwort geändert', token, active_api_tokens: await countValidTokens(user.id) });
   } catch (e) {
     console.error('[Change password error]', e);
     res.status(500).json(genericServerError);
@@ -531,9 +533,13 @@ router.post('/reset-password', resetPasswordLimiter, async (req, res) => {
     user.reset_password_expires = null;
     user.failed_login_attempts = 0; // reset lockout on password reset
     user.lockout_until = null;
-    await user.save();
+    // Password and API tokens together: a reset must not leave tokens behind.
+    const revoked = await sequelize.transaction(async (transaction) => {
+      await user.save({ transaction });
+      return revokeAllTokens(user.id, { transaction });
+    });
 
-    await auditFromReq(req, 'update', 'auth', user.id, user.name, { action: 'password_reset_via_email' });
+    await auditFromReq(req, 'update', 'auth', user.id, user.name, { action: 'password_reset_via_email', api_tokens_revoked: revoked });
     res.json({ message: 'Ihr Passwort wurde erfolgreich zurückgesetzt. Sie können sich nun anmelden.' });
   } catch (e) {
     console.error('[Reset password error]', e);

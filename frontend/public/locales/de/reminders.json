@@ -43,7 +43,8 @@
     "sheetName": "Erinnerungen"
   },
   "toast": {
-    "acknowledgeError": "Fehler beim Bestätigen"
+    "acknowledgeError": "Fehler beim Bestätigen",
+    "taskStaysOpen": "Erinnerung bestätigt. Die verknüpfte Aufgabe bleibt offen, weil sie einer anderen Person zugewiesen ist."
   },
   "unknown": "Unbekannt"
 }

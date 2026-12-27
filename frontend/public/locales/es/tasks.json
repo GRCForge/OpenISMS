@@ -98,5 +98,7 @@
   "deleteSuccess_other": "{{count}} tasks deleted",
   "saveError": "Error saving",
   "deleteFailed": "Delete failed",
-  "updateError": "Error updating"
+  "updateError": "Error updating",
+  "editDenied": "Solo el creador, los responsables, los asesores y los administradores pueden editar esta tarea.",
+  "deleteDenied": "Solo el creador, los asesores y los administradores pueden eliminar esta tarea."
 }

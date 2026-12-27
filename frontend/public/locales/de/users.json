@@ -91,7 +91,8 @@
     "saving": "Speichern...",
     "setPassword": "Passwort setzen",
     "tooltip": "Passwort zurücksetzen",
-    "success": "Passwort wurde erfolgreich zurückgesetzt."
+    "success": "Passwort wurde erfolgreich zurückgesetzt.",
+    "tokensRevoked": "Ein neues Passwort beendet alle Sitzungen dieses Benutzers und widerruft alle seine API-Token."
   },
   "toasts": {
     "saveError": "Fehler beim Speichern",

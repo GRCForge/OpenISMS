@@ -165,6 +165,10 @@ const syncTaskFromItem = async (item, risk, user, auditReq) => {
   const { Task } = models();
   const task = await Task.findByPk(item.task_id);
   if (!task) return null;
+  // task_id comes from the client. A task of this risk follows the item; any
+  // other task only if the user could change it directly.
+  const ownTask = task.related_type === 'risk' && Number(task.related_id) === Number(risk.id);
+  if (!ownTask && !require('./taskAccess').canEditTask(user, task)) return null;
   let to = null;
   if (item.status === 'implemented' && task.status !== 'done') to = 'done';
   else if (item.status === 'discarded' && ['open', 'in_progress'].includes(task.status)) to = 'cancelled';
