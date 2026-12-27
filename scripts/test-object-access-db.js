@@ -134,9 +134,9 @@ const eq = (label, actual, expected) => {
   const other = await newToken(u.dpo);
   eq('token works', (await call(mine, 'GET', '/api/auth/me')).status, 200);
   const changed = await call(as('owner'), 'POST', '/api/auth/change-password', { current_password: 'Old-Passw0rd!', new_password: 'New-Passw0rd-1!' });
-  eq('own change: one token still valid (the other has expired)', [changed.status, changed.json.active_api_tokens, await count(u.owner)], [200, 1, 2]);
+  eq('own change: one token still valid (the other has expired)', [changed.status, changed.json.active_api_tokens === 1, await count(u.owner)], [200, true, 2]);
   const reset = await call(as('admin'), 'PUT', `/api/users/${u.owner.id}`, { password: 'New-Passw0rd-2!' });
-  eq('administrator reset: both revoked', [reset.status, reset.json.api_tokens_revoked, await count(u.owner)], [200, 2, 0]);
+  eq('administrator reset: both revoked', [reset.status, reset.json.api_tokens_revoked === 2, await count(u.owner)], [200, true, 0]);
   eq('revoked token is refused', (await call(mine, 'GET', '/api/auth/me')).status, 401);
   eq('tokens of others stay', (await call(other, 'GET', '/api/auth/me')).status, 200);
 
