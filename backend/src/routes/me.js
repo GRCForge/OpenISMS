@@ -45,6 +45,7 @@ router.get('/overview', async (req, res) => {
       }),
       PasskeyCredential.count({ where: { user_id: user.id } }),
     ]);
+    result.my_tasks = await require('../services/taskAccess').withRights(user, result.my_tasks);
 
     const addSection = (title, description, items, link, actionLabel) => {
       if (items.length > 0) result.sections.push({ title, description, items: items.slice(0, 8), total: items.length, link, actionLabel });

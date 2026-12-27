@@ -344,7 +344,7 @@ async function getCheck(domainId, actor, opts = {}) {
     include: [
       { model: User, as: 'responsible', attributes: ['id', 'name'] },
       { model: Group, as: 'responsibleGroup', attributes: ['id', 'name'] },
-      { model: Document, as: 'evidence', attributes: ['id', 'original_name', 'asset_id', 'vendor_id', 'incident_id', 'category'], through: { attributes: [] } },
+      { model: Document, as: 'evidence', attributes: ['id', 'original_name', ...Document.PARENT_FIELDS, 'category'], through: { attributes: [] } },
     ],
   });
   const key = (t, req) => `${t ?? 'domain'}|${req}`;
@@ -504,14 +504,14 @@ async function setCheckEntry(domainId, body, actor) {
       const have = new Set(existing.map(l => l.document_id));
       for (const id of docIds) {
         if (have.has(id)) continue;
-        const doc = await Document.findByPk(id, { attributes: ['id', 'original_name', 'asset_id', 'vendor_id', 'incident_id'], transaction });
+        const doc = await Document.findByPk(id, { attributes: ['id', 'original_name', ...Document.PARENT_FIELDS], transaction });
         if (!doc || !(await docOk(doc))) throw new CheckError(404, `Dokument ${id} nicht gefunden`);
         await BsiRequirementDocument.create({ requirement_id: row.id, document_id: id, created_by_id: actor?.id || null }, { transaction });
         docsAdded.push(id);
       }
       for (const l of existing) {
         if (docIds.includes(l.document_id)) continue;
-        const doc = await Document.findByPk(l.document_id, { attributes: ['id', 'asset_id', 'vendor_id', 'incident_id'], transaction });
+        const doc = await Document.findByPk(l.document_id, { attributes: ['id', ...Document.PARENT_FIELDS], transaction });
         if (doc && !(await docOk(doc))) continue;
         await l.destroy({ transaction });
         docsRemoved.push(l.document_id);
@@ -572,7 +572,7 @@ async function linkableDocuments(domainId, targetObjectId, actor) {
   }
   if (!assetIds.length) return [];
   const docOk = await documentFilter(actor);
-  const docs = await Document.findAll({ where: { asset_id: assetIds }, attributes: ['id', 'original_name', 'asset_id', 'vendor_id', 'incident_id', 'category', 'created_at'], order: [['created_at', 'DESC']], limit: 500 });
+  const docs = await Document.findAll({ where: { asset_id: assetIds }, attributes: ['id', 'original_name', ...Document.PARENT_FIELDS, 'category', 'created_at'], order: [['created_at', 'DESC']], limit: 500 });
   const out = [];
   for (const d of docs) if (await docOk(d)) out.push({ id: d.id, original_name: d.original_name, asset_id: d.asset_id, category: d.category });
   return out;

@@ -2,7 +2,8 @@ const router = require('express').Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
 router.use(apiLimiter);
 const { Task, User, Group, GroupMember, Notification, Asset, Risk, Incident, Training, AiSystem, SubjectRequest } = require('../models');
-const { authenticate, requirePermission, hasRole } = require('../middleware/auth');
+const { authenticate, requirePermission } = require('../middleware/auth');
+const taskAccess = require('../services/taskAccess');
 const { serverError, requestError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
 const { Op } = require('sequelize');
@@ -81,7 +82,7 @@ router.get('/', requirePermission('tasks','view','admin','owner','assessor','vie
       tasks = tasks.filter(t => !(t.related_type === 'asset' && inactiveAssetIds.has(t.related_id)));
     }
 
-    res.json(tasks);
+    res.json(await taskAccess.withRights(req.user, tasks));
   } catch (e) { serverError(res, e, 'tasks'); }
 });
 
@@ -107,7 +108,7 @@ router.get('/my', authenticate, requirePermission('tasks','view','admin','owner'
       tasks = tasks.filter(t => !(t.related_type === 'asset' && inactiveAssetIds.has(t.related_id)));
     }
 
-    res.json(tasks);
+    res.json(await taskAccess.withRights(req.user, tasks));
   } catch (e) { serverError(res, e, 'tasks'); }
 });
 
@@ -185,17 +186,8 @@ router.get('/:id', authenticate, requirePermission('tasks','view','admin','owner
   try {
     const task = await Task.findByPk(req.params.id, { include: taskInclude });
     if (!task) return res.status(404).json({ error: 'Not found' });
-    
-    // Authorization: user can see task if assigned to them, their group, their role, or they are admin/assessor
-    const isAssigned = task.assigned_to_id === req.user.id;
-    const isGroupMember = task.assigned_to_group_id && task.assignedGroup?.members?.some(m => m.id === req.user.id);
-    const isRoleMatch = !!task.assigned_role && hasRole(req.user, task.assigned_role);
-    const isPrivileged = hasRole(req.user, 'admin', 'assessor');
-    
-    if (!isAssigned && !isGroupMember && !isRoleMatch && !isPrivileged) {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-    res.json(task);
+    if (!taskAccess.canViewTask(req.user, task)) return res.status(403).json({ error: taskAccess.VIEW_DENIED });
+    res.json(await taskAccess.withRights(req.user, task));
   } catch (e) { serverError(res, e, 'tasks'); }
 });
 
@@ -228,7 +220,7 @@ router.post('/', requirePermission('tasks','create','admin','owner','assessor','
       related_type: task.related_type, related_id: task.related_id, tags: task.tags,
     });
     const full = await Task.findByPk(task.id, { include: taskInclude });
-    res.status(201).json(full);
+    res.status(201).json(await taskAccess.withRights(req.user, full));
   } catch (e) { requestError(res, e, 'tasks'); }
 });
 
@@ -237,6 +229,8 @@ router.put('/:id', authenticate, requirePermission('tasks','edit','admin','owner
   try {
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ error: 'Not found' });
+    // The stored task decides, never the assignment in the request body.
+    if (!taskAccess.canEditTask(req.user, task)) return res.status(403).json({ error: taskAccess.EDIT_DENIED });
 
     const fields = [
       'title', 'description', 'status', 'priority', 'due_date',
@@ -289,7 +283,7 @@ router.put('/:id', authenticate, requirePermission('tasks','edit','admin','owner
     fields.forEach(f => { after[f] = task[f]; });
     await auditFromReq(req, 'update', 'task', task.id, task.title, { before, after });
     const full = await Task.findByPk(task.id, { include: taskInclude });
-    res.json(full);
+    res.json(await taskAccess.withRights(req.user, full));
   } catch (e) { requestError(res, e, 'tasks'); }
 });
 
@@ -300,6 +294,7 @@ router.delete('/:id', authenticate, requirePermission('tasks','delete','admin','
   try {
     const task = await Task.findByPk(req.params.id);
     if (!task) return res.status(404).json({ error: 'Not found' });
+    if (!taskAccess.canDeleteTask(req.user, task)) return res.status(403).json({ error: taskAccess.DELETE_DENIED });
     const title = task.title;
     await task.destroy();
     await auditFromReq(req, 'delete', 'task', req.params.id, title, {});

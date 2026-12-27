@@ -357,7 +357,8 @@ administrator can never be removed.
 Administrative tools (users, permissions, settings, custom roles, automation)
 require the matching admin permissions. Some field-level rules apply inside a
 tool, exactly as in the REST API — for example, classification fields of an
-asset need `assets.edit_compliance`.
+asset need `assets.edit_compliance`, and a task can only be changed by its creator,
+the people responsible, assessors and administrators.
 
 The tools also follow the record visibility of the web UI: a role that only
 sees its own assets gets only those, incidents are limited to the scope of the
@@ -489,7 +490,7 @@ that module is enabled.
 | `isms_list_asset_comments` | R | List comments and meeting notes for a specific asset. |
 | `isms_add_asset_comment` | W | Add a meeting note or comment to an asset, supporting @mentions and auto-task checkboxes ("- [ ] @mention Task"). |
 | `isms_delete_asset_comment` | D | Delete a comment or meeting note from an asset. |
-| `isms_list_documents` | R | List attached documents and metadata for an asset, vendor, or incident. |
+| `isms_list_documents` | R | List attached documents and metadata for an asset, vendor, incident, pentest, audit or AI system. |
 | `isms_delete_document` | D | Delete an uploaded document attachment and its file from storage. |
 
 ### Vulnerabilities (CVE / CPE) (6)
@@ -771,13 +772,13 @@ that module is enabled.
 |---|---|---|
 | `isms_list_tasks` | R | List tasks. |
 | `isms_create_task` | W | Create a new task. |
-| `isms_complete_task` | W | Mark a task as done. |
-| `isms_get_task` | R | Get full details of a specific task including assignee, group members, and creator. |
-| `isms_update_task` | W | Update details, status, priority, due date, or assignees of a task. |
-| `isms_delete_task` | D | Delete a task from the system. |
+| `isms_complete_task` | W | Mark a task as done (creator, people responsible, assessors, administrators). |
+| `isms_get_task` | R | Get full details of a specific task including assignee, group members, and creator (same people as for changing it). |
+| `isms_update_task` | W | Update details, status, priority, due date, or assignees of a task (creator, people responsible, assessors, administrators). |
+| `isms_delete_task` | D | Delete a task from the system (creator, assessors, administrators). |
 | `isms_get_task_stats` | R | Get aggregated task counts (open, in_progress, done, overdue). |
 | `isms_list_reminders` | R | List active and pending asset review reminders. |
-| `isms_acknowledge_reminder` | W | Acknowledge / complete an asset review reminder, auto-closing any associated task. |
+| `isms_acknowledge_reminder` | W | Acknowledge / complete an asset review reminder. The associated task is closed too if you may edit it (`task_closed`). |
 | `isms_dismiss_reminder` | W | Dismiss an asset review reminder. |
 | `isms_list_notifications` | R | List pending notifications, overdue reminders, and assets requiring review. |
 | `isms_get_my_overview` | R | Get personalized user dashboard summary (assigned assets, open tasks, unread notifications, pending policy acknowledgments, training statuses). |

@@ -567,7 +567,7 @@ export interface Reminder {
 }
 
 export type Framework = 'iso27001' | 'nis2' | 'gdpr';
-export type DocumentCategory = 'contract' | 'dpa' | 'policy' | 'certificate' | 'risk_report' | 'risk_acceptance' | 'other';
+export type DocumentCategory = 'contract' | 'dpa' | 'policy' | 'certificate' | 'risk_report' | 'risk_acceptance' | 'pentest_report' | 'audit_report' | 'ai_documentation' | 'other';
 
 export interface AssetDocument {
   id: number;
@@ -734,6 +734,9 @@ export interface Task {
   related_id?: number;
   tags: string[];
   completed_at?: string;
+  /** What the server lets the current user do with this task (services/taskAccess.js). */
+  can_edit?: boolean;
+  can_delete?: boolean;
   created_at: string;
   updated_at: string;
 }

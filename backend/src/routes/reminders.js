@@ -1,8 +1,9 @@
 const express = require('express');
-const { Reminder, Asset, Task } = require('../models');
+const { Reminder, Asset } = require('../models');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { serverError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
+const { closeLinkedTask } = require('../services/taskAccess');
 
 const router = express.Router();
 const { apiLimiter } = require('../middleware/rateLimiter');
@@ -28,15 +29,14 @@ router.patch('/:id/acknowledge', authenticate, requirePermission('reminders','ac
     
     await reminder.update({ status: 'acknowledged', acknowledged_at: new Date(), acknowledged_by: req.user.id });
     
-    // Auto-close associated task if exists
-    if (reminder.task_id) {
-      await Task.update({ status: 'done', completed_at: new Date() }, { where: { id: reminder.task_id } });
-    }
+    // Close the associated task, if this user may edit it (services/taskAccess.js).
+    const taskClosed = await closeLinkedTask(req.user, reminder.task_id);
 
     await auditFromReq(req, 'acknowledge', 'reminder', reminder.id, `Reminder #${reminder.id}`, {
       asset_id: reminder.asset_id, due_date: reminder.due_date,
+      ...(taskClosed === null ? {} : { task_id: reminder.task_id, task_closed: taskClosed }),
     });
-    res.json(reminder);
+    res.json({ ...reminder.toJSON(), task_closed: taskClosed });
   } catch (e) { serverError(res, e, 'reminders'); }
 });
 

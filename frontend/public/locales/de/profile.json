@@ -13,7 +13,9 @@
     "changing": "Wird geändert...",
     "save": "Passwort aktualisieren",
     "success": "Passwort erfolgreich geändert.",
-    "error": "Fehler beim Ändern des Passworts"
+    "error": "Fehler beim Ändern des Passworts",
+    "tokensStillValid_one": "{{count}} API-Token ist weiterhin gültig. Widerrufen Sie ihn bei Verdacht auf Missbrauch unter „API-Token“.",
+    "tokensStillValid_other": "{{count}} API-Token sind weiterhin gültig. Widerrufen Sie diese bei Verdacht auf Missbrauch unter „API-Token“."
   },
   "totp": {
     "title": "Zwei-Faktor-Authentifizierung",

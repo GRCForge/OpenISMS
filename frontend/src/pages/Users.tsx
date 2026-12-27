@@ -280,6 +280,7 @@ export const Users: React.FC = () => {
         <form onSubmit={handleResetPw} className="space-y-4">
           <p className="text-sm text-gray-500 dark:text-slate-400">{t('users:resetPw.intro')} <strong>{resetPwModal?.name}</strong></p>
           <Input label={t('users:resetPw.newPassword')} type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
+          <p className="text-xs text-gray-500 dark:text-slate-400">{t('users:resetPw.tokensRevoked')}</p>
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setResetPwModal(null)} className="flex-1 justify-center">{t('common:actions.cancel')}</Button>
             <Button type="submit" disabled={saving || !newPassword} className="flex-1 justify-center">{saving ? t('users:resetPw.saving') : t('users:resetPw.setPassword')}</Button>

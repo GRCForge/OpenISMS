@@ -69,7 +69,7 @@ const priorityColor: Record<string, string> = {
 };
 
 export const MyArea: React.FC = () => {
-  const { t } = useTranslation('myarea');
+  const { t } = useTranslation(['myarea', 'tasks']);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -117,7 +117,7 @@ export const MyArea: React.FC = () => {
           : prev.my_tasks.map(task => task.id === taskId ? { ...task, status } : task),
       } : prev);
     } catch (e: any) {
-      toast.error(e?.response?.data?.error || t('toast.taskError'));
+      toast.error(e?.response?.status === 403 ? t('tasks:editDenied') : e?.response?.data?.error || t('toast.taskError'));
     } finally {
       setTaskLoading(null);
     }
@@ -356,7 +356,7 @@ export const MyArea: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => quickTaskStatus(task.id, 'done')}
-                      disabled={busy}
+                      disabled={busy || !task.can_edit}
                       title={t('tasks.markDone')}
                       className="shrink-0 text-gray-300 hover:text-green-500 dark:hover:text-green-400 transition-colors disabled:opacity-40"
                     >
@@ -382,10 +382,10 @@ export const MyArea: React.FC = () => {
                       <span className={`text-xs font-semibold ${priorityColor[task.priority]}`}>
                         {t(`priority.${task.priority}`)}
                       </span>
-                      {task.status === 'open' && (
+                      {task.can_edit && task.status === 'open' && (
                         <IconButton label={t('tasks.setInProgress')} onClick={() => quickTaskStatus(task.id, 'in_progress')} disabled={busy}><PlayCircle size={15} /></IconButton>
                       )}
-                      <IconButton label={t('tasks.done')} onClick={() => quickTaskStatus(task.id, 'done')} disabled={busy}><Check size={15} /></IconButton>
+                      {task.can_edit && <IconButton label={t('tasks.done')} onClick={() => quickTaskStatus(task.id, 'done')} disabled={busy}><Check size={15} /></IconButton>}
                     </div>
                   </div>
                 </Card>

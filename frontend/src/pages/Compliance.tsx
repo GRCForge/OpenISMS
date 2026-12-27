@@ -103,6 +103,8 @@ export const Compliance: React.FC = () => {
   const toast = useToast();
   const downloadFile = useFileDownload();
   const canWrite = can('compliance_kpis', 'create', hasWriteAccess(user));
+  const canUploadDocs = can('documents', 'upload', canWrite);
+  const canDeleteDocs = can('documents', 'delete', canWrite);
 
   const riskLabels: Record<RiskLevel, string> = {
     low: t('riskLevels.low'),
@@ -1699,7 +1701,7 @@ export const Compliance: React.FC = () => {
                       >
                         <Download size={16} />
                       </button>
-                      {canWrite && (
+                      {canDeleteDocs && (
                         <button
                           onClick={() => handleDocDelete(doc.id)}
                           className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors shadow-xs"
@@ -1715,7 +1717,7 @@ export const Compliance: React.FC = () => {
             )}
           </div>
 
-          {canWrite && (
+          {canUploadDocs && (
             <form onSubmit={handleDocUpload} className="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-200 dark:border-slate-700 space-y-4">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-2">{t('docsModal.uploadHeader')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -390,7 +390,7 @@ Administration → Risk methodology defines how risks are assessed:
 | **TISAX** | Assessments with label and validity, plus a VDA ISA self-assessment of maturity levels 0–3 (38 requirements) |
 | **NIS-2 / BSIG** | See below |
 | **DORA** | ICT third-party register and digital operational resilience tests (including TLPT) |
-| **EU AI Act** | Inventory of AI systems with risk class (prohibited / high / limited / minimal), governance fields, technical documentation and conformity status |
+| **EU AI Act** | Inventory of AI systems with risk class (prohibited / high / limited / minimal), governance fields, technical documentation, conformity status and documents |
 | **Legal requirements** | A register of legal and contractual obligations |
 
 ### NIS-2 and the German BSIG
@@ -528,6 +528,9 @@ and acted on.
 - Templates for documents in their own tab
 - Uploads up to 20 MB (policies) or 25 MB (other documents), checked by
   extension, MIME type and file signature
+- Documents can be attached to assets, vendors, incidents, pentests, audits and
+  AI systems; whoever may see the record may see its documents, contracts
+  excepted (hidden from IT staff and viewers)
 - All documents — policies, contracts, DPAs, certificates, risk reports and
   templates — are stored under one directory (`UPLOAD_DIR`) and included in the
   in-app backup
@@ -587,8 +590,8 @@ These live as tabs under **Compliance**.
 
 ## 15. Penetration tests
 
-Pentest projects with reports, findings (CVSS, severity, remediation, retest)
-and remediation tracking through to closure.
+Pentest projects with reports and other documents, findings (CVSS, severity,
+remediation, retest) and remediation tracking through to closure.
 
 ---
 
@@ -616,6 +619,9 @@ the tables at any time.
 
 - **Tasks** assigned to a user or a **group**; for a group task the first member
   to complete it completes it for everyone, and the task shows who did
+- **Who may change a task:** its creator, the people responsible (assignee,
+  members of the assigned group, holders of the assigned role), assessors and
+  administrators. Only the creator, assessors and administrators may delete it
 - **Task automation** (on start and nightly) creates and closes tasks for
   recurring duties: incomplete assets, users without MFA after seven days,
   annual owner re-verification, offboarding, AI systems, high risks, data
@@ -704,7 +710,8 @@ Under **Administration** (administrators only):
   Zitadel, Okta, Auth0 …) with auto-provisioning, domain allow-list, claim →
   group mapping (several mappings combine), optional strict group sync and
   profile pictures
-- Personal **API tokens** for scripts and MCP clients
+- Personal **API tokens** for scripts and MCP clients; resetting a user's
+  password revokes them
 
 ### Audit log
 Every change — assets, assessments, risks, controls, incidents, users, vendors,

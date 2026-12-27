@@ -13,7 +13,9 @@
     "changing": "Changing...",
     "save": "Update Password",
     "success": "Password changed successfully.",
-    "error": "Error changing password"
+    "error": "Error changing password",
+    "tokensStillValid_one": "{{count}} API token remains valid. If you suspect misuse, revoke it under “API Tokens”.",
+    "tokensStillValid_other": "{{count}} API tokens remain valid. If you suspect misuse, revoke them under “API Tokens”."
   },
   "totp": {
     "title": "Two-Factor Authentication",

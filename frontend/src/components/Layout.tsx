@@ -173,7 +173,11 @@ export const Layout: React.FC = () => {
       // The server rotates the session token on password change; store the new one
       // so the current session isn't invalidated along with the old tokens.
       if (r.data?.token) localStorage.setItem('token', r.data.token);
-      setPwMsg({ ok: true, text: t('profile:password.success') });
+      const tokens = Number(r.data?.active_api_tokens) || 0;
+      setPwMsg({
+        ok: true,
+        text: t('profile:password.success') + (tokens > 0 ? ` ${t('profile:password.tokensStillValid', { count: tokens })}` : ''),
+      });
       setPwCurrent(''); setPwNew('');
     } catch (e: any) {
       setPwMsg({ ok: false, text: e.response?.data?.error || t('profile:password.error') });
@@ -362,7 +366,7 @@ export const Layout: React.FC = () => {
             </div>
 
             {/* Password Change for Local Users */}
-            {(user?.email.includes('.local') || !user?.email.includes('@')) && (
+            {user && !user.sso_user && (
               <div className="pt-5 border-t dark:border-slate-800 space-y-3">
                 <p className="text-sm font-semibold dark:text-slate-200">{t('profile:password.title')}</p>
                 <form onSubmit={handlePasswordChange} className="space-y-3">

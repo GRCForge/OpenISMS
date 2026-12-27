@@ -401,6 +401,7 @@ async function gateTool(mcpUser, moduleKey = null, requiredRoles = null, needsWr
 
 const { onlyRoles } = require('../services/accessService');
 const incidentVisibility = require('../services/incidentVisibility');
+const taskAccess = require('../services/taskAccess');
 const mayViewAllAssets = (mcpUser) => require('../middleware/auth').canViewAllAssets({ user: mcpUser });
 const mayViewAsset = (mcpUser, asset) => require('../middleware/auth').canViewAsset({ user: mcpUser }, asset);
 const seesNoContracts = (mcpUser) => onlyRoles(mcpUser, 'it-staff', 'viewer');
@@ -2096,7 +2097,7 @@ server.tool(
 
 server.tool(
   'isms_complete_task',
-  'Mark a task as done.',
+  'Mark a task as done. Allowed for its creator, the responsible user, group or role, assessors and administrators.',
   {
     id: z.number().int(),
   },
@@ -2104,6 +2105,7 @@ server.tool(
     const { Task } = getModels();
     const task = await Task.findByPk(id);
     if (!task) return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+    if (!taskAccess.canEditTask(mcpUser, task)) return mcpError(taskAccess.EDIT_DENIED);
     await task.update({
       status: 'done',
       completed_by_id: mcpUser?.id || null,
@@ -3467,9 +3469,9 @@ server.tool(
 
 server.tool(
   'isms_get_task',
-  'Get full details of a specific task including assignee, group members, and creator.',
+  'Get full details of a specific task including assignee, group members, and creator. Limited to tasks you created or are responsible for, unless you are an assessor or administrator.',
   { id: z.number().int().describe('Task ID') },
-  async ({ id }) => {
+  async ({ id }, { mcpUser }) => {
     const { Task, User, Group } = getModels();
     const item = await Task.findByPk(id, {
       include: [
@@ -3485,13 +3487,14 @@ server.tool(
       ],
     });
     if (!item) return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+    if (!taskAccess.canViewTask(mcpUser, item)) return mcpError(taskAccess.VIEW_DENIED);
     return { content: [{ type: 'text', text: JSON.stringify(item, null, 2) }] };
   }
 );
 
 server.tool(
   'isms_update_task',
-  'Update details, status, priority, due date, or assignees of a task.',
+  'Update details, status, priority, due date, or assignees of a task. Allowed for its creator, the responsible user, group or role, assessors and administrators.',
   {
     id: z.number().int().describe('Task ID'),
     title: z.string().optional(),
@@ -3507,6 +3510,7 @@ server.tool(
     const { Task } = getModels();
     const item = await Task.findByPk(args.id);
     if (!item) return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+    if (!taskAccess.canEditTask(mcpUser, item)) return mcpError(taskAccess.EDIT_DENIED);
     const { id, ...updates } = args;
     if (updates.status === 'done' && !item.completed_at) {
       updates.completed_at = new Date();
@@ -3520,12 +3524,13 @@ server.tool(
 
 server.tool(
   'isms_delete_task',
-  'Delete a task from the system.',
+  'Delete a task from the system. Allowed for its creator, assessors and administrators.',
   { id: z.number().int().describe('Task ID') },
   async ({ id }, { mcpUser }) => {
     const { Task } = getModels();
     const item = await Task.findByPk(id);
     if (!item) return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+    if (!taskAccess.canDeleteTask(mcpUser, item)) return mcpError(taskAccess.DELETE_DENIED);
     await logAudit('delete', 'task', item.id, item.title, {}, mcpUser);
     await item.destroy();
     return { content: [{ type: 'text', text: JSON.stringify({ success: true, deletedId: id }) }] };
@@ -3585,19 +3590,19 @@ server.tool(
 
 server.tool(
   'isms_acknowledge_reminder',
-  'Acknowledge / complete an asset review reminder, auto-closing any associated task.',
+  'Acknowledge / complete an asset review reminder. The associated task is closed too if you may edit it (task_closed in the result).',
   { id: z.number().int().describe('Reminder ID') },
   async ({ id }, { mcpUser }) => {
-    const { Reminder, Task } = getModels();
+    const { Reminder } = getModels();
     const item = await Reminder.findByPk(id);
     if (!item) return { content: [{ type: 'text', text: 'Reminder not found' }], isError: true };
     const userId = await getValidUserId(mcpUser);
     await item.update({ status: 'acknowledged', acknowledged_at: new Date(), acknowledged_by: userId });
-    if (item.task_id) {
-      await Task.update({ status: 'done', completed_at: new Date(), completed_by_id: userId }, { where: { id: item.task_id } });
-    }
-    await logAudit('acknowledge', 'reminder', item.id, `Reminder #${item.id}`, { asset_id: item.asset_id }, mcpUser);
-    return { content: [{ type: 'text', text: JSON.stringify(item, null, 2) }] };
+    const taskClosed = await taskAccess.closeLinkedTask(mcpUser, item.task_id);
+    await logAudit('acknowledge', 'reminder', item.id, `Reminder #${item.id}`, {
+      asset_id: item.asset_id, ...(taskClosed === null ? {} : { task_id: item.task_id, task_closed: taskClosed }),
+    }, mcpUser);
+    return { content: [{ type: 'text', text: JSON.stringify({ ...item.toJSON(), task_closed: taskClosed }, null, 2) }] };
   }
 );
 
@@ -3855,7 +3860,7 @@ server.tool(
     role: z.enum(ROLE_ENUM).optional().describe('Deprecated: sets the memberships to the group carrying this built-in role'),
     department: z.string().optional(),
     active: z.boolean().optional(),
-    password: z.string().min(8).optional(),
+    password: z.string().min(8).optional().describe('Sets a new password; ends all sessions and revokes all API tokens of the user'),
     custom_role_id: z.number().int().nullable().optional().describe('Deprecated: sets the memberships to the group carrying this custom role'),
   },
   async (args, { mcpUser }) => {
@@ -3881,8 +3886,11 @@ server.tool(
         updates.password_hash = await User.hashPassword(password);
         updates.password_changed_at = new Date();
       }
+      let tokensRevoked = 0;
       await sequelize.transaction(async (t) => {
         await user.update(updates, { transaction: t });
+        // Like PUT /api/users/:id: a reset password takes the API tokens with it.
+        if (password) tokensRevoked = await require('../services/apiTokenService').revokeAllTokens(user.id, { transaction: t });
         if (groupIds !== undefined) {
           await GroupMember.destroy({ where: { user_id: user.id }, transaction: t });
           for (const gid of groupIds) await GroupMember.create({ group_id: gid, user_id: user.id, source: 'manual' }, { transaction: t });
@@ -3897,8 +3905,8 @@ server.tool(
       await user.reload();
       const logged = { ...updates };
       delete logged.password_hash;
-      await logAudit('update', 'user', user.id, user.name, { ...logged, ...(groupIds !== undefined ? { group_ids: groupIds } : {}), via: 'mcp' }, mcpUser);
-      return { content: [{ type: 'text', text: JSON.stringify(stripSensitive(user.toJSON()), null, 2) }] };
+      await logAudit('update', 'user', user.id, user.name, { ...logged, ...(groupIds !== undefined ? { group_ids: groupIds } : {}), ...(password ? { api_tokens_revoked: tokensRevoked } : {}), via: 'mcp' }, mcpUser);
+      return { content: [{ type: 'text', text: JSON.stringify({ ...stripSensitive(user.toJSON()), ...(password ? { api_tokens_revoked: tokensRevoked } : {}) }, null, 2) }] };
     } catch (e) { return mcpAccessError(e); }
   }
 );
@@ -6771,20 +6779,18 @@ server.tool(
 
 server.tool(
   'isms_list_documents',
-  'List attached documents and metadata for an asset, vendor, or incident.',
+  'List attached documents and metadata for an asset, vendor, incident, pentest, audit or AI system.',
   {
-    entity_type: z.enum(['asset', 'vendor', 'incident']).describe('Entity type'),
+    entity_type: z.enum(['asset', 'vendor', 'incident', 'pentest', 'audit', 'ai_system']).describe('Entity type'),
     entity_id: z.number().int().describe('Entity ID'),
   },
   async ({ entity_type, entity_id }, { mcpUser }) => {
     const { Document, User } = getModels();
-    const where = {};
-    if (entity_type === 'asset') where.asset_id = entity_id;
-    if (entity_type === 'vendor') where.vendor_id = entity_id;
-    if (entity_type === 'incident') where.incident_id = entity_id;
     // Documents follow the visibility of their record (routes/documents.js).
-    const { canAccessDocumentParent } = require('../routes/documents');
-    if (!(await canAccessDocumentParent({ user: mcpUser }, where))) return forbidden();
+    const { parentAccess } = require('../routes/documents');
+    const field = `${entity_type}_id`;
+    if ((await parentAccess({ user: mcpUser }, field, entity_id)) !== true) return forbidden();
+    const where = { [field]: entity_id };
     if (seesNoContracts(mcpUser)) where.category = { [Op.ne]: 'contract' };
     const items = await Document.findAll({
       where,

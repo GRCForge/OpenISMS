@@ -5,8 +5,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const rateLimit = require('express-rate-limit');
-const { Document, User, Asset, Incident, Vendor } = require('../models');
-const { authenticate, requireWriteAccess, requirePermission, canViewAsset } = require('../middleware/auth');
+const { Document, User, Asset, Incident, Vendor, PentestProject, Audit, AiSystem } = require('../models');
+const { authenticate, requireWriteAccess, requirePermission, canViewAsset, hasRole } = require('../middleware/auth');
 const { onlyRoles } = require('../services/accessService');
 const { serverError, requestError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
@@ -78,63 +78,106 @@ const toId = (v) => {
  * Rolle an Lieferanten-Dokumente ohne vendors.view_details. Die Kommentare am
  * Asset (routes/comments.js) hatten die Pruefung bereits.
  *
- * @returns {Promise<true|400|403|404>}
+ * Pentests, Audits und KI-Systeme (3.12.0) kennen keine Sicht je Datensatz: Hier
+ * gilt dieselbe Regel wie auf deren Routen, Leserecht und eingeschaltetes Modul.
+ * Beides wird hier geprueft, weil Analyse, BSI-Nachweise und MCP nicht ueber
+ * diese Routen laufen.
  */
-const parentAccess = async (req, { assetId, vendorId, incidentId }) => {
-  if (assetId != null) {
-    const id = toId(assetId);
-    if (!id) return 400;
-    const asset = await Asset.findByPk(id, { attributes: ['id', 'owner_id', 'assessor_id'] });
-    if (!asset) return 404;
-    return canViewAsset(req, asset) ? true : 403;
+const ALL_ROLES = ['admin', 'owner', 'assessor', 'viewer', 'it-staff', 'dpo', 'employee', 'management'];
+
+const mayViewRecords = async (user, module, moduleKey) => {
+  if (moduleKey) {
+    const { getModules } = require('../middleware/modules');
+    if (!(await getModules())[moduleKey]) return false;
   }
-  if (incidentId != null) {
-    const id = toId(incidentId);
-    if (!id) return 400;
-    const incident = await Incident.findByPk(id, { attributes: ['id', 'deleted', 'is_security_incident', 'is_gdpr_incident'] });
-    if (!incident || incident.deleted) return 404;
-    const { canAccessIncident } = require('../services/incidentVisibility');
-    return canAccessIncident(req.user, incident) ? true : 403;
-  }
-  if (vendorId != null) {
-    const id = toId(vendorId);
-    if (!id) return 400;
-    const vendor = await Vendor.findByPk(id, { attributes: ['id'] });
-    if (!vendor) return 404;
-    const { decide } = require('../services/permissionService');
-    const ok = await decide(req.user, 'vendors', 'view_details', VENDOR_DETAIL_FALLBACK);
-    return ok ? true : 403;
-  }
-  return 400;
+  const { decide } = require('../services/permissionService');
+  return decide(user, module, 'view', ALL_ROLES);
+};
+
+// Every kind of record a document can belong to: column (Document.PARENT_FIELDS),
+// route parameter, audit entity, and who may see the record.
+const PARENTS = [
+  {
+    field: 'asset_id', param: 'assetId', entity: 'asset',
+    load: (id) => Asset.findByPk(id, { attributes: ['id', 'owner_id', 'assessor_id'] }),
+    allowed: (req, asset) => canViewAsset(req, asset),
+  },
+  {
+    field: 'vendor_id', param: 'vendorId', entity: 'vendor',
+    load: (id) => Vendor.findByPk(id, { attributes: ['id'] }),
+    allowed: (req) => require('../services/permissionService').decide(req.user, 'vendors', 'view_details', VENDOR_DETAIL_FALLBACK),
+  },
+  {
+    field: 'incident_id', param: 'incidentId', entity: 'incident',
+    load: async (id) => {
+      const incident = await Incident.findByPk(id, { attributes: ['id', 'deleted', 'is_security_incident', 'is_gdpr_incident'] });
+      return incident && !incident.deleted ? incident : null;
+    },
+    allowed: (req, incident) => require('../services/incidentVisibility').canAccessIncident(req.user, incident),
+  },
+  {
+    field: 'pentest_id', param: 'pentestId', entity: 'pentest_project',
+    load: (id) => PentestProject.findByPk(id, { attributes: ['id'] }),
+    allowed: (req) => mayViewRecords(req.user, 'pentests', 'pentest'),
+  },
+  {
+    field: 'audit_id', param: 'auditId', entity: 'audit',
+    load: (id) => Audit.findByPk(id, { attributes: ['id'] }),
+    allowed: (req) => mayViewRecords(req.user, 'compliance_audits'),
+  },
+  {
+    field: 'ai_system_id', param: 'aiSystemId', entity: 'ai_system',
+    load: (id) => AiSystem.findByPk(id, { attributes: ['id'] }),
+    allowed: (req) => mayViewRecords(req.user, 'ai_act', 'ai_act'),
+  },
+];
+
+/** @returns {Promise<true|400|403|404>} */
+const parentAccess = async (req, field, rawId) => {
+  const parent = PARENTS.find((p) => p.field === field);
+  const id = toId(rawId);
+  if (!parent || !id) return 400;
+  const record = await parent.load(id);
+  if (!record) return 404;
+  return (await parent.allowed(req, record)) ? true : 403;
 };
 
 const PARENT_ERRORS = {
-  400: 'Asset ID, Vendor ID oder Incident ID erforderlich',
+  400: 'Gültige ID des zugehörigen Objekts erforderlich',
   403: 'Verboten',
   404: 'Nicht gefunden',
 };
 
 // Vor multer eingehaengt, damit ein abgewiesener Upload gar nicht erst auf die Platte kommt.
+// Setzt req.docParent = { field, entity, id } fuer die Handler.
 const requireParentAccess = async (req, res, next) => {
   try {
-    const verdict = await parentAccess(req, {
-      assetId: req.params.assetId,
-      vendorId: req.params.vendorId,
-      incidentId: req.params.incidentId,
-    });
-    if (verdict === true) return next();
-    return res.status(verdict).json({ error: PARENT_ERRORS[verdict] });
+    const parent = PARENTS.find((p) => req.params[p.param] !== undefined);
+    const verdict = parent ? await parentAccess(req, parent.field, req.params[parent.param]) : 400;
+    if (verdict !== true) return res.status(verdict).json({ error: PARENT_ERRORS[verdict] });
+    req.docParent = { field: parent.field, entity: parent.entity, id: toId(req.params[parent.param]) };
+    return next();
   } catch (e) { serverError(res, e, 'documents'); }
 };
 
-/** Fuer die Dokumentanalyse: Sichtbarkeit anhand des gespeicherten Dokuments. */
+/**
+ * Sichtbarkeit anhand des gespeicherten Dokuments: Dokumentanalyse, BSI-Nachweise, MCP.
+ *
+ * Ein Dokument ohne Objektbezug (Objekt geloescht) erreichen nur Administratoren
+ * und Assessoren; bis 3.11.1 galt dafuer allein die Modul-Berechtigung. Fehlt eine
+ * der Spalten, weil die Abfrage sie nicht geladen hat, wird nachgeladen: Ein nicht
+ * geladener Bezug darf nicht als "kein Bezug" gelten.
+ */
 const canAccessDocumentParent = async (req, doc) => {
-  const ref = doc.asset_id ? { assetId: doc.asset_id }
-    : doc.incident_id ? { incidentId: doc.incident_id }
-      : doc.vendor_id ? { vendorId: doc.vendor_id }
-        : null;
-  if (!ref) return true; // Dokument ohne Objektbezug: nur die Modul-Berechtigung gilt
-  return (await parentAccess(req, ref)) === true;
+  let row = doc;
+  if (Document.PARENT_FIELDS.some((f) => doc[f] === undefined)) {
+    row = doc.id ? await Document.findByPk(doc.id, { attributes: ['id', ...Document.PARENT_FIELDS] }) : null;
+    if (!row) return false;
+  }
+  const refs = Document.PARENT_FIELDS.filter((f) => row[f] != null);
+  if (!refs.length) return hasRole(req.user, 'admin', 'assessor');
+  for (const f of refs) if ((await parentAccess(req, f, row[f])) !== true) return false;
+  return true;
 };
 
 const MAGIC_BYTES = {
@@ -165,6 +208,8 @@ const checkMagicBytes = (filePath, ext) => {
   }
 };
 
+const CATEGORIES = Document.getAttributes().category.values;
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
   filename: (req, file, cb) => {
@@ -191,16 +236,7 @@ router.use(apiLimiter);
 router.get('/', authenticate, requirePermission('documents','view','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), requireParentAccess, async (req, res) => {
   try {
     const isRestricted = onlyRoles(req.user, 'it-staff', 'viewer');
-    const where = {};
-    if (req.params.assetId) {
-      where.asset_id = req.params.assetId;
-    } else if (req.params.vendorId) {
-      where.vendor_id = req.params.vendorId;
-    } else if (req.params.incidentId) {
-      where.incident_id = req.params.incidentId;
-    } else {
-      return res.status(400).json({ error: 'Asset ID, Vendor ID oder Incident ID erforderlich' });
-    }
+    const where = { [req.docParent.field]: req.docParent.id };
 
     if (isRestricted) {
       where.category = { [Op.ne]: 'contract' };
@@ -221,6 +257,11 @@ router.post('/', authenticate, requirePermission('documents','upload','admin','o
 
     const ext = path.extname(req.file.originalname).toLowerCase();
     const uploadedPath = getSafePath(req.file.filename);
+    const category = req.body.category || 'other';
+    if (!CATEGORIES.includes(category)) {
+      if (uploadedPath) fs.unlink(uploadedPath, () => {});
+      return res.status(400).json({ error: `Ungültige Dokumentkategorie. Erlaubt: ${CATEGORIES.join(', ')}` });
+    }
     if (!checkMagicBytes(uploadedPath, ext)) {
       if (uploadedPath) fs.unlink(uploadedPath, () => {});
       return res.status(400).json({ error: 'Dateiinhalt stimmt nicht mit der Dateiendung überein' });
@@ -234,32 +275,14 @@ router.post('/', authenticate, requirePermission('documents','upload','admin','o
       original_name: req.file.originalname,
       mimetype: req.file.mimetype,
       size: req.file.size,
-      category: req.body.category || 'other',
+      category,
       description: req.body.description || '',
       file_hash: fileHash,
+      [req.docParent.field]: req.docParent.id,
     };
 
-    let auditEntity = '';
-    let auditId = null;
-
-    if (req.params.assetId) {
-      docData.asset_id = req.params.assetId;
-      auditEntity = 'asset';
-      auditId = req.params.assetId;
-    } else if (req.params.vendorId) {
-      docData.vendor_id = req.params.vendorId;
-      auditEntity = 'vendor';
-      auditId = req.params.vendorId;
-    } else if (req.params.incidentId) {
-      docData.incident_id = req.params.incidentId;
-      auditEntity = 'incident';
-      auditId = req.params.incidentId;
-    } else {
-      return res.status(400).json({ error: 'Asset ID, Vendor ID oder Incident ID erforderlich' });
-    }
-
     const doc = await Document.create(docData);
-    await auditFromReq(req, 'create', auditEntity, auditId, req.file.originalname, {
+    await auditFromReq(req, 'create', req.docParent.entity, req.docParent.id, req.file.originalname, {
       document_id: doc.id, category: doc.category, size: doc.size,
     });
     
@@ -278,18 +301,10 @@ router.post('/', authenticate, requirePermission('documents','upload','admin','o
 
 router.get('/:docId/download', authenticate, requirePermission('documents','download','admin','owner','assessor','viewer','it-staff','dpo','employee','management'), downloadLimiter, requireParentAccess, async (req, res) => {
   try {
-    const doc = await Document.findByPk(req.params.docId);
+    const doc = await Document.findByPk(toId(req.params.docId));
     if (!doc) return res.status(404).json({ error: 'Nicht gefunden' });
 
-    if (req.params.assetId && doc.asset_id !== parseInt(req.params.assetId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
-    if (req.params.vendorId && doc.vendor_id !== parseInt(req.params.vendorId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
-    if (req.params.incidentId && doc.incident_id !== parseInt(req.params.incidentId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
+    if (doc[req.docParent.field] !== req.docParent.id) return res.status(403).json({ error: 'Verboten' });
     if (doc.category === 'contract' && !canAccessContract(req.user)) {
       return res.status(403).json({ error: 'Verboten' });
     }
@@ -331,18 +346,10 @@ router.get('/:docId/download', authenticate, requirePermission('documents','down
 
 router.delete('/:docId', authenticate, requirePermission('documents','delete','admin','owner','assessor','it-staff','dpo'), requireWriteAccess(), deleteLimiter, requireParentAccess, async (req, res) => {
   try {
-    const doc = await Document.findByPk(req.params.docId);
+    const doc = await Document.findByPk(toId(req.params.docId));
     if (!doc) return res.status(404).json({ error: 'Nicht gefunden' });
 
-    if (req.params.assetId && doc.asset_id !== parseInt(req.params.assetId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
-    if (req.params.vendorId && doc.vendor_id !== parseInt(req.params.vendorId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
-    if (req.params.incidentId && doc.incident_id !== parseInt(req.params.incidentId)) {
-      return res.status(403).json({ error: 'Verboten' });
-    }
+    if (doc[req.docParent.field] !== req.docParent.id) return res.status(403).json({ error: 'Verboten' });
     if (doc.category === 'contract' && !canAccessContract(req.user)) {
       return res.status(403).json({ error: 'Verboten' });
     }
@@ -351,8 +358,7 @@ router.delete('/:docId', authenticate, requirePermission('documents','delete','a
     if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
 
     await doc.destroy();
-    const [entity, entityId] = doc.asset_id ? ['asset', doc.asset_id] : doc.vendor_id ? ['vendor', doc.vendor_id] : ['incident', doc.incident_id];
-    await auditFromReq(req, 'delete', entity, entityId, doc.original_name, { document_id: doc.id, category: doc.category, file_hash: doc.file_hash });
+    await auditFromReq(req, 'delete', req.docParent.entity, req.docParent.id, doc.original_name, { document_id: doc.id, category: doc.category, file_hash: doc.file_hash });
     res.json({ message: 'Dokument gelöscht' });
   } catch (e) { serverError(res, e, 'documents'); }
 });
@@ -363,3 +369,5 @@ module.exports = router;
 // potentially drifting copy of this security-sensitive confinement logic.
 module.exports.getSafePath = getSafePath;
 module.exports.canAccessDocumentParent = canAccessDocumentParent;
+module.exports.parentAccess = parentAccess;
+module.exports.PARENTS = PARENTS;

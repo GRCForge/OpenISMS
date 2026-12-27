@@ -9,6 +9,7 @@ const { authenticate, requirePermission, hasRole } = require('../middleware/auth
 const { serverError, requestError } = require('../utils/httpError');
 const { auditFromReq } = require('../services/auditService');
 const { validate: validatePassword } = require('../services/passwordPolicy');
+const { revokeAllTokens } = require('../services/apiTokenService');
 const { mayChangeCredentials } = require('../services/permissionService');
 const { SENSITIVE_FIELDS, stripSensitive } = require('../utils/publicUser');
 
@@ -163,10 +164,10 @@ router.put('/:id', authenticate, requirePermission('users','edit','admin'), asyn
       const check = await validatePassword(password);
       if (!check.valid) return res.status(400).json({ error: `Passwort entspricht nicht der Richtlinie: ${check.errors.join(', ')}` });
       req.body.password_hash = await User.hashPassword(password);
-      await auditFromReq(req, 'change_password', 'user', user.id, user.name, { admin_reset: true });
     }
     const before = { name: user.name, role: user.role, active: user.active, email: user.email, department: user.department };
     let membership = null;
+    let tokensRevoked = 0;
     await sequelize.transaction(async (t) => {
       await user.update({
         name, email, department, active,
@@ -176,11 +177,16 @@ router.put('/:id', authenticate, requirePermission('users','edit','admin'), asyn
         // dann, wenn der Reset wegen eines kompromittierten Kontos erfolgt.
         ...(password ? { password_hash: req.body.password_hash, password_changed_at: new Date() } : {}),
       }, { transaction: t });
+      // The same goes for the personal API tokens (services/apiTokenService.js).
+      if (password) tokensRevoked = await revokeAllTokens(user.id, { transaction: t });
       if (groupIds !== undefined) membership = await setMemberships(user.id, groupIds, t);
       // Covers both: removing the last administrator's admin group and
       // deactivating the last administrator.
       if (groupIds !== undefined || active === false) await assertAdminRemains(t);
     });
+    if (password) {
+      await auditFromReq(req, 'change_password', 'user', user.id, user.name, { admin_reset: true, api_tokens_revoked: tokensRevoked });
+    }
     // An administrator must not take the administrator role away from themselves.
     if (membership && parseInt(req.params.id) === req.user.id) {
       const { findUserIdsWithRole } = require('../services/accessService');
@@ -204,7 +210,7 @@ router.put('/:id', authenticate, requirePermission('users','edit','admin'), asyn
       ...(membership ? { groups_added: membership.added, groups_removed: membership.removed } : {}),
     });
     const userData = stripSensitive(user.toJSON());
-    res.json(userData);
+    res.json(password ? { ...userData, api_tokens_revoked: tokensRevoked } : userData);
   } catch (e) {
     if (e instanceof AccessError) return res.status(e.status).json({ error: e.message });
     requestError(res, e, 'users');

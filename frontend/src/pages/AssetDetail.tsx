@@ -111,7 +111,7 @@ const isOnline = (lastSeen?: string) => {
 const emptyAssessment = { confidentiality: '3', integrity: '3', availability: '3', notes: '', mitigation: '', risk_treatment: 'mitigate', treatment_justification: '', accepted_by: '', accepted_until: '' };
 
 export const AssetDetail: React.FC = () => {
-  const { t } = useTranslation(['assets', 'common', 'documentanalysis']);
+  const { t } = useTranslation(['assets', 'common', 'documentanalysis', 'tasks']);
   const confirm = useConfirm();
   const dateFnsLocale = i18n.language === 'de' ? de : enUS;
 
@@ -324,7 +324,12 @@ export const AssetDetail: React.FC = () => {
   };
   const toggleCommentTask = async (task: any) => {
     const newStatus = task.status === 'done' ? 'open' : 'done';
-    await api.put(`/tasks/${task.id}`, { status: newStatus });
+    try {
+      await api.put(`/tasks/${task.id}`, { status: newStatus });
+    } catch (err: any) {
+      toast.error(err.response?.status === 403 ? t('tasks:editDenied') : err.response?.data?.error || t('tasks:updateError'));
+      return;
+    }
     setAssetTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: newStatus } : t));
   };
 
@@ -1497,8 +1502,8 @@ export const AssetDetail: React.FC = () => {
                                return (
                                  <div className="mt-2 space-y-1 pl-1">
                                    {linked.map(task => (
-                                     <button key={task.id} type="button" onClick={() => !isViewer && toggleCommentTask(task)}
-                                       className={`flex items-center gap-2 text-xs w-full text-left rounded-lg px-2 py-1 transition-colors ${isViewer ? 'cursor-default' : 'hover:bg-gray-100 dark:hover:bg-slate-800/60'}`}>
+                                     <button key={task.id} type="button" disabled={!task.can_edit} onClick={() => toggleCommentTask(task)}
+                                       className={`flex items-center gap-2 text-xs w-full text-left rounded-lg px-2 py-1 transition-colors ${task.can_edit ? 'hover:bg-gray-100 dark:hover:bg-slate-800/60' : 'cursor-default'}`}>
                                        <span className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${task.status === 'done' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 dark:border-slate-600'}`}>
                                          {task.status === 'done' && <Check size={9} />}
                                        </span>

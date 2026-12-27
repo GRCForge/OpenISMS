@@ -91,7 +91,8 @@
     "saving": "Saving...",
     "setPassword": "Set Password",
     "tooltip": "Reset password",
-    "success": "Password was successfully reset."
+    "success": "Password was successfully reset.",
+    "tokensRevoked": "Una nueva contraseña cierra todas las sesiones de este usuario y revoca todos sus tokens de API."
   },
   "toasts": {
     "saveError": "Error while saving",

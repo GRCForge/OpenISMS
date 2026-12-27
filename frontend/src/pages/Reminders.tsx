@@ -43,7 +43,8 @@ export const Reminders: React.FC = () => {
 
   const acknowledge = async (id: number) => {
     try {
-      await api.patch(`/reminders/${id}/acknowledge`);
+      const { data } = await api.patch(`/reminders/${id}/acknowledge`);
+      if (data.task_closed === false) toast.info(t('toast.taskStaysOpen'));
       load();
     } catch (err: any) {
       toast.error(err.response?.data?.error || t('toast.acknowledgeError'));
