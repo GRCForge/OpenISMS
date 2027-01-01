@@ -248,6 +248,7 @@ jobs:
           node scripts/check-ui.js
           node scripts/test-mcp-gate.js
           node scripts/test-backup-export.js
+          node scripts/test-backup-roundtrip.js
           node scripts/test-upload-storage.js
           node scripts/test-graph-projection.js
           node scripts/test-query-filters.js
