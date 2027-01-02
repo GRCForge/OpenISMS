@@ -72,6 +72,7 @@ Changes that need attention when you upgrade across them:
 
 | Version | What to know |
 |---|---|
+| **3.12.1** | Security updates of dependencies, no migrations. Check the e-mail sender under *Admin → SMTP*: it has to contain an address, otherwise no e-mail is sent — see [Release Notes v3.12.1](Release-Notes-v3.12.1) |
 | **3.12.0** | Database migration (automatic at the first start): `documents` gets columns for pentests, audits and AI systems. **Tasks:** owners, IT staff and DPOs can now change only tasks they created or are responsible for, and delete only their own. **Password resets** revoke all API tokens of the user — integrations of that account need a new token — see [Release Notes v3.12.0](Release-Notes-v3.12.0) |
 | **3.11.1** | Security release, no migrations. If a personal API token may have been exposed, revoke it and reset the owner's two-factor authentication. Docker full setup: update your copy of `docker-compose.yml` as well — see [Release Notes v3.11.1](Release-Notes-v3.11.1) |
 | **3.10.4** | Security release, no migrations. `OIDC_*` values in a Docker `.env` were ignored before and now override the SSO settings in the app. Several MCP tools accept other values than before. `users.edit` alone no longer changes the password or e-mail address of administrative accounts — see [Release Notes v3.10.4](Release-Notes-v3.10.4) |
